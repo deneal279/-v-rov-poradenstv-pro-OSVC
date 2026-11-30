@@ -13,11 +13,11 @@ async function Content() {
   return (
     <EmptyState
       icon={MessagesSquare}
-      title="Spojení s poradcem připravujeme"
-      description="Brzy tu jedním klikem požádáte o konzultaci. Poradce uvidí váš výsledek a podklady až po vašem souhlasu."
+      title="Poradce vám pomůže s celou žádostí"
+      description="Případ poradci předáte spolu s balíčkem podkladů – poradce uvidí výsledek a dokumenty až po vašem souhlasu. Služba je pro vás zdarma."
       action={
-        <Link href="/firma/pruvodce/vysledek" className={buttonVariants({ variant: "secondary" })}>
-          Zpět na výsledek
+        <Link href="/firma/pruvodce/balicek" className={buttonVariants()}>
+          Připravit balíček a předat poradci
         </Link>
       }
     />

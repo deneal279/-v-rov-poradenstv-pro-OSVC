@@ -59,7 +59,7 @@ test("výsledek: skóre, rozpětí, upozornění, tři karty, shrnutí, detail, 
   await expect(page.getByRole("link", { name: "Probrat s poradcem" })).toBeVisible();
   await page.getByRole("link", { name: "Připravit balíček pro banku" }).click();
   await page.waitForURL(/\/firma\/pruvodce\/balicek$/);
-  await expect(page.getByText("Balíček pro banku připravujeme")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Připravte balíček pro banku" })).toBeVisible();
 
   // Po výpočtu vede přihlášení rovnou na výsledek
   await page.goto("/firma");

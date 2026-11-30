@@ -71,12 +71,12 @@
 - [x] Admin: správa `bank_rules` (koncept → publikace, náhled dopadu) – zatím JSON editor
 
 ## Fáze 9 – Balíček, předání a sledování stavu (firma)
-- [ ] Migrace: `generated_packages`, `notifications` + RLS + testy
-- [ ] PDF balíček (@react-pdf/renderer), verzování, stažení přes podepsanou URL
-- [ ] „Chci nabídky“ + souhlas se sdílením s poradcem
+- [x] Migrace: `generated_packages`, `notifications`, `package_texts`, `esg_answers` + RLS + testy
+- [x] PDF balíček (@react-pdf/renderer), verzování, stažení přes podepsanou URL, ESG dotazník
+- [x] „Chci nabídky“ + souhlas se sdílením s poradcem
 - [ ] Přiřazení poradce [DOPLNIT pravidla přiřazování]
-- [ ] Obrazovka „Stav“ s časovou osou a úkoly od poradce
-- [ ] Notifikace v aplikaci + transakční e-maily [DOPLNIT služba]
+- [~] Obrazovka „Stav“ s časovou osou a kontaktem (úkoly od poradce ve fázi 10)
+- [~] Notifikace v aplikaci + e-maily (demo pošta; produkční služba [DOPLNIT])
 
 ## Fáze 10 – Aplikace poradce
 - [ ] Migrace: `advisor_notes` + RLS + testy

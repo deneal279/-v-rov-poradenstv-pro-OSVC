@@ -639,3 +639,61 @@ describe("pravidla výpočtu a výsledky", () => {
     expect(direct.error).toBeTruthy();
   });
 });
+
+describe("balíčky, texty, ESG a notifikace", () => {
+  let pkg: string;
+  beforeAll(async () => {
+    await db.query("update public.cases set status = 'vysledek' where id = $1", [f.caseA]);
+    await db.query(
+      "insert into public.package_texts (case_id, company_summary, purpose_text, draft_source, draft_company_summary, draft_purpose_text) values ($1, 'a', 'b', 'sablona', 'a', 'b')",
+      [f.caseA],
+    );
+    await db.query("insert into public.esg_answers (case_id, questionnaire_version, answers) values ($1, 'test', '{}')", [f.caseA]);
+    const [row] = (
+      await db.query<{ id: string }>(
+        "insert into public.generated_packages (case_id, organization_id, version, storage_path, size_bytes, sha256, page_count) values ($1, $2, 1, 'x/y/balicek-1.pdf', 10, 'h', 3) returning id",
+        [f.caseA, f.orgA],
+      )
+    ).rows;
+    pkg = row.id;
+  });
+
+  for (const table of ["package_texts", "esg_answers", "generated_packages"]) {
+    it.each(outsiders)(`%s nevidí ${table} případu A`, async (_, who) => {
+      expect(await count(who, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(0);
+    });
+  }
+
+  it.each(outsiders)("%s nezmění texty ani ESG firmy A", async (_, who) => {
+    expect((await affected(who, "update public.package_texts set company_summary = 'x' where case_id = $1", [f.caseA])).n).toBe(0);
+    expect((await affected(who, "update public.esg_answers set answers = '{\"x\":1}' where case_id = $1", [f.caseA])).n).toBe(0);
+  });
+
+  it("firma A texty a ESG upraví, ale návrh AI ani verzi balíčku nezmění", async () => {
+    const edit = await as<{ edited_by: string }>(db, firmA, "update public.package_texts set company_summary = 'Naše pekárna' where case_id = $1 returning edited_by", [f.caseA]);
+    expect(edit.rows[0]?.edited_by).toBe(ids.firmA);
+    const draft = await as(db, firmA, "update public.package_texts set draft_company_summary = 'x' where case_id = $1", [f.caseA]);
+    expect(draft.error).toBeTruthy();
+    expect((await affected(firmA, "update public.esg_answers set answers = '{\"e1\":\"ano\"}' where case_id = $1", [f.caseA])).n).toBe(1);
+    const insert = await as(db, firmA, "insert into public.generated_packages (case_id, organization_id, version, storage_path, size_bytes, sha256, page_count) values ($1, $2, 9, 'z', 1, 'h', 1)", [f.caseA, f.orgA]);
+    expect(insert.error).toBeTruthy();
+    await expect(db.query("update public.generated_packages set version = 2 where id = $1", [pkg])).rejects.toThrow();
+  });
+
+  it("přiřazený poradce s 2FA balíček vidí", async () => {
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor1]);
+    expect(await count(advisorAssigned, "select * from public.generated_packages where id = $1", [pkg])).toBe(1);
+  });
+
+  it("změna stavu vytvoří notifikaci firmě; každý vidí jen své", async () => {
+    const q = "select * from public.notifications where case_id = $1 and payload->>'to' = 'predano'";
+    const beforeFirm = await count(firmA, q, [f.caseA]);
+    const beforeAdvisor = await count(advisorAssigned, q, [f.caseA]);
+    await db.query("insert into public.case_status_history (case_id, from_status, to_status, changed_by) values ($1, 'vysledek', 'predano', $2)", [f.caseA, ids.firmA]);
+    expect(await count(firmA, q, [f.caseA])).toBe(beforeFirm + 1);
+    expect(await count(advisorAssigned, q, [f.caseA])).toBe(beforeAdvisor + 1);
+    for (const [, who] of outsiders) expect(await count(who, "select * from public.notifications where profile_id = $1", [ids.firmA])).toBe(0);
+    expect((await affected(firmB, "update public.notifications set read_at = now() where profile_id = $1", [ids.firmA])).n).toBe(0);
+    expect((await affected(firmA, "update public.notifications set read_at = now() where profile_id = $1", [ids.firmA])).n).toBeGreaterThan(0);
+  });
+});

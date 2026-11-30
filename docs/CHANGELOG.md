@@ -4,6 +4,15 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 9: balíček pro banku, ESG a předání poradci (2026-11-30)
+- PDF balíček jedním klikem (@react-pdf/renderer, písmo Manrope, čeština): titulní strana s obsahem a čísly stran, shrnutí firmy, účel a využití peněz, plán splácení s grafem, finanční ukazatele, ESG, seznam příloh a přílohy spojené do jednoho PDF, číslování „Strana X z Y“.
+- Návrhy textů (AI jen z dat, s kontrolou čísel; jinak šablona) a jednoduchý editor s výzvami k doplnění.
+- ESG dotazník jako průvodce lidskou řečí s předvyplněním a exportem do PDF a CSV (znění [DOPLNIT podle vzoru ČBA]).
+- Verze balíčků, stažení a náhled přes krátkodobé podepsané odkazy s auditem, přístup přiřazeného poradce.
+- Obrazovka „Váš balíček je připraven“ (co je hotovo / chybí, verze) a předání poradci se souhlasem.
+- Stránka stavu případu s časovou osou a kontaktem na poradce; notifikace při změně stavu (v aplikaci + e-mail).
+- Tabulky `package_texts`, `esg_answers`, `generated_packages`, `notifications` + RLS testy; E2E celého toku; `docs/balicek.md`.
+
 ### Přidáno – fáze 8: výpočet připravenosti a výsledek (2026-11-30)
 - `src/lib/analysis`: deterministický výpočet z potvrzených hodnot – EBITDA (u OSVČ náhrada), zadlužení, dluh/EBITDA, DSCR včetně nového úvěru, trend tržeb, likvidita a sezónnost z výpisů; maximální rozumná splátka a rozpětí úvěru pro různé splatnosti; skóre 0–100 z vážených kritérií se stropy za závažné překážky.
 - Doporučení typu financování (provozní a investiční úvěr, kontokorent, leasing, faktoring, záruka NRB) a „Co zlepšit“ seřazené podle dopadu – vše podle pravidel v konfiguraci.

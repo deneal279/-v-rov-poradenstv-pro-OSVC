@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "mdx"],
   poweredByHeader: false,
   // PGlite (demo databáze) načítá WASM soubory – nebalit do serverového bundle.
-  serverExternalPackages: ["@electric-sql/pglite"],
+  serverExternalPackages: ["@electric-sql/pglite", "@react-pdf/renderer"],
   turbopack: {
     rules: {
       "*.css": {
