@@ -326,3 +326,63 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Tmavý režim – jen pro aplikaci poradce (volitelný, přepínač v přehledu).
+ * Přepisuje tokeny v <body>, když stránka obsahuje .advisor-scope a <html> má data-theme="dark" (platí i pro dialogy v portálu).
+ */
+html[data-theme="dark"]:has(.advisor-scope) body {
+  color-scheme: dark;
+  --color-neutral-0: #141b1f;
+  --color-neutral-25: #161e22;
+  --color-neutral-50: #192226;
+  --color-neutral-100: #1f292e;
+  --color-neutral-200: #2c383e;
+  --color-neutral-300: #3b494f;
+  --color-neutral-400: #6f7d84;
+  --color-neutral-500: #93a0a6;
+  --color-neutral-600: #acb7bc;
+  --color-neutral-700: #c6cfd3;
+  --color-neutral-800: #dde3e6;
+  --color-neutral-900: #eef2f3;
+  --color-neutral-950: #f8fafa;
+  --color-background: #0f1518;
+  --color-surface: #161e22;
+  --color-surface-muted: #1b2428;
+  --color-surface-sunken: #12191c;
+  --color-foreground: #eef2f3;
+  --color-muted-foreground: #b2bcc0;
+  --color-subtle-foreground: #98a4aa;
+  --color-border: #2c383e;
+  --color-border-strong: #3d4b51;
+  --color-input: #6f7d84;
+  --color-ring: #72c3bd;
+  --color-primary: #72c3bd;
+  --color-primary-hover: #a8dcd7;
+  --color-primary-active: #d3eeeb;
+  --color-primary-foreground: #052526;
+  --color-primary-soft: #0e3536;
+  --color-primary-soft-foreground: #bfe7e3;
+  --color-petrol-50: #0e3536;
+  --color-petrol-100: #12403f;
+  --color-petrol-200: #1d5856;
+  --color-petrol-300: #2f7a76;
+  --color-petrol-700: #8fd3cd;
+  --color-petrol-800: #b4e4df;
+  --color-success-50: #10291b;
+  --color-success-200: #22553a;
+  --color-success-700: #86dba6;
+  --color-warning-50: #2c2111;
+  --color-warning-200: #5e4619;
+  --color-warning-700: #f3c773;
+  --color-error-50: #331713;
+  --color-error-200: #6d2d26;
+  --color-error-700: #ff9f96;
+  --color-info-50: #10203a;
+  --color-info-200: #27446f;
+  --color-info-700: #a3c2f7;
+  --color-destructive: #e05a52;
+  --color-destructive-foreground: #1a0705;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}

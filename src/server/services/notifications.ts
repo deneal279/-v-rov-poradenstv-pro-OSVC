@@ -5,22 +5,55 @@ import { dbClaims, type Session } from "../auth/session";
 import { getDb } from "../db";
 import { sendEmail } from "../email";
 
+type Payload = {
+  to: CaseStatus;
+  reason?: string | null;
+  advisor?: boolean;
+  filename?: string;
+  task?: string;
+  due_on?: string;
+};
 type Pending = {
   id: string;
+  kind: string;
+  case_id: string | null;
   email: string;
   full_name: string | null;
   app_role: string;
-  payload: { to: CaseStatus; reason?: string | null; advisor?: boolean };
+  payload: Payload;
 };
 
-/** Text notifikace podle nového stavu (bez důvěrných detailů – ty jsou až v aplikaci). */
-export function notificationText(payload: Pending["payload"]) {
+/** Text notifikace (bez důvěrných detailů – ty jsou až v aplikaci). */
+export function notificationText(
+  payload: Payload,
+  kind = "case_status",
+  caseId: string | null = null,
+) {
+  const detail = caseId ? `/poradce/pripad/${caseId}` : "/poradce";
+  if (kind === "novy_pripad")
+    return {
+      subject: "Máte přiřazený nový případ",
+      body: "Byl vám přiřazený nový případ. Otevřete ho v aplikaci.",
+      path: detail,
+    };
+  if (kind === "dokument_doplnen")
+    return {
+      subject: "Klient doplnil dokument",
+      body: `Klient nahrál nový dokument${payload.filename ? ` (${payload.filename})` : ""}.`,
+      path: detail,
+    };
+  if (kind === "termin_ukolu")
+    return {
+      subject: "Blíží se termín úkolu",
+      body: `Úkol „${payload.task ?? ""}“ má termín ${payload.due_on ? new Date(payload.due_on).toLocaleDateString("cs-CZ") : "brzy"}.`,
+      path: detail,
+    };
   const meta = caseStatusMeta[payload.to];
   if (payload.advisor)
     return {
       subject: "Máte nový předaný případ",
       body: "Firma vám předala případ s balíčkem podkladů. Otevřete ho v aplikaci.",
-      path: "/poradce",
+      path: detail,
     };
   const body =
     {
@@ -47,15 +80,15 @@ export async function processNotificationEmails(limit = 20) {
   const db = await getDb();
   const pending = await db.asSystem((sql) =>
     sql.query<Pending>(
-      `select n.id, p.email, p.full_name, p.app_role, n.payload from public.notifications n
+      `select n.id, n.kind, n.case_id, p.email, p.full_name, p.app_role, n.payload from public.notifications n
          join public.profiles p on p.id = n.profile_id
-        where n.email_status = 'ceka' and n.kind = 'case_status' and p.deleted_at is null
+        where n.email_status = 'ceka' and p.deleted_at is null
         order by n.created_at limit $1`,
       [limit],
     ),
   );
   for (const n of pending) {
-    const text = notificationText(n.payload);
+    const text = notificationText(n.payload, n.kind, n.case_id);
     let status: "odeslano" | "chyba" = "odeslano";
     try {
       await sendEmail({
@@ -82,11 +115,12 @@ export async function myNotifications(session: Session, caseId: string) {
   return db.asUser(dbClaims(session), (sql) =>
     sql.query<{
       id: string;
-      payload: Pending["payload"];
+      kind: string;
+      payload: Payload;
       created_at: string;
       read_at: string | null;
     }>(
-      "select id, payload, created_at, read_at from public.notifications where case_id = $1 order by created_at desc limit 20",
+      "select id, kind, payload, created_at, read_at from public.notifications where case_id = $1 and profile_id = auth.uid() order by created_at desc limit 20",
       [caseId],
     ),
   );

@@ -28,7 +28,7 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            "flex w-full items-start gap-3 rounded-lg border border-border bg-surface p-4 font-sans text-sm text-foreground shadow-lg sm:w-[22rem]",
+            "flex w-full items-start gap-3 rounded-lg border border-border bg-surface p-4 font-sans text-sm text-foreground shadow-lg sm:w-[22rem] data-[visible=false]:[&>[data-close-button]]:hidden",
           title: "font-semibold leading-5",
           description: "mt-0.5 text-muted-foreground",
           actionButton:

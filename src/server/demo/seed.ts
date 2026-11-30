@@ -2,6 +2,7 @@ import "server-only";
 import type { Database } from "../db/types";
 import { hashPassword } from "../auth/service";
 import { DEMO_ACCOUNTS, DEMO_IDS, DEMO_PASSWORD } from "./accounts";
+import { seedAdvisorBoard } from "./advisor-board";
 import { seedReadyCase } from "./ready-case";
 
 /** Naplní demo databázi SMYŠLENÝMI daty. */
@@ -101,6 +102,11 @@ export async function seedDemo(db: Database) {
         [user, v(type), granted, ago],
       );
     await seedReadyCase(sql, await orgOf(DEMO_IDS.martina));
+    await sql.query(
+      "insert into public.case_status_history (case_id, from_status, to_status, changed_by, created_at) select id, 'vysledek', 'predano', $1, now() - interval '2 days' from public.cases where organization_id = $2",
+      [DEMO_IDS.petr, orgPetr],
+    );
+    await seedAdvisorBoard(sql);
     for (const user of [DEMO_IDS.petr, DEMO_IDS.tomas, DEMO_IDS.jana, DEMO_IDS.martina])
       await consent(user, "zpracovani_udaju", true, "10 days");
     await consent(DEMO_IDS.petr, "marketing", true, "10 days");

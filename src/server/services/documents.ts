@@ -309,7 +309,7 @@ export async function documentForReview(session: Session, documentId: string) {
 }
 
 /** Podepsaný odkaz ke stažení (audit). */
-export async function documentDownloadUrl(session: Session, documentId: string) {
+export async function documentDownloadUrl(session: Session, documentId: string, inline = false) {
   const db = await getDb();
   const [doc] = await db.asUser(dbClaims(session), (sql) =>
     sql.query<{
@@ -325,14 +325,17 @@ export async function documentDownloadUrl(session: Session, documentId: string) 
   if (!doc) return null;
   await db.asSystem((sql) =>
     audit(sql, session, {
-      action: "document.download",
+      action: inline ? "document.view" : "document.download",
       entityType: "documents",
       entityId: documentId,
       caseId: doc.case_id,
       organizationId: doc.organization_id,
     }),
   );
-  return (await getStorage()).signedUrl(doc.storage_path, { download: doc.original_filename });
+  return (await getStorage()).signedUrl(
+    doc.storage_path,
+    inline ? undefined : { download: doc.original_filename },
+  );
 }
 
 /**

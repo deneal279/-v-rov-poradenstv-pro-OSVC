@@ -9,7 +9,11 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     if (!/^[0-9a-f-]{36}$/.test(id))
       return NextResponse.json({ error: "Nenalezeno" }, { status: 404 });
-    const url = await documentDownloadUrl(session, id);
+    const url = await documentDownloadUrl(
+      session,
+      id,
+      request.nextUrl.searchParams.get("nahled") === "1",
+    );
     if (!url) return NextResponse.json({ error: "Nenalezeno" }, { status: 404 });
     return NextResponse.redirect(new URL(url, request.url), {
       headers: { "cache-control": "no-store" },

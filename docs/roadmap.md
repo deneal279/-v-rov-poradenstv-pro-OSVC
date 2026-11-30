@@ -79,13 +79,13 @@
 - [~] Notifikace v aplikaci + e-maily (demo pošta; produkční služba [DOPLNIT])
 
 ## Fáze 10 – Aplikace poradce
-- [ ] Migrace: `advisor_notes` + RLS + testy
-- [ ] Fronta případů s filtry a prioritou
-- [ ] Detail případu (vše na jedné obrazovce), potvrzení/oprava hodnot
-- [ ] Požadavek na doplnění → checklist + notifikace firmě
-- [ ] Přechody stavů: podáno, schváleno, zamítnuto, načerpáno, uzavřeno
-- [ ] Posouzení případů s příznakem spotřebitelského účelu
-- [ ] Interní a sdílené poznámky, historie a audit případu
+- [x] Migrace: `advisor_notes`, `case_tasks`, `deals`, `bank_providers`, týmy + RLS + testy
+- [x] Fronta případů s filtry a prioritou (kanban + tabulka)
+- [x] Detail případu (vše na jedné obrazovce)
+- [~] Požadavek na doplnění s důvodem + e-mail firmě (napojení na checklist zatím ne)
+- [x] Přechody stavů: podáno, schváleno, zamítnuto, načerpáno, uzavřeno
+- [x] Posouzení případů s příznakem spotřebitelského účelu
+- [~] Interní poznámky, historie a audit případu (sdílené poznámky s firmou zatím ne)
 
 ## Fáze 11 – Admin, GDPR, zpevnění a spuštění
 - [ ] Admin: uživatelé, poradci, přeřazení případů, texty a slovník, verze souhlasů, audit log, fronta úloh

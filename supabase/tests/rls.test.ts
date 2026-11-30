@@ -697,3 +697,80 @@ describe("balíčky, texty, ESG a notifikace", () => {
     expect((await affected(firmA, "update public.notifications set read_at = now() where profile_id = $1", [ids.firmA])).n).toBeGreaterThan(0);
   });
 });
+
+describe("aplikace poradce", () => {
+  let teamId: string;
+  beforeAll(async () => {
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor1]);
+    const [team] = (await db.query<{ id: string }>("insert into public.advisor_teams (organization_id, name) values ((select advisory_org_id from public.cases where id = $1 union select id from public.organizations where type = 'advisory' limit 1), 'Tým Morava') returning id", [f.caseA])).rows;
+    teamId = team.id;
+    await db.query("insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'Klient chce rychle')", [f.caseA, ids.advisor1]);
+    await db.query("insert into public.case_tasks (case_id, title, due_on, created_by) values ($1, 'Zavolat klientovi', current_date + 1, $2)", [f.caseA, ids.advisor1]);
+    await db.query("insert into public.deals (case_id, amount) values ($1, 1000000)", [f.caseA]);
+    await db.query("insert into public.bank_providers (name, kind) values ('Ukázková banka', 'banka')");
+  });
+
+  for (const table of ["advisor_notes", "case_tasks", "deals"]) {
+    it.each(outsiders)(`%s nevidí ${table} případu A`, async (_, who) => {
+      expect(await count(who, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(0);
+    });
+    it(`firma nevidí interní ${table}`, async () => {
+      expect(await count(firmA, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(0);
+    });
+  }
+
+  it("přiřazený poradce s 2FA píše poznámky, úkoly a obchod; nepřiřazený ne", async () => {
+    expect((await as(db, advisorAssigned, "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'ok')", [f.caseA, ids.advisor1])).error).toBeFalsy();
+    expect((await as(db, advisorAssigned, "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'cizí autor')", [f.caseA, ids.advisor2])).error).toBeTruthy();
+    expect((await as(db, advisorOther, "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'x')", [f.caseA, ids.advisor2])).error).toBeTruthy();
+    expect((await as(db, advisorAssignedNoMfa, "insert into public.case_tasks (case_id, title, created_by) values ($1, 'x', $2)", [f.caseA, ids.advisor1])).error).toBeTruthy();
+    expect((await affected(advisorAssigned, "update public.deals set commission_amount = 5000 where case_id = $1", [f.caseA])).n).toBe(1);
+    expect((await affected(advisorOther, "update public.deals set commission_amount = 9 where case_id = $1", [f.caseA])).n).toBe(0);
+    expect((await affected(firmA, "update public.deals set commission_amount = 9 where case_id = $1", [f.caseA])).n).toBe(0);
+  });
+
+  it("poznámky nejdou měnit ani mazat (jen přidávat)", async () => {
+    expect((await affected(advisorAssigned, "update public.advisor_notes set body = 'x' where case_id = $1", [f.caseA])).n).toBe(0);
+    expect((await affected(advisorAssigned, "delete from public.advisor_notes where case_id = $1", [f.caseA])).n).toBe(0);
+  });
+
+  it("matici poskytovatelů vidí jen poradci a admin s 2FA, mění jen admin", async () => {
+    expect(await count(firmA, "select * from public.bank_providers")).toBe(0);
+    expect(await count(advisorAssignedNoMfa, "select * from public.bank_providers")).toBe(0);
+    expect(await count(advisorOther, "select * from public.bank_providers")).toBeGreaterThan(0);
+    expect((await affected(advisorAssigned, "update public.bank_providers set notes = 'x'")).n).toBe(0);
+    expect((await affected(admin, "update public.bank_providers set notes = 'x' where name = 'Ukázková banka'")).n).toBe(1);
+  });
+
+  it("rozhodnutí o spotřebitelském účelu zapíše jen přiřazený poradce a nejde změnit", async () => {
+    expect((await as(db, firmA, "insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Firma sama rozhodla', $2)", [f.caseA, ids.firmA])).error).toBeTruthy();
+    expect((await as(db, advisorAssigned, "insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Stroj pro výrobu, ověřeno', $2)", [f.caseA, ids.advisor1])).error).toBeFalsy();
+    await db.query("insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Stroj pro výrobu, ověřeno', $2)", [f.caseA, ids.advisor1]);
+    await expect(db.query("update public.consumer_purpose_decisions set decision = 'spotrebitelsky' where case_id = $1", [f.caseA])).rejects.toThrow();
+  });
+
+  it("vedoucí týmu vidí případ svého týmu, člen týmu ne", async () => {
+    await db.query("update public.cases set team_id = $2 where id = $1", [f.caseA, teamId]);
+    await db.query("insert into public.advisor_team_members (team_id, profile_id, role) values ($1, $2, 'clen')", [teamId, ids.advisor2]);
+    expect(await count(advisorOther, "select * from public.cases where id = $1", [f.caseA])).toBe(0);
+    await db.query("update public.advisor_team_members set role = 'vedouci' where team_id = $1 and profile_id = $2", [teamId, ids.advisor2]);
+    expect(await count(advisorOther, "select * from public.cases where id = $1", [f.caseA])).toBe(1);
+    expect(await count(advisorOther, "select * from public.advisor_notes where case_id = $1", [f.caseA])).toBeGreaterThan(0);
+    await db.query("delete from public.advisor_team_members where team_id = $1", [teamId]);
+    await db.query("update public.cases set team_id = null where id = $1", [f.caseA]);
+  });
+
+  it("přiřazení případu a nový dokument vytvoří notifikaci poradci", async () => {
+    const q = "select * from public.notifications where profile_id = $1 and kind = $2";
+    const before = await count(advisorOther, q, [ids.advisor2, "novy_pripad"]);
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor2]);
+    expect(await count(advisorOther, q, [ids.advisor2, "novy_pripad"])).toBe(before + 1);
+    await db.query("update public.cases set status = 'v_kontrole' where id = $1", [f.caseA]);
+    await db.query(
+      "insert into public.documents (case_id, organization_id, uploaded_by, storage_path, original_filename, mime_type, size_bytes, sha256) values ($1, $2, $3, 'p/doplneni', 'doplneni.pdf', 'application/pdf', 10, 'zz')",
+      [f.caseA, f.orgA, ids.firmA],
+    );
+    expect(await count(advisorOther, q, [ids.advisor2, "dokument_doplnen"])).toBe(1);
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor1]);
+  });
+});

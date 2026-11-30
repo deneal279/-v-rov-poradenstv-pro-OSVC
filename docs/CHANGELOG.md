@@ -4,6 +4,15 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 10: aplikace poradce (2026-11-30)
+- Přehled případů: kanban i tabulka, hledání, filtry, zvýraznění případů po lhůtě a úkolů po termínu, upozornění, klávesové zkratky, volitelný tmavý režim.
+- Detail případu na jedné stránce: profil firmy, čísla se zdroji, dokumenty s náhledem, analýza, balíčky, návrh poskytovatelů, evidence obchodu, úkoly s termínem, interní poznámky, historie a audit; rychlé akce přechodů stavu s důvodem.
+- Povinné rozhodnutí poradce u „Možný spotřebitelský účel“.
+- Matice poskytovatelů v administraci a návrh vhodných poskytovatelů u případu (jen pro poradce).
+- Notifikace: nový případ, doplněný dokument, blížící se termín úkolu.
+- Příprava týmů (vedoucí týmu vidí případy týmu) – datově a v RLS.
+- Demo: smyšlené případy poradkyně ve všech fázích a ukázková matice. `docs/poradce.md`.
+
 ### Přidáno – fáze 9: balíček pro banku, ESG a předání poradci (2026-11-30)
 - PDF balíček jedním klikem (@react-pdf/renderer, písmo Manrope, čeština): titulní strana s obsahem a čísly stran, shrnutí firmy, účel a využití peněz, plán splácení s grafem, finanční ukazatele, ESG, seznam příloh a přílohy spojené do jednoho PDF, číslování „Strana X z Y“.
 - Návrhy textů (AI jen z dat, s kontrolou čísel; jinak šablona) a jednoduchý editor s výzvami k doplnění.

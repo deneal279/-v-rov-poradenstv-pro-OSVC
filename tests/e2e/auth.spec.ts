@@ -173,7 +173,7 @@ test.describe("ochrana tras a role", () => {
     await expect(page.getByText("Kód nesedí")).toBeVisible();
     await passTotp(page, LUCIE_SECRET);
     await expect(page).toHaveURL(/\/poradce$/);
-    await expect(page.getByText("Strojírna Novák s.r.o.")).toBeVisible();
+    await expect(page.locator('[data-case="Strojírna Novák s.r.o."]')).toBeVisible();
     await expect(page.getByText("Tomáš Dvořák")).toHaveCount(0);
     await axe(page);
   });
@@ -181,7 +181,7 @@ test.describe("ochrana tras a role", () => {
   test("nepřiřazený poradce nevidí nic", async ({ page }) => {
     await loginWithPassword(page, "jan.horak@demo.cz");
     await passTotp(page, JAN_SECRET);
-    await expect(page.getByText("Zatím vám administrátor nepřiřadil žádný případ")).toBeVisible();
+    await expect(page.getByText("Zatím nemáte žádný případ")).toBeVisible();
   });
 });
 

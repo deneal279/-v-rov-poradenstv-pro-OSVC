@@ -1,37 +1,59 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { requireSession } from "@/server/auth/session";
-import { advisorCases } from "@/server/services/staff";
-import { CaseList } from "@/components/app/case-list";
+import {
+  advisorBoard,
+  advisorNotifications,
+  markAdvisorNotificationsRead,
+} from "@/server/services/advisor";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { Board } from "./_components/board";
+import { AdvisorNotifications } from "./_components/notifications";
 
-async function Content() {
+async function Content({ searchParams }: { searchParams: Promise<{ zobrazeni?: string }> }) {
   const session = await requireSession({ roles: ["poradce"], next: "/poradce" });
-  const cases = await advisorCases(session);
+  await connection();
+  const [cases, notifications, params] = await Promise.all([
+    advisorBoard(session),
+    advisorNotifications(session),
+    searchParams,
+  ]);
+  await markAdvisorNotificationsRead(session);
   return (
-    <CaseList
-      cases={cases}
-      emptyText="Zatím vám administrátor nepřiřadil žádný případ. Ostatní případy nevidíte."
-    />
+    <>
+      <AdvisorNotifications items={notifications} />
+      <Board
+        cases={cases}
+        nowIso={new Date().toISOString()}
+        initialView={params.zobrazeni === "tabulka" ? "tabulka" : "kanban"}
+      />
+    </>
   );
 }
 
-export default function AdvisorHome() {
+export default function AdvisorHome({
+  searchParams,
+}: {
+  searchParams: Promise<{ zobrazeni?: string }>;
+}) {
   return (
-    <div className="container-page flex flex-col gap-6 py-8 sm:py-12">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">Moje případy</h1>
-        <p className="text-[1.0625rem] text-neutral-700">
-          Vidíte jen případy, které vám přiřadil administrátor.
-        </p>
-      </div>
+    <div className="container-page flex max-w-[90rem] flex-col gap-4 py-6 sm:py-8">
+      <h1 className="text-2xl font-bold tracking-display text-foreground sm:text-3xl">
+        Moje případy
+      </h1>
       <Suspense
         fallback={
           <LoadingRegion label="Načítáme případy…">
-            <Skeleton className="h-48 w-full rounded-lg" />
+            <Skeleton className="h-14 w-full rounded-lg" />
+            <div className="grid gap-3 lg:grid-cols-5">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Skeleton key={i} className="h-64 rounded-lg" />
+              ))}
+            </div>
           </LoadingRegion>
         }
       >
-        <Content />
+        <Content searchParams={searchParams} />
       </Suspense>
     </div>
   );

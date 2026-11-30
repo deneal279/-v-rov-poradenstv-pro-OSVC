@@ -21,6 +21,7 @@ const navByRole: Record<string, NavItem[]> = {
     { href: "/admin/pozvanky", label: "Pozvánky" },
     { href: "/admin/pripady", label: "Případy" },
     { href: "/admin/pravidla", label: "Pravidla" },
+    { href: "/admin/banky", label: "Poskytovatelé" },
   ],
 };
 
