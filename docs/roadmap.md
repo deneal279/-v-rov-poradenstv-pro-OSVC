@@ -1,0 +1,95 @@
+# Roadmapa
+
+> ⚠️ `CLAUDE.md` fáze 2–11 nedefinuje. Níže je **můj návrh** rozdělení; [DOPLNIT – potvrdit nebo upravit pořadí a obsah fází].
+> Každá fáze končí splněním **Definition of Done** z `CLAUDE.md` a aktualizací `/docs/CHANGELOG.md`.
+
+## Fáze 1 – Zadání a architektura ✅
+- [x] `CLAUDE.md`
+- [x] `docs/PRD.md`, `user-flows.md`, `sitemap.md`, `data-model.md`, `architecture.md`, `roadmap.md`
+- [ ] `docs/design-system.md` [DOPLNIT]
+
+## Fáze 2 – Základ projektu
+- [ ] Next.js (App Router, TypeScript strict), ESLint, Prettier
+- [ ] Tailwind + shadcn/ui + lucide-react, design tokeny podle `design-system.md`
+- [ ] Supabase projekt (EU) + lokální Supabase CLI, `lib/supabase/{server,browser,admin}`
+- [ ] Zod validace env proměnných (`lib/env.ts`)
+- [ ] Vitest, Playwright, axe – první „smoke“ testy
+- [ ] CI (typecheck, lint, testy, build), Vercel (EU) preview prostředí
+- [ ] Sentry + Plausible
+- [ ] Společné komponenty: EmptyState, ErrorState, skeletony, „Co to znamená?“ tooltip, české formátování čísel a dat
+- [ ] `docs/CHANGELOG.md`
+
+## Fáze 3 – Účty, role, souhlasy a RLS základ
+- [ ] Migrace: `organizations`, `profiles`, `memberships`, `consent_versions`, `consents`, `audit_log`
+- [ ] Pomocné RLS funkce (`private.*`) + pgTAP testy
+- [ ] Registrace / přihlášení magic linkem, middleware, ochrana `/firma`, `/poradce`, `/admin`
+- [ ] Verzované souhlasy při registraci, přehled a odvolání souhlasů
+- [ ] Audit log – zápisová funkce
+
+## Fáze 4 – Veřejný web a kalkulačka
+- [ ] Úvodní stránka, „Jak to funguje“
+- [ ] Kalkulačka úvěru (deterministická, unit testy, rozpětí, upozornění „není příslib“)
+- [ ] Detekce spotřebitelského účelu v kalkulačce
+- [ ] SEO stránky (landingy, podklady pro s.r.o./OSVČ, slovník), `sitemap.xml`, metadata, strukturovaná data
+- [ ] Právní stránky (texty [DOPLNIT])
+- [ ] Přenos vstupů z kalkulačky do registrace
+- [ ] Výkonnostní rozpočet LCP/INP/CLS ověřen
+
+## Fáze 5 – Firma a registry (IČO)
+- [ ] Migrace: `companies`, `cases`, `case_status_history` + RLS + testy
+- [ ] Validace IČO, načtení z ARES, kontrola ISIR a registru DPH (s cache a timeouty)
+- [ ] Ruční vyplnění při výpadku registru
+- [ ] Potvrzení oprávnění jednat za firmu [DOPLNIT způsob]
+- [ ] Krok „Účel a požadavek“ + příznak „Možný spotřebitelský účel“
+- [ ] Stavový automat `transition_case_status()` + testy
+
+## Fáze 6 – Dokumenty a checklist
+- [ ] Migrace: `documents`, `checklist_items`, `jobs` + RLS + storage politiky + testy
+- [ ] Generování checklistu podle právní formy, daňového režimu a typu úvěru
+- [ ] Nahrávání přes podepsané upload URL (mobil, fotky, víc souborů, průběh, obnovení)
+- [ ] Ověření MIME, velikosti, sha256, duplicit
+- [ ] Náhled přes krátkodobé podepsané URL + audit
+- [ ] Worker fronty úloh (`/api/cron/zpracuj-ulohy`)
+
+## Fáze 7 – AI vytěžení a kontrola hodnot
+- [ ] Migrace: `extracted_values` + RLS + testy
+- [ ] Klasifikace dokumentů a vytěžení (Claude, jen server, Zod validace)
+- [ ] Ochrana proti prompt injection + test s „otráveným“ dokumentem
+- [ ] Obrazovka „Kontrola hodnot“ se zdrojem a opravou (verzování)
+- [ ] Řešení rozporů mezi dokumenty
+- [ ] Měření přesnosti vytěžení na sadě testovacích dokumentů [DOPLNIT – anonymizované vzorky]
+
+## Fáze 8 – Výpočet připravenosti a výsledek
+- [ ] Migrace: `analyses`, `bank_rules` + RLS + testy
+- [ ] Deterministický scoring engine (`lib/scoring`), verzovaný, 100% pokrytí unit testy
+- [ ] Odhad rozpětí a doporučené typy úvěru podle matice bank [DOPLNIT pravidla]
+- [ ] Obrazovka „Výsledek“ – skóre, faktory, co chybí/zlepšit, upozornění „není příslib“
+- [ ] AI vysvětlující text s kontrolou, že nevymýšlí čísla
+- [ ] Admin: správa `bank_rules` (koncept → publikace)
+
+## Fáze 9 – Balíček, předání a sledování stavu (firma)
+- [ ] Migrace: `generated_packages`, `notifications` + RLS + testy
+- [ ] PDF balíček (@react-pdf/renderer), verzování, stažení přes podepsanou URL
+- [ ] „Chci nabídky“ + souhlas se sdílením s poradcem
+- [ ] Přiřazení poradce [DOPLNIT pravidla přiřazování]
+- [ ] Obrazovka „Stav“ s časovou osou a úkoly od poradce
+- [ ] Notifikace v aplikaci + transakční e-maily [DOPLNIT služba]
+
+## Fáze 10 – Aplikace poradce
+- [ ] Migrace: `advisor_notes` + RLS + testy
+- [ ] Fronta případů s filtry a prioritou
+- [ ] Detail případu (vše na jedné obrazovce), potvrzení/oprava hodnot
+- [ ] Požadavek na doplnění → checklist + notifikace firmě
+- [ ] Přechody stavů: podáno, schváleno, zamítnuto, načerpáno, uzavřeno
+- [ ] Posouzení případů s příznakem spotřebitelského účelu
+- [ ] Interní a sdílené poznámky, historie a audit případu
+
+## Fáze 11 – Admin, GDPR, zpevnění a spuštění
+- [ ] Admin: uživatelé, poradci, přeřazení případů, texty a slovník, verze souhlasů, audit log, fronta úloh
+- [ ] GDPR: export dat, žádost o výmaz, anonymizace po lhůtách [DOPLNIT lhůty]
+- [ ] Bezpečnostní revize (RLS, hlavičky, rate limiting, podepsané URL, závislosti)
+- [ ] Kompletní E2E pro hlavní cesty firmy a poradce, axe bez chyb
+- [ ] Výkon: LCP < 2,5 s, INP < 200 ms, CLS < 0,1 na mobilu
+- [ ] Měření trychtýře (Plausible + agregace z DB)
+- [ ] Pilot s několika firmami a poradci, sběr zpětné vazby
+- [ ] Produkční spuštění
