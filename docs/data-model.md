@@ -553,6 +553,17 @@ Implementace: `supabase/migrations/20261130100000_ucty_role_firmy_pripady_souhla
 - `consents` se zapisují jen serverem (klient nemá INSERT) a jsou append-only i pro vlastníka DB.
 - Poradci a admini mají přístup k datům v RLS jen s `aal2` (dvoufázové ověření).
 
+## 3.20 Doplněno ve fázi 6–7 (dokumenty a vytěžení) – odchylky od návrhu výše
+
+Implementace: `supabase/migrations/20261130100300_dokumenty_vytezeni.sql` a `…100400_storage_dokumenty.sql`. Proti návrhu v 3.7–3.10 a 3.18:
+
+- **`documents`**: místo `storage_bucket` pevný privátní bucket `documents`; navíc `doc_type_source` (ai/user), `ai_doc_type`, `ai_type_confidence`, `period_label`, `sha256` (duplicity), `page_count`, `status_detail`, `suspicious_content` (pokus o prompt injection). Stavy: `nahrano → zpracovava_se → ke_kontrole → zkontrolovano`, případně `nelze_precist` (ruční zadání) a `chyba`.
+- **Storage**: klient k objektům **nemá žádný přímý přístup** (žádné politiky na `storage.objects`). Nahrává i čte jen server (service role) po kontrole oprávnění přes RLS na `documents`; náhled a stažení přes podepsané URL s platností 60 s, každé vydání se zapisuje do `audit_log` (`document.view`, `document.download`). Jednodušší a bezpečnější než politiky podle segmentů cesty.
+- **`extracted_values`**: místo verzování novým řádkem (`supersedes_id`) jeden řádek na pole a dokument: `ai_value_*` (co přečetla AI, nemění se) + `value_*` (aktuální hodnota) + `status` (`navrh`, `potvrzeno`, `opraveno`, `nenalezeno`) + `decided_by/decided_at` (nastavuje trigger). Historie změn je v `audit_log` (trigger). Pohled **`confirmed_values`** vrací jen potvrzené/opravené hodnoty – **jediný zdroj pro výpočet** (fáze 8).
+- **`checklist_items`**: bez `document_id`; stav (`chybi`, `nahrano`, `nepotrebuji`) se synchronizuje podle typů nahraných dokumentů. „Nepotřebuji“ jde jen u nepovinných položek (vynuceno RLS).
+- **`jobs`**: fronta `extract_document`, zámek `for update skip locked`, max. 3 pokusy s exponenciálním odkladem, uvíznuté úlohy (> 10 min) se převezmou znovu.
+- **`ai_usage`** *(nová)*: tokeny, model, cena v USD a výsledek každého volání AI po případech a dokumentech. Vidí jen admin a přiřazený poradce, firma ne.
+
 ## 4. Ověření RLS testy
 
 Pro každou tabulku automatický test (pgTAP v `supabase/tests` nebo Vitest proti lokálnímu Supabase):

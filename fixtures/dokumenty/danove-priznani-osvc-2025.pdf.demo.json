@@ -1,0 +1,45 @@
+{
+  "classification": {
+    "document_type": "danove_priznani",
+    "confidence": 0.96,
+    "period_label": "2025",
+    "suspicious_instructions_found": false
+  },
+  "extraction": {
+    "period_label": "2025",
+    "fields": {
+      "obrat": {
+        "value": 1480000,
+        "page": 1,
+        "quote": "ř. 101 Příjmy podle § 7 zákona 1 480 000 Kč",
+        "confidence": 0.97
+      },
+      "zaklad_dane": {
+        "value": 592000,
+        "page": 1,
+        "quote": "ř. 42 Základ daně 592 000 Kč",
+        "confidence": 0.93
+      },
+      "vysledek_hospodareni": {
+        "value": null,
+        "page": null,
+        "quote": null,
+        "confidence": 0
+      },
+      "dan": {
+        "value": 88800,
+        "page": 1,
+        "quote": "ř. 57 Daň celkem 88 800 Kč",
+        "confidence": 0.97
+      },
+      "odpisy": {
+        "value": null,
+        "page": null,
+        "quote": null,
+        "confidence": 0
+      }
+    },
+    "suspicious_instructions_found": false,
+    "unreadable": false
+  }
+}

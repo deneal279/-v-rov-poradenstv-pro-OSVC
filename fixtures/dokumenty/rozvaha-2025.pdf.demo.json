@@ -1,0 +1,45 @@
+{
+  "classification": {
+    "document_type": "rozvaha",
+    "confidence": 0.98,
+    "period_label": "2025",
+    "suspicious_instructions_found": false
+  },
+  "extraction": {
+    "period_label": "31. 12. 2025",
+    "fields": {
+      "aktiva_celkem": {
+        "value": 6950000,
+        "page": 1,
+        "quote": "AKTIVA CELKEM 6 950 000 Kč",
+        "confidence": 0.97
+      },
+      "vlastni_kapital": {
+        "value": 2740000,
+        "page": 1,
+        "quote": "A. Vlastní kapitál 2 740 000 Kč",
+        "confidence": 0.97
+      },
+      "zavazky_celkem": {
+        "value": 4210000,
+        "page": 1,
+        "quote": "B. + C. Cizí zdroje 4 210 000 Kč",
+        "confidence": 0.91
+      },
+      "bankovni_uvery": {
+        "value": 1650000,
+        "page": 1,
+        "quote": "C.I.2. Závazky k úvěrovým institucím 1 650 000 Kč",
+        "confidence": 0.97
+      },
+      "penezni_prostredky": {
+        "value": 910000,
+        "page": 1,
+        "quote": "C.IV. Peněžní prostředky 910 000 Kč",
+        "confidence": 0.97
+      }
+    },
+    "suspicious_instructions_found": false,
+    "unreadable": false
+  }
+}

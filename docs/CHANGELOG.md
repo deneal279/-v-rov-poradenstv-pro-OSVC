@@ -4,6 +4,19 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 6–7: dokumenty a AI vytěžení (2026-11-30)
+- Nahrávání dokumentů: přetažení, výběr souboru, focení z mobilu; PDF, JPG, PNG, XLSX, CSV; limit velikosti; kontrola typu podle obsahu (ne přípony); duplicity podle sha256; privátní úložiště a podepsané odkazy s platností 60 s.
+- Typy dokumentů (daňové přiznání, rozvaha, výsledovka, výpis z účtu, přehled úvěrů a leasingů, nabídka/faktura, ostatní) – aplikace typ odhadne, uživatel může změnit.
+- Vytěžení přes Claude API na pozadí (fronta úloh, stav v UI): Zod schéma pro každý typ, zdroj (strana, citace) a jistota u každé hodnoty, null místo odhadu, ochrana proti vloženým instrukcím, validace a jeden opakovaný pokus, pak ruční zadání; náklady na AI po případech.
+- Kontrolní obrazovka: hodnoty vedle náhledu dokumentu se zvýrazněním, nízká jistota žlutě, potvrzení nebo oprava jedním klikem; do výpočtu jde jen potvrzená hodnota.
+- Kontrolní seznam dokumentů podle typu firmy a účelu úvěru s vysvětlením, kde dokument získat.
+- Mazání dokumentů, audit zobrazení, stažení a změn.
+- Fiktivní vzorové dokumenty včetně dvou se škodlivou instrukcí; unit, RLS a E2E testy; skript `npm run eval:extraction` pro měření se skutečným API.
+- `docs/dokumenty.md`.
+
+### Změněno
+- `FileDropzone`: tlačítko „Vyfotit dokument“ na mobilu, záložní kontrola podle přípony (CSV bývá bez MIME).
+
 ### Přidáno – fáze 5: firma a registry (2026-11-30)
 - Profil firmy podle IČO: ARES (název, právní forma, sídlo, vznik, CZ-NACE, DIČ, statutáři), insolvenční rejstřík (ISIR), registr plátců DPH (nespolehlivý plátce), odkaz do sbírky listin u s.r.o. a a.s.
 - Každá služba jako samostatný modul s testy a ošetřením výpadku; cache 24 h, rate limiting, timeouty; při výpadku ARES ruční vyplnění.

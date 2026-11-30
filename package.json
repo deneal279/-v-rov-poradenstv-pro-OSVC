@@ -15,9 +15,12 @@
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test",
     "content:check": "node scripts/content-check.mjs",
-    "dev:demo": "DEMO_MODE=true next dev"
+    "dev:demo": "DEMO_MODE=true next dev",
+    "eval:extraction": "vitest run --config vitest.eval.config.mts",
+    "fixtures:generate": "node scripts/generate-fixtures.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@electric-sql/pglite": "^0.6.1",
     "@hookform/resolvers": "^7.0.10",
     "@mdx-js/loader": "^3.1.1",
@@ -47,6 +50,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",
@@ -58,6 +62,7 @@
     "eslint-config-next": "16.4.6",
     "eslint-config-prettier": "^10.1.9",
     "lighthouse": "^13.6.0",
+    "pdf-lib": "^1.17.1",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",

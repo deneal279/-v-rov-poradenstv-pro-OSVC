@@ -494,3 +494,92 @@ describe("registrace a pozvánky", () => {
     await db.exec("rollback");
   });
 });
+
+describe("dokumenty a vytěžené hodnoty", () => {
+  let docA: string;
+  beforeAll(async () => {
+    const [row] = (
+      await db.query<{ id: string }>(
+        `insert into public.documents (case_id, organization_id, uploaded_by, doc_type, storage_path, original_filename, mime_type, size_bytes, sha256)
+         values ($1, $2, $3, 'rozvaha', 'a/b/c', 'rozvaha.pdf', 'application/pdf', 1000, 'x') returning id`,
+        [f.caseA, f.orgA, ids.firmA],
+      )
+    ).rows;
+    docA = row.id;
+    await db.query(
+      `insert into public.extracted_values (case_id, document_id, field_key, label, value_numeric, ai_value_numeric, confidence)
+       values ($1, $2, 'aktiva_celkem', 'Aktiva celkem', 1000, 1000, 0.9)`,
+      [f.caseA, docA],
+    );
+    await db.query("insert into public.checklist_items (case_id, code, doc_type, title, help, required) values ($1, 'rozvaha', 'rozvaha', 'Rozvaha', 'x', true), ($1, 'nabidka', 'nabidka_faktura', 'Nabídka', 'x', false)", [f.caseA]);
+    await db.query("insert into public.jobs (job_type, case_id, document_id) values ('extract_document', $1, $2)", [f.caseA, docA]);
+    await db.query("insert into public.ai_usage (case_id, document_id, operation, model, cost_usd, outcome) values ($1, $2, 'extract', 'claude-opus-5-5', 0.01, 'ok')", [f.caseA, docA]);
+    // Případ A je ve stavu „v_kontrole“ po testu přechodu – pro editační testy vrátíme „sber_podkladu“.
+    await db.query("update public.cases set status = 'sber_podkladu' where id = $1", [f.caseA]);
+  });
+
+  for (const [table, where] of [
+    ["documents", "case_id = $1"],
+    ["extracted_values", "case_id = $1"],
+    ["checklist_items", "case_id = $1"],
+    ["jobs", "case_id = $1"],
+  ] as const) {
+    it.each(outsiders)(`%s nevidí ${table} případu A`, async (_, who) => {
+      expect(await count(who, `select * from public.${table} where ${where}`, [f.caseA])).toBe(0);
+    });
+  }
+
+  it.each(outsiders)("%s nezmění ani nesmaže dokument a hodnoty firmy A", async (_, who) => {
+    expect((await affected(who, "update public.documents set doc_type = 'ostatni' where id = $1", [docA])).n).toBe(0);
+    expect((await affected(who, "delete from public.documents where id = $1", [docA])).n).toBe(0);
+    expect((await affected(who, "update public.extracted_values set status = 'potvrzeno' where document_id = $1", [docA])).n).toBe(0);
+    expect((await affected(who, "update public.checklist_items set status = 'nepotrebuji' where case_id = $1", [f.caseA])).n).toBe(0);
+  });
+
+  it("jiná firma nenahraje dokument k případu A", async () => {
+    const { error } = await affected(
+      firmB,
+      "insert into public.documents (case_id, organization_id, uploaded_by, storage_path, original_filename, mime_type, size_bytes, sha256) values ($1, $2, $3, 'z', 'x.pdf', 'application/pdf', 1, 'y')",
+      [f.caseA, f.orgA, ids.firmB],
+    );
+    expect(error).toMatch(/row-level security/);
+  });
+
+  it("firma A potvrdí hodnotu; nemůže měnit stav zpracování ani AI hodnotu", async () => {
+    expect((await affected(firmA, "update public.extracted_values set status = 'potvrzeno' where document_id = $1", [docA])).n).toBe(1);
+    expect((await affected(firmA, "update public.extracted_values set ai_value_numeric = 5 where document_id = $1", [docA])).error).toMatch(/permission denied/);
+    expect((await affected(firmA, "update public.documents set status = 'zkontrolovano' where id = $1", [docA])).error).toMatch(/permission denied/);
+  });
+
+  it("povinnou položku checklistu firma neodškrtne jako „nepotřebuji“", async () => {
+    expect((await affected(firmA, "update public.checklist_items set status = 'nepotrebuji' where case_id = $1 and code = 'rozvaha'", [f.caseA])).n).toBe(0);
+    expect((await affected(firmA, "update public.checklist_items set status = 'nepotrebuji' where case_id = $1 and code = 'nabidka'", [f.caseA])).n).toBe(1);
+  });
+
+  it("náklady AI vidí jen admin a přiřazený poradce, firma ne", async () => {
+    expect(await count(firmA, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(0);
+    expect(await count(advisorOther, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(0);
+    expect(await count(advisorAssigned, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(1);
+    expect(await count(admin, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(1);
+  });
+
+  it("do výpočtu jde jen potvrzená hodnota (pohled confirmed_values)", async () => {
+    await db.exec("begin");
+    await db.query("update public.extracted_values set status = 'navrh' where document_id = $1", [docA]);
+    const before = (await db.query("select * from public.confirmed_values where document_id = $1", [docA])).rows.length;
+    await db.query("update public.extracted_values set status = 'potvrzeno' where document_id = $1", [docA]);
+    const after = (await db.query("select * from public.confirmed_values where document_id = $1", [docA])).rows.length;
+    await db.exec("rollback");
+    expect([before, after]).toEqual([0, 1]);
+  });
+
+  it("po předání poradci firma dokument nesmaže", async () => {
+    await db.exec("begin");
+    await db.query("update public.cases set status = 'predano' where id = $1", [f.caseA]);
+    await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: ids.firmA, role: "authenticated", aal: "aal1" })]);
+    await db.exec("set local role authenticated");
+    const deleted = (await db.query("delete from public.documents where id = $1 returning 1", [docA])).rows.length;
+    await db.exec("rollback");
+    expect(deleted).toBe(0);
+  });
+});

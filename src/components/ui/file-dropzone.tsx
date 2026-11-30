@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  Camera,
   CircleAlert,
   CircleCheck,
   FileText,
@@ -35,6 +36,10 @@ export interface FileDropzoneProps {
   /** Chyba celé zóny (např. „Nahrajte aspoň jeden výpis“). */
   error?: string;
   title?: string;
+  /** Záložní kontrola podle přípony, když prohlížeč typ nepozná (CSV bývá bez MIME). Server stejně ověří obsah. */
+  acceptExtensions?: string[];
+  /** Na mobilu přidá tlačítko „Vyfotit dokument“ (fotoaparát). */
+  camera?: boolean;
   onFilesAccepted: (files: File[]) => void;
   onFilesRejected?: (rejected: RejectedFile[]) => void;
   className?: string;
@@ -56,11 +61,14 @@ export function FileDropzone({
   disabled = false,
   error,
   title = "Nahrajte dokumenty",
+  acceptExtensions = [],
+  camera = false,
   onFilesAccepted,
   onFilesRejected,
   className,
 }: FileDropzoneProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const cameraRef = React.useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = React.useState(false);
   const [rejected, setRejected] = React.useState<RejectedFile[]>([]);
   const hintId = React.useId();
@@ -73,7 +81,8 @@ export function FileDropzone({
     const ok: File[] = [];
     const bad: RejectedFile[] = [];
     for (const file of files) {
-      if (!(file.type in accept)) {
+      const extension = file.name.toLowerCase().split(".").pop() ?? "";
+      if (!(file.type in accept) && !acceptExtensions.includes(extension)) {
         bad.push({ file, message: `Tenhle formát neumíme přečíst. Nahrajte prosím ${formats}.` });
       } else if (file.size > maxSizeMb * 1024 * 1024) {
         bad.push({
@@ -123,22 +132,53 @@ export function FileDropzone({
             {formats}, max. {maxSizeMb} MB.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={disabled}
-          onClick={() => inputRef.current?.click()}
-          aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
-        >
-          Vybrat soubory
-        </Button>
+        <div className="flex flex-wrap justify-center gap-2">
+          {camera ? (
+            <Button
+              type="button"
+              disabled={disabled}
+              className="md:hidden"
+              onClick={() => cameraRef.current?.click()}
+              aria-describedby={hintId}
+            >
+              <Camera aria-hidden />
+              Vyfotit dokument
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={disabled}
+            onClick={() => inputRef.current?.click()}
+            aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
+          >
+            Vybrat soubory
+          </Button>
+        </div>
+        {camera ? (
+          <input
+            ref={cameraRef}
+            type="file"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            accept="image/jpeg,image/png"
+            capture="environment"
+            disabled={disabled}
+            onChange={(event) => {
+              handleFiles(event.target.files);
+              event.target.value = "";
+            }}
+          />
+        ) : null}
         <input
           ref={inputRef}
           type="file"
+          data-dropzone-input
           className="sr-only"
           tabIndex={-1}
           aria-hidden
-          accept={Object.keys(accept).join(",")}
+          accept={[...Object.keys(accept), ...acceptExtensions.map((e) => `.${e}`)].join(",")}
           multiple={multiple}
           disabled={disabled}
           onChange={(event) => {

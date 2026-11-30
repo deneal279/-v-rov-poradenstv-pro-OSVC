@@ -71,7 +71,7 @@ test("s.r.o.: profil se zdroji, oprava údaje, kontroly, účel → dokumenty", 
   await page.getByLabel("Kolik potřebujete?").fill("1500000");
   await page.getByRole("button", { name: "Pokračovat k podkladům" }).click();
   await page.waitForURL(/\/firma\/pruvodce\/dokumenty$/);
-  await expect(page.getByText(/Účetní závěrky \(rozvaha/)).toBeVisible();
+  await expect(page.getByText("Rozvaha za poslední 2 roky")).toBeVisible();
   await expect(page.getByText("1 500 000 Kč", { exact: false })).toBeVisible();
 });
 

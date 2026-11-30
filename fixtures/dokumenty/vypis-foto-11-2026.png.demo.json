@@ -1,0 +1,51 @@
+{
+  "classification": {
+    "document_type": "vypis_z_uctu",
+    "confidence": 0.9,
+    "period_label": "11/2026",
+    "suspicious_instructions_found": false
+  },
+  "extraction": {
+    "period_label": "11/2026",
+    "fields": {
+      "pocatecni_zustatek": {
+        "value": 499000,
+        "page": 1,
+        "quote": "Počáteční zůstatek 499 000,00",
+        "confidence": 0.93
+      },
+      "konecny_zustatek": {
+        "value": 566300,
+        "page": 1,
+        "quote": "Konečný zůstatek 566 300,00",
+        "confidence": 0.95
+      },
+      "prumerny_zustatek": {
+        "value": 521800,
+        "page": 1,
+        "quote": "Průměrný zůstatek 521 800,00",
+        "confidence": 0.55
+      },
+      "prijmy_celkem": {
+        "value": 1356200,
+        "page": 1,
+        "quote": "Připsáno celkem 1 356 200,00",
+        "confidence": 0.9
+      },
+      "vydaje_celkem": {
+        "value": 1288900,
+        "page": 1,
+        "quote": "Odepsáno celkem 1 288 900,00",
+        "confidence": 0.9
+      },
+      "mesicni_splatky": {
+        "value": null,
+        "page": null,
+        "quote": null,
+        "confidence": 0
+      }
+    },
+    "suspicious_instructions_found": false,
+    "unreadable": false
+  }
+}

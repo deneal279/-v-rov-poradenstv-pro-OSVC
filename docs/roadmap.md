@@ -47,20 +47,20 @@
 - [x] Stavový automat `transition_case_status()` + testy (fáze 3)
 
 ## Fáze 6 – Dokumenty a checklist
-- [ ] Migrace: `documents`, `checklist_items`, `jobs` + RLS + storage politiky + testy
-- [ ] Generování checklistu podle právní formy, daňového režimu a typu úvěru
-- [ ] Nahrávání přes podepsané upload URL (mobil, fotky, víc souborů, průběh, obnovení)
-- [ ] Ověření MIME, velikosti, sha256, duplicit
-- [ ] Náhled přes krátkodobé podepsané URL + audit
-- [ ] Worker fronty úloh (`/api/cron/zpracuj-ulohy`)
+- [x] Migrace: `documents`, `checklist_items`, `jobs`, `ai_usage` + RLS + privátní bucket + testy
+- [x] Generování checklistu podle právní formy, daňového režimu a typu úvěru [DOPLNIT s garantem]
+- [~] Nahrávání (mobil, fotky, víc souborů, průběh, opakování) – přes server; podepsané upload URL pro velké soubory [DOPLNIT]
+- [x] Ověření typu podle obsahu, velikosti, sha256, duplicit
+- [x] Náhled přes krátkodobé podepsané URL + audit
+- [x] Worker fronty úloh (`after()` + `/api/cron/zpracuj-ulohy`)
 
 ## Fáze 7 – AI vytěžení a kontrola hodnot
-- [ ] Migrace: `extracted_values` + RLS + testy
-- [ ] Klasifikace dokumentů a vytěžení (Claude, jen server, Zod validace)
-- [ ] Ochrana proti prompt injection + test s „otráveným“ dokumentem
-- [ ] Obrazovka „Kontrola hodnot“ se zdrojem a opravou (verzování)
+- [x] Migrace: `extracted_values` + `confirmed_values` + RLS + testy
+- [x] Klasifikace dokumentů a vytěžení (Claude, jen server, Zod validace) – se skutečným API zatím neověřeno [OVĚŘIT]
+- [x] Ochrana proti prompt injection + test s „otráveným“ dokumentem
+- [x] Obrazovka „Kontrola hodnot“ se zdrojem a opravou
 - [ ] Řešení rozporů mezi dokumenty
-- [ ] Měření přesnosti vytěžení na sadě testovacích dokumentů [DOPLNIT – anonymizované vzorky]
+- [~] Měření přesnosti: fiktivní vzorky + `npm run eval:extraction` připraveno, spustit s klíčem; skutečné anonymizované vzorky [DOPLNIT]
 
 ## Fáze 8 – Výpočet připravenosti a výsledek
 - [ ] Migrace: `analyses`, `bank_rules` + RLS + testy

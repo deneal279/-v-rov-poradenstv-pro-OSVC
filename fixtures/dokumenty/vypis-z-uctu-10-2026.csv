@@ -1,0 +1,18 @@
+Výpis z účtu;Fiktivní banka a.s.
+Účet;123456789/0000
+Majitel;Ukázková dílna s.r.o.
+Období;10/2026
+Počáteční zůstatek;412 300,00
+Připsáno celkem;1 284 500,00
+Odepsáno celkem;1 197 800,00
+Konečný zůstatek;499 000,00
+Průměrný zůstatek;455 600,00
+Splátky úvěrů celkem;38 400,00
+
+Datum;Popis;Částka
+01.10.2026;Úhrada faktury 2026-118 – Stavebniny Novák;-84 200,00
+03.10.2026;Splátka úvěru 55001234;-24 900,00
+05.10.2026;Platba od odběratele FV2026-201;312 000,00
+12.10.2026;Leasing dodávky – splátka;-13 500,00
+20.10.2026;Mzdy 09/2026;-412 000,00
+28.10.2026;Platba od odběratele FV2026-214;486 500,00

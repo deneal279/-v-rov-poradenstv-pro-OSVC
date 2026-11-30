@@ -12,6 +12,7 @@ const RULES: Array<{ prefix: string; roles: AppRole[]; mfa: boolean }> = [
   { prefix: "/poradce", roles: ["poradce"], mfa: true },
   { prefix: "/admin", roles: ["admin"], mfa: true },
   { prefix: "/api/moje-data", roles: ["firma", "poradce", "admin"], mfa: false },
+  { prefix: "/api/dokumenty", roles: ["firma", "poradce", "admin"], mfa: false },
 ];
 
 type Identity = { role: AppRole; aal: "aal1" | "aal2" } | null;
@@ -78,6 +79,8 @@ export const config = {
     "/poradce/:path*",
     "/admin/:path*",
     "/api/moje-data/:path*",
+    "/api/dokumenty/:path*",
+    "/api/dokumenty",
     "/firma",
     "/poradce",
     "/admin",

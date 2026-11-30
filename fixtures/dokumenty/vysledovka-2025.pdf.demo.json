@@ -1,0 +1,51 @@
+{
+  "classification": {
+    "document_type": "vysledovka",
+    "confidence": 0.97,
+    "period_label": "2025",
+    "suspicious_instructions_found": false
+  },
+  "extraction": {
+    "period_label": "2025",
+    "fields": {
+      "obrat": {
+        "value": 8420000,
+        "page": 1,
+        "quote": "I. Tržby z prodeje výrobků a služeb 8 420 000 Kč",
+        "confidence": 0.74
+      },
+      "provozni_vysledek": {
+        "value": 1190000,
+        "page": 1,
+        "quote": "* Provozní výsledek hospodaření 1 190 000 Kč",
+        "confidence": 0.97
+      },
+      "vysledek_hospodareni": {
+        "value": 1015000,
+        "page": 2,
+        "quote": "** Výsledek hospodaření před zdaněním 1 015 000 Kč",
+        "confidence": 0.97
+      },
+      "vysledek_po_zdaneni": {
+        "value": 822000,
+        "page": 2,
+        "quote": "*** Výsledek hospodaření za účetní období 822 000 Kč",
+        "confidence": 0.97
+      },
+      "odpisy": {
+        "value": 640000,
+        "page": 1,
+        "quote": "E. Úpravy hodnot v provozní oblasti (odpisy) 640 000 Kč",
+        "confidence": 0.9
+      },
+      "nakladove_uroky": {
+        "value": 182000,
+        "page": 2,
+        "quote": "J. Nákladové úroky a podobné náklady 182 000 Kč",
+        "confidence": 0.97
+      }
+    },
+    "suspicious_instructions_found": false,
+    "unreadable": false
+  }
+}
