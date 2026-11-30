@@ -23,6 +23,8 @@ export default defineConfig({
   ],
   webServer: {
     command: `npx next dev --port ${PORT}`,
+    // E2E běží v demo režimu: smyšlená data, PGlite, falešná pošta.
+    env: { DEMO_MODE: "true" },
     url: `http://localhost:${PORT}/design`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

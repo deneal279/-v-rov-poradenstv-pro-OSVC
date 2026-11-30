@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   pageExtensions: ["ts", "tsx", "mdx"],
   poweredByHeader: false,
+  // PGlite (demo databáze) načítá WASM soubory – nebalit do serverového bundle.
+  serverExternalPackages: ["@electric-sql/pglite"],
   turbopack: {
     rules: {
       "*.css": {

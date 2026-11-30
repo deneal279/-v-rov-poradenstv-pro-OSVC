@@ -21,11 +21,12 @@
 - [x] `docs/CHANGELOG.md`
 
 ## Fáze 3 – Účty, role, souhlasy a RLS základ
-- [ ] Migrace: `organizations`, `profiles`, `memberships`, `consent_versions`, `consents`, `audit_log`
-- [ ] Pomocné RLS funkce (`private.*`) + pgTAP testy
-- [ ] Registrace / přihlášení magic linkem, middleware, ochrana `/firma`, `/poradce`, `/admin`
-- [ ] Verzované souhlasy při registraci, přehled a odvolání souhlasů
-- [ ] Audit log – zápisová funkce
+- [x] Migrace: `organizations`, `profiles`, `memberships`, `consent_versions`, `consents`, `audit_log` (+ `companies`, `cases`, `case_status_history`, `invitations`, `data_requests`)
+- [x] Pomocné RLS funkce (`private.*`) + testy RLS (Vitest + PGlite místo pgTAP)
+- [x] Registrace / přihlášení magic linkem i heslem, proxy, ochrana `/firma`, `/poradce`, `/admin`; 2FA a pozvánky pro poradce a adminy
+- [x] Verzované souhlasy při registraci, přehled a odvolání souhlasů, export dat a žádost o výmaz
+- [x] Audit log – zápisová funkce a triggery
+- [ ] Napojení na skutečný Supabase projekt [DOPLNIT klíče]
 
 ## Fáze 4 – Veřejný web a kalkulačka
 - [x] Úvodní stránka, „Jak to funguje“

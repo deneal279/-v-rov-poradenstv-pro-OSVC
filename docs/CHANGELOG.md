@@ -4,6 +4,17 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 3: účty, role, souhlasy a RLS (2026-11-30)
+- Migrace Supabase: organizace, profily, členství, firmy, případy, historie stavů, verze souhlasů, souhlasy, audit, pozvánky, GDPR žádosti; RLS na všech tabulkách od začátku; přechody stavů jen přes databázovou funkci.
+- Registrace firmy: e-mail, jméno, telefon (nepovinný), magic link nebo heslo; po potvrzení rovnou krok IČO.
+- Poradci a admini jen na pozvánku, povinné dvoufázové ověření (TOTP), vynucené i v RLS (aal2).
+- Verzované souhlasy (zpracování, předání poradci, marketing) s logem udělení i odvolání (uživatel, verze, čas, IP).
+- Moje data: export ZIP (JSON + soubory), odvolání souhlasů, žádost o výmaz, přehled přístupů.
+- Proxy (ochrana tras podle role) + serverová kontrola v každé stránce a Server Action.
+- Krok 1 průvodce (IČO, registr – v demu smyšlená data), poradce: přiřazené případy, admin: pozvánky a přiřazení.
+- Demo režim (`DEMO_MODE=true`): PGlite se stejnými migracemi a RLS, smyšlené účty, demo pošta.
+- Testy: 83 testů RLS (PGlite), TOTP podle RFC 6238, E2E registrace/rolí/2FA/pozvánek/Moje data.
+
 ### Přidáno – fáze 4: veřejný web (2026-11-30)
 - Landing page `/` (hero s ukázkou produktu, 3 kroky, pro koho, co dostanete, proč zdarma, důvěra, FAQ, sticky CTA na mobilu).
 - Kalkulačka `/kalkulacka-uveru`: 5 polí, okamžitý výsledek (rozpětí, skóre, 3 doporučení), deterministický výpočet `src/lib/scoring` s konfigurovatelnými parametry a 20 unit testy.

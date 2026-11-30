@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { site } from "@/config/site";
 import { AnalyticsScript } from "@/components/site/analytics-script";
+import { DemoBanner } from "@/components/app/demo-banner";
 import "./globals.css";
 
 /**
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="cs" className={manrope.variable}>
       <body className="min-h-dvh">
+        <DemoBanner />
         {children}
         <AnalyticsScript />
       </body>

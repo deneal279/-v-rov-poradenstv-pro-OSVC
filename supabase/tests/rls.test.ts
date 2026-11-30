@@ -1,0 +1,496 @@
+import type { PGlite } from "@electric-sql/pglite";
+import { beforeAll, describe, expect, it } from "vitest";
+import { as, createTestDb, ids, seedFixtures, type Claims } from "./harness";
+
+/**
+ * Pro každou tabulku: jiná firma a nepřiřazený poradce data neuvidí ani nezmění.
+ * Navíc: přiřazený poradce bez 2FA (aal1) nevidí nic, firma nemůže měnit chráněné sloupce.
+ */
+
+let db: PGlite;
+let f: Awaited<ReturnType<typeof seedFixtures>>;
+
+const firmA: Claims = { sub: ids.firmA };
+const firmB: Claims = { sub: ids.firmB };
+const advisorAssigned: Claims = { sub: ids.advisor1, aal: "aal2" };
+const advisorAssignedNoMfa: Claims = { sub: ids.advisor1, aal: "aal1" };
+const advisorOther: Claims = { sub: ids.advisor2, aal: "aal2" };
+const admin: Claims = { sub: ids.admin, aal: "aal2" };
+const adminNoMfa: Claims = { sub: ids.admin, aal: "aal1" };
+
+const outsiders: Array<[string, Claims]> = [
+  ["jiná firma", firmB],
+  ["nepřiřazený poradce", advisorOther],
+  ["přiřazený poradce bez 2FA", advisorAssignedNoMfa],
+];
+
+async function count(claims: Claims | "anon", sql: string, params: unknown[] = []) {
+  const { rows, error } = await as<{ n: number }>(
+    db,
+    claims,
+    `select count(*)::int as n from (${sql}) q`,
+    params,
+  );
+  if (error) throw new Error(error);
+  return rows[0].n;
+}
+
+async function affected(claims: Claims, sql: string, params: unknown[] = []) {
+  const { rows, error } = await as(db, claims, `${sql} returning 1`, params);
+  return { n: rows.length, error };
+}
+
+beforeAll(async () => {
+  db = await createTestDb();
+  f = await seedFixtures(db);
+}, 60_000);
+
+describe("základní předpoklady", () => {
+  it("RLS je zapnuté na všech tabulkách ve schématu public", async () => {
+    const { rows } = await db.query<{ relname: string }>(
+      "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity",
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("vlastník firmy A vidí svá data", async () => {
+    expect(await count(firmA, "select * from public.cases where id = $1", [f.caseA])).toBe(1);
+    expect(await count(firmA, "select * from public.companies where id = $1", [f.companyA])).toBe(
+      1,
+    );
+  });
+
+  it("anonym nevidí nic kromě publikovaných textů souhlasů", async () => {
+    expect(await count("anon", "select * from public.consent_versions")).toBe(3);
+    const { error } = await as(db, "anon", "select * from public.cases");
+    expect(error).toMatch(/permission denied/);
+  });
+});
+
+describe("organizations", () => {
+  it.each(outsiders)("%s nevidí organizaci firmy A", async (_, who) => {
+    expect(await count(who, "select * from public.organizations where id = $1", [f.orgA])).toBe(0);
+  });
+  it.each(outsiders)("%s ji nezmění", async (_, who) => {
+    expect(
+      (await affected(who, "update public.organizations set name = 'X' where id = $1", [f.orgA])).n,
+    ).toBe(0);
+  });
+  it("přiřazený poradce s 2FA organizaci vidí", async () => {
+    expect(
+      await count(advisorAssigned, "select * from public.organizations where id = $1", [f.orgA]),
+    ).toBe(1);
+  });
+  it("firma si nemůže založit organizaci", async () => {
+    expect(
+      (
+        await affected(
+          firmA,
+          "insert into public.organizations (type, name) values ('client', 'X')",
+        )
+      ).error,
+    ).toMatch(/row-level security/);
+  });
+});
+
+describe("profiles", () => {
+  it.each(outsiders)("%s nevidí profil majitele firmy A", async (_, who) => {
+    expect(await count(who, "select * from public.profiles where id = $1", [ids.firmA])).toBe(0);
+  });
+  it.each(outsiders)("%s profil nezmění", async (_, who) => {
+    expect(
+      (await affected(who, "update public.profiles set full_name = 'X' where id = $1", [ids.firmA]))
+        .n,
+    ).toBe(0);
+  });
+  it("kolega z firmy A profil vidí, přiřazený poradce také", async () => {
+    expect(
+      await count({ sub: ids.firmA2 }, "select * from public.profiles where id = $1", [ids.firmA]),
+    ).toBe(1);
+    expect(
+      await count(advisorAssigned, "select * from public.profiles where id = $1", [ids.firmA]),
+    ).toBe(1);
+  });
+  it("nikdo si sám nenastaví roli ani admina", async () => {
+    expect(
+      (
+        await affected(firmA, "update public.profiles set is_platform_admin = true where id = $1", [
+          ids.firmA,
+        ])
+      ).error,
+    ).toMatch(/permission denied/);
+    expect(
+      (
+        await affected(firmA, "update public.profiles set app_role = 'admin' where id = $1", [
+          ids.firmA,
+        ])
+      ).error,
+    ).toMatch(/permission denied/);
+  });
+});
+
+describe("memberships", () => {
+  it.each(outsiders)("%s nevidí členství firmy A", async (_, who) => {
+    expect(
+      await count(who, "select * from public.memberships where organization_id = $1", [f.orgA]),
+    ).toBe(0);
+  });
+  it.each(outsiders)("%s se nepřidá do firmy A", async (_, who) => {
+    const { error } = await affected(
+      who,
+      "insert into public.memberships (organization_id, profile_id, role) values ($1, $2, 'member')",
+      [f.orgA, who.sub],
+    );
+    expect(error).toMatch(/row-level security/);
+  });
+  it("ani člen firmy si nepřidá dalšího člena (jen admin)", async () => {
+    const { error } = await affected(
+      firmA,
+      "insert into public.memberships (organization_id, profile_id, role) values ($1, $2, 'member')",
+      [f.orgA, ids.firmB],
+    );
+    expect(error).toMatch(/row-level security/);
+  });
+});
+
+describe("companies", () => {
+  it.each(outsiders)("%s nevidí firmu A", async (_, who) => {
+    expect(await count(who, "select * from public.companies where id = $1", [f.companyA])).toBe(0);
+  });
+  it.each(outsiders)("%s firmu A nezmění", async (_, who) => {
+    expect(
+      (await affected(who, "update public.companies set name = 'X' where id = $1", [f.companyA])).n,
+    ).toBe(0);
+  });
+  it("jiná firma nezaloží firmu do organizace A", async () => {
+    const { error } = await affected(
+      firmB,
+      "insert into public.companies (organization_id, ico, name) values ($1, '25596641', 'X')",
+      [f.orgA],
+    );
+    expect(error).toMatch(/row-level security/);
+  });
+  it("přiřazený poradce s 2FA firmu A vidí, ale nemění", async () => {
+    expect(
+      await count(advisorAssigned, "select * from public.companies where id = $1", [f.companyA]),
+    ).toBe(1);
+    expect(
+      (
+        await affected(advisorAssigned, "update public.companies set name = 'X' where id = $1", [
+          f.companyA,
+        ])
+      ).n,
+    ).toBe(0);
+  });
+});
+
+describe("cases", () => {
+  it.each(outsiders)("%s nevidí případ A", async (_, who) => {
+    expect(await count(who, "select * from public.cases where id = $1", [f.caseA])).toBe(0);
+  });
+  it.each(outsiders)("%s případ A nezmění", async (_, who) => {
+    expect(
+      (
+        await affected(who, "update public.cases set purpose_description = 'X' where id = $1", [
+          f.caseA,
+        ])
+      ).n,
+    ).toBe(0);
+  });
+  it.each(outsiders)("%s nezmění stav případu A", async (_, who) => {
+    const { error } = await as(db, who, "select public.transition_case_status($1, 'v_kontrole')", [
+      f.caseA,
+    ]);
+    expect(error).toMatch(/odepřen|neexistuje|povolený/);
+  });
+  it("jiná firma nezaloží případ k firmě A", async () => {
+    const { error } = await affected(
+      firmB,
+      "insert into public.cases (company_id, organization_id) values ($1, $2)",
+      [f.companyA, f.orgA],
+    );
+    expect(error).toMatch(/row-level security/);
+  });
+  it("firma nemůže přímo měnit stav ani poradce", async () => {
+    expect(
+      (
+        await affected(firmA, "update public.cases set status = 'schvaleno' where id = $1", [
+          f.caseA,
+        ])
+      ).error,
+    ).toMatch(/permission denied/);
+    expect(
+      (
+        await affected(firmA, "update public.cases set assigned_advisor_id = $2 where id = $1", [
+          f.caseA,
+          ids.firmA,
+        ])
+      ).error,
+    ).toMatch(/permission denied/);
+  });
+  it("firma nezaloží případ rovnou ve stavu „schváleno“ ani s poradcem", async () => {
+    expect(
+      (
+        await affected(
+          firmB,
+          "insert into public.cases (company_id, organization_id, status) values ($1, $2, 'schvaleno')",
+          [f.companyB, f.orgB],
+        )
+      ).error,
+    ).toMatch(/row-level security/);
+  });
+  it("přiřazený poradce s 2FA vidí případ a smí povolený přechod", async () => {
+    expect(
+      await count(advisorAssigned, "select * from public.cases where id = $1", [f.caseA]),
+    ).toBe(1);
+    const { rows, error } = await as<{ status: string }>(
+      db,
+      advisorAssigned,
+      "select (public.transition_case_status($1, 'v_kontrole')).status",
+      [f.caseA],
+    );
+    expect(error).toBeNull();
+    expect(rows[0].status).toBe("v_kontrole");
+  });
+  it("nepovolený přechod odmítne i přiřazenému poradci", async () => {
+    const { error } = await as(
+      db,
+      advisorAssigned,
+      "select public.transition_case_status($1, 'nacerpano')",
+      [f.caseA],
+    );
+    expect(error).toMatch(/není pro roli/);
+  });
+  it("firma smí jen svůj přechod", async () => {
+    const { error } = await as(
+      db,
+      firmA,
+      "select public.transition_case_status($1, 'v_kontrole')",
+      [f.caseA],
+    );
+    expect(error).toMatch(/není pro roli firma/);
+  });
+});
+
+describe("case_status_history", () => {
+  it.each(outsiders)("%s nevidí historii případu A", async (_, who) => {
+    expect(
+      await count(who, "select * from public.case_status_history where case_id = $1", [f.caseA]),
+    ).toBe(0);
+  });
+  it("nikdo do historie nezapíše ani ji nezmění", async () => {
+    expect(
+      (
+        await affected(
+          firmA,
+          "insert into public.case_status_history (case_id, to_status) values ($1, 'schvaleno')",
+          [f.caseA],
+        )
+      ).error,
+    ).toMatch(/permission denied/);
+    expect(
+      (
+        await affected(
+          admin,
+          "update public.case_status_history set reason = 'x' where case_id = $1",
+          [f.caseA],
+        )
+      ).error,
+    ).toMatch(/permission denied/);
+  });
+  it("přiřazený poradce historii vidí", async () => {
+    expect(
+      await count(advisorAssigned, "select * from public.case_status_history where case_id = $1", [
+        f.caseA,
+      ]),
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe("consent_versions", () => {
+  it("firma ani poradce nevloží novou verzi", async () => {
+    for (const who of [firmA, advisorAssigned]) {
+      const { error } = await affected(
+        who,
+        "insert into public.consent_versions (consent_type, version, title, body_md) values ('marketing', 9, 't', 'b')",
+      );
+      expect(error).toMatch(/row-level security/);
+    }
+  });
+  it("publikovanou verzi nezmění ani admin", async () => {
+    const { error } = await affected(
+      admin,
+      "update public.consent_versions set body_md = 'změna' where consent_type = 'marketing' and version = 1",
+    );
+    expect(error).toMatch(/nelze měnit/);
+  });
+  it("admin bez 2FA nevloží verzi", async () => {
+    const { error } = await affected(
+      adminNoMfa,
+      "insert into public.consent_versions (consent_type, version, title, body_md) values ('marketing', 9, 't', 'b')",
+    );
+    expect(error).toMatch(/row-level security/);
+  });
+});
+
+describe("consents", () => {
+  it.each(outsiders)("%s nevidí souhlasy majitele firmy A", async (_, who) => {
+    expect(
+      await count(who, "select * from public.consents where profile_id = $1", [ids.firmA]),
+    ).toBe(0);
+  });
+  it("souhlasy zapisuje jen server – klient nevloží ani vlastní, nikdo je nezmění", async () => {
+    const version = (
+      await db.query<{ id: string }>(
+        "select id from public.consent_versions where consent_type = 'marketing'",
+      )
+    ).rows[0].id;
+    expect(
+      (
+        await affected(
+          firmA,
+          "insert into public.consents (profile_id, consent_version_id, granted) values ($1, $2, true)",
+          [ids.firmA, version],
+        )
+      ).error,
+    ).toMatch(/permission denied/);
+    expect(
+      (
+        await affected(firmA, "update public.consents set granted = false where profile_id = $1", [
+          ids.firmA,
+        ])
+      ).error,
+    ).toMatch(/permission denied/);
+    expect(
+      (await affected(firmA, "delete from public.consents where profile_id = $1", [ids.firmA]))
+        .error,
+    ).toMatch(/permission denied/);
+  });
+  it("souhlasy jsou append-only i pro vlastníka databáze", async () => {
+    await expect(db.query("update public.consents set granted = false")).rejects.toThrow(
+      /append-only/,
+    );
+  });
+  it("firma vidí svůj stav souhlasů", async () => {
+    expect(
+      await count(firmA, "select * from public.consent_state where profile_id = $1", [ids.firmA]),
+    ).toBe(1);
+    expect(
+      await count(firmA, "select * from public.consent_state where profile_id = $1", [ids.firmB]),
+    ).toBe(0);
+  });
+});
+
+describe("audit_log", () => {
+  it.each(outsiders)("%s nevidí audit firmy A", async (_, who) => {
+    expect(
+      await count(who, "select * from public.audit_log where organization_id = $1", [f.orgA]),
+    ).toBe(0);
+  });
+  it("nikdo z klientů do auditu nezapíše ani ho nezmění", async () => {
+    expect(
+      (await affected(firmA, "insert into public.audit_log (action) values ('x')")).error,
+    ).toMatch(/permission denied/);
+    expect((await affected(admin, "delete from public.audit_log")).error).toMatch(
+      /permission denied/,
+    );
+  });
+  it("audit je append-only i pro vlastníka databáze", async () => {
+    await expect(db.query("delete from public.audit_log")).rejects.toThrow(/append-only/);
+  });
+  it("cizí firma si nezaloguje zobrazení případu A", async () => {
+    const { error } = await as(db, firmB, "select public.log_view('case.view', 'cases', $1, $1)", [
+      f.caseA,
+    ]);
+    expect(error).toMatch(/odepřen/);
+  });
+  it("firma A vidí audit své organizace", async () => {
+    expect(
+      await count(firmA, "select * from public.audit_log where organization_id = $1", [f.orgA]),
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe("invitations", () => {
+  it.each([
+    ...outsiders,
+    ["firma A", firmA] as [string, Claims],
+    ["admin bez 2FA", adminNoMfa] as [string, Claims],
+  ])("%s pozvánky nevidí ani nevytvoří", async (_, who) => {
+    expect(await count(who, "select * from public.invitations")).toBe(0);
+    const { error } = await affected(
+      who,
+      "insert into public.invitations (email, role, token_hash, expires_at) values ('x@y.cz', 'admin', 'z', now())",
+    );
+    expect(error).toMatch(/row-level security/);
+  });
+  it("admin s 2FA pozvánky spravuje", async () => {
+    expect(await count(admin, "select * from public.invitations")).toBe(3);
+  });
+});
+
+describe("data_requests", () => {
+  it.each(outsiders)("%s nevidí žádosti firmy A", async (_, who) => {
+    expect(
+      await count(who, "select * from public.data_requests where profile_id = $1", [ids.firmA]),
+    ).toBe(0);
+  });
+  it("jiná firma nepodá žádost za majitele firmy A ani ji nevyřídí", async () => {
+    expect(
+      (
+        await affected(
+          firmB,
+          "insert into public.data_requests (profile_id, request_type) values ($1, 'vymaz')",
+          [ids.firmA],
+        )
+      ).error,
+    ).toMatch(/row-level security/);
+    expect(
+      (
+        await affected(
+          firmB,
+          "update public.data_requests set status = 'vyrizeno' where profile_id = $1",
+          [ids.firmA],
+        )
+      ).n,
+    ).toBe(0);
+  });
+  it("firma si nemůže vlastní žádost sama označit za vyřízenou", async () => {
+    expect(
+      (
+        await affected(
+          firmA,
+          "update public.data_requests set status = 'vyrizeno' where profile_id = $1",
+          [ids.firmA],
+        )
+      ).n,
+    ).toBe(0);
+  });
+});
+
+describe("registrace a pozvánky", () => {
+  it("uživatel bez pozvánky je vždy firma, i když si do metadat napíše roli", async () => {
+    await db.exec("begin");
+    await db.exec(
+      `insert into auth.users (id, email, raw_user_meta_data) values ('99999999-0000-4000-8000-000000000001', 'hacker@x.test', '{"role":"admin","invitation_id":"f0000000-0000-4000-8000-000000000003"}')`,
+    );
+    const { rows } = await db.query<{ app_role: string; is_platform_admin: boolean }>(
+      "select app_role, is_platform_admin from public.profiles where email = 'hacker@x.test'",
+    );
+    await db.exec("rollback");
+    expect(rows[0]).toEqual({ app_role: "firma", is_platform_admin: false });
+  });
+  it("pozvánku nelze použít pro jiný e-mail", async () => {
+    await db.exec("begin");
+    await db.query(
+      "insert into public.invitations (id, email, role, organization_id, token_hash, expires_at) values ('f0000000-0000-4000-8000-000000000009', 'spravny@x.test', 'poradce', $1, 'h9', now() + interval '1 day')",
+      [ids.advisoryOrg],
+    );
+    await expect(
+      db.exec(
+        `insert into auth.users (email, raw_app_meta_data) values ('jiny@x.test', '{"invitation_id":"f0000000-0000-4000-8000-000000000009"}')`,
+      ),
+    ).rejects.toThrow(/neplatná/);
+    await db.exec("rollback");
+  });
+});

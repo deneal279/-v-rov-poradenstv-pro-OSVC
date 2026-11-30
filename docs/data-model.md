@@ -542,6 +542,17 @@ Fronta úloh na pozadí (vytěžení, analýza, balíček, e-maily, export, vým
 
 ---
 
+## 3.19 Doplněno ve fázi 3 (účty a souhlasy)
+Implementace: `supabase/migrations/20261130100000_ucty_role_firmy_pripady_souhlasy.sql`, `…100100_rozpracovane_registrace.sql`.
+- `profiles.app_role` (`firma` | `poradce` | `admin`) – nastavuje jen trigger, synchronizuje se do JWT `app_metadata.app_role`.
+- `invitations` – pozvánky poradců a adminů (hash tokenu, platnost 7 dní, jednorázové). RLS: jen admin s 2FA.
+- `data_requests` – GDPR žádosti (export, výmaz). Firma vkládá a čte své, vyřizuje admin.
+- `consent_state` (view, security_invoker) – poslední rozhodnutí za uživatele a typ souhlasu.
+- `private.pending_registrations` – souhlasy z registračního formuláře do potvrzení e-mailu.
+- `private.case_transitions` – povolené přechody stavů podle role.
+- `consents` se zapisují jen serverem (klient nemá INSERT) a jsou append-only i pro vlastníka DB.
+- Poradci a admini mají přístup k datům v RLS jen s `aal2` (dvoufázové ověření).
+
 ## 4. Ověření RLS testy
 
 Pro každou tabulku automatický test (pgTAP v `supabase/tests` nebo Vitest proti lokálnímu Supabase):
