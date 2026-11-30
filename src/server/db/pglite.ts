@@ -1,13 +1,17 @@
 import "server-only";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite, type Transaction } from "@electric-sql/pglite";
 import type { Database, DbClaims, Sql } from "./types";
 
+const migrations = readdirSync(join(process.cwd(), "supabase/migrations"))
+  .filter((f) => f.endsWith(".sql"))
+  .sort()
+  .map((f) => `supabase/migrations/${f}`);
+
 const files = [
   "supabase/tests/00_supabase_shim.sql",
-  "supabase/migrations/20261130100000_ucty_role_firmy_pripady_souhlasy.sql",
-  "supabase/migrations/20261130100100_rozpracovane_registrace.sql",
+  ...migrations,
   "supabase/seed.sql",
   "supabase/demo/demo_auth.sql",
 ];

@@ -15,6 +15,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
 import { requestErasureAction, type ErasureState } from "../../actions";
 
 export function ErasureForm({ pending: alreadyPending }: { pending: boolean }) {
@@ -48,12 +49,7 @@ export function ErasureForm({ pending: alreadyPending }: { pending: boolean }) {
         </DialogHeader>
         <form action={action} className="flex flex-col gap-4">
           <Field label="Chcete nám něco vzkázat?" optional>
-            <textarea
-              name="note"
-              rows={3}
-              maxLength={2000}
-              className="w-full rounded-md border border-input bg-surface px-3.5 py-2.5 text-base shadow-xs focus-visible:border-ring focus-visible:shadow-(--shadow-focus) focus-visible:outline-none"
-            />
+            <Textarea name="note" rows={3} maxLength={2000} />
           </Field>
           <label className="flex cursor-pointer items-start gap-3 text-[0.9375rem] leading-6 text-foreground">
             <input

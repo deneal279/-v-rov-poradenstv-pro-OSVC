@@ -4,6 +4,16 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 5: firma a registry (2026-11-30)
+- Profil firmy podle IČO: ARES (název, právní forma, sídlo, vznik, CZ-NACE, DIČ, statutáři), insolvenční rejstřík (ISIR), registr plátců DPH (nespolehlivý plátce), odkaz do sbírky listin u s.r.o. a a.s.
+- Každá služba jako samostatný modul s testy a ošetřením výpadku; cache 24 h, rate limiting, timeouty; při výpadku ARES ruční vyplnění.
+- Karta firmy se zdrojem u každého údaje a možností opravy; klidná, srozumitelná upozornění.
+- OSVČ: otázka na daňový režim a podklady přes daňová přiznání.
+- Krok 2: účel, popis a částka; deterministická detekce možného spotřebitelského účelu → předání poradci (`k_posouzeni`).
+- Náhled kroku 3 (seznam podkladů podle typu firmy).
+- Komponenty `Textarea` a `NativeSelect` napojené na popisky (oprava přístupnosti).
+- `docs/registry.md` – stav ověření rozhraní a body [OVĚŘIT].
+
 ### Přidáno – fáze 3: účty, role, souhlasy a RLS (2026-11-30)
 - Migrace Supabase: organizace, profily, členství, firmy, případy, historie stavů, verze souhlasů, souhlasy, audit, pozvánky, GDPR žádosti; RLS na všech tabulkách od začátku; přechody stavů jen přes databázovou funkci.
 - Registrace firmy: e-mail, jméno, telefon (nepovinný), magic link nebo heslo; po potvrzení rovnou krok IČO.

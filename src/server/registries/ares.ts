@@ -1,100 +1,186 @@
-import "server-only";
-import { isValidIco } from "@/lib/ico";
-import { isDemo } from "../config";
+import { fetchWithTimeout } from "./http";
+import { legalFormGroup, legalFormLabel, type LegalFormGroup } from "./legal-forms";
+import { RegistryError, type CheckOutcome, type RegistryDeps } from "./types";
 
-export type RegistryCompany = {
+/**
+ * ARES REST API v3 (Ministerstvo financí).
+ * Dokumentace: https://ares.gov.cz/swagger-ui/ (z vývojového prostředí nedostupná)
+ * Názvy polí ověřeny proti open-source klientovi volajícímu živé API (@czagents/ares, 2026).
+ * [OVĚŘIT] podmínky užití a limity ARES (nenalezeny).
+ */
+export const ARES_BASE =
+  process.env.ARES_API_BASE_URL ?? "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest";
+const TIMEOUT_MS = 4_000;
+
+export type AresAddress = {
+  text: string;
+  street: string | null;
+  city: string | null;
+  zip: string | null;
+};
+
+export type AresSubject = {
   ico: string;
   name: string;
+  legalFormCode: string | null;
   legalForm: string;
+  group: LegalFormGroup;
   isNaturalPerson: boolean;
-  address: string;
+  address: AresAddress;
   foundedOn: string | null;
-  statutory: string[];
-  flags: { insolvence: boolean; nespolehlivy_platce_dph: boolean };
-  source: "demo" | "ares";
+  dissolvedOn: string | null;
+  dic: string | null;
+  nace: string[];
+  /** Zapsán ve veřejném rejstříku (seznamRegistraci.stavZdrojeVr = AKTIVNI) [OVĚŘIT hodnoty]. */
+  inPublicRegister: boolean;
 };
 
-/** SMYŠLENÉ záznamy pro demo. */
-const DEMO_REGISTRY: Record<string, Omit<RegistryCompany, "ico" | "source">> = {
-  "25596641": {
-    name: "Pekárna U Mlýna s.r.o.",
-    legalForm: "Společnost s ručením omezeným",
-    isNaturalPerson: false,
-    address: "Mlýnská 3, 779 00 Olomouc",
-    foundedOn: "2011-09-01",
-    statutory: ["Jana Malá, jednatelka"],
-    flags: { insolvence: false, nespolehlivy_platce_dph: false },
-  },
-  "45274649": {
-    name: "Kovo Horák a.s.",
-    legalForm: "Akciová společnost",
-    isNaturalPerson: false,
-    address: "Tovární 210, 530 02 Pardubice",
-    foundedOn: "1995-01-01",
-    statutory: ["Karel Horák, předseda představenstva"],
-    flags: { insolvence: false, nespolehlivy_platce_dph: false },
-  },
-  "11111127": {
-    name: "Elektro Svoboda",
-    legalForm: "Fyzická osoba podnikající",
-    isNaturalPerson: true,
-    address: "Nádražní 5, 586 01 Jihlava",
-    foundedOn: "2024-02-10",
-    statutory: [],
-    flags: { insolvence: true, nespolehlivy_platce_dph: false },
-  },
+export type StatutoryMember = { name: string; role: string | null; isCompany: boolean };
+export type StatutoryBody = { name: string; members: StatutoryMember[] };
+export type AresVr = { statutoryBodies: StatutoryBody[] };
+
+type RawAddress = {
+  textovaAdresa?: string;
+  nazevUlice?: string;
+  cisloDomovni?: number;
+  cisloOrientacni?: number;
+  nazevObce?: string;
+  nazevCastiObce?: string;
+  psc?: number;
 };
 
-function demoLookup(ico: string): RegistryCompany {
-  const known = DEMO_REGISTRY[ico];
-  if (known) return { ico, source: "demo", ...known };
-  // Libovolné jiné platné IČO → vygenerovaná smyšlená firma.
-  const n = Number(ico.slice(-3));
+function mapAddress(raw: RawAddress | undefined): AresAddress {
+  const street = raw?.nazevUlice
+    ? `${raw.nazevUlice} ${raw.cisloDomovni ?? ""}${raw.cisloOrientacni ? `/${raw.cisloOrientacni}` : ""}`.trim()
+    : null;
+  const zip = raw?.psc
+    ? String(raw.psc)
+        .padStart(5, "0")
+        .replace(/^(\d{3})(\d{2})$/, "$1 $2")
+    : null;
   return {
-    ico,
-    name: `Demo firma ${ico.slice(0, 4)} s.r.o.`,
-    legalForm: "Společnost s ručením omezeným",
-    isNaturalPerson: false,
-    address: `Ukázková ${(n % 90) + 1}, 110 00 Praha`,
-    foundedOn: `${2005 + (n % 18)}-0${(n % 9) + 1}-01`,
-    statutory: ["Jednatel (demo)"],
-    flags: { insolvence: false, nespolehlivy_platce_dph: false },
-    source: "demo",
+    text:
+      raw?.textovaAdresa ??
+      [street, [zip, raw?.nazevObce].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+    street,
+    city: raw?.nazevObce ?? null,
+    zip,
   };
 }
 
-/**
- * Vyhledání firmy v registru. Demo: smyšlená data.
- * Produkce: ARES REST API. [OVĚŘIT] mapování polí a podmínky užití; insolvence a DPH zatím neověřujeme [DOPLNIT].
- */
-export async function lookupCompany(ico: string): Promise<RegistryCompany | null> {
-  if (!isValidIco(ico)) return null;
-  if (isDemo) {
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    return demoLookup(ico);
-  }
-  const base = process.env.ARES_API_BASE_URL ?? "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest";
-  const response = await fetch(`${base}/ekonomicke-subjekty/${ico}`, {
-    signal: AbortSignal.timeout(5000),
-    headers: { accept: "application/json" },
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`ARES odpověděl ${response.status}`);
-  const data = (await response.json()) as {
+export function parseAresSubject(json: unknown): AresSubject {
+  const s = json as {
+    ico?: string;
     obchodniJmeno?: string;
     pravniForma?: string;
+    sidlo?: RawAddress;
     datumVzniku?: string;
-    sidlo?: { textovaAdresa?: string };
+    datumZaniku?: string;
+    dic?: string;
+    czNace?: string[];
+    seznamRegistraci?: { stavZdrojeVr?: string };
   };
+  if (!s || typeof s !== "object" || !s.ico || !s.obchodniJmeno)
+    throw new RegistryError("parse", "Neočekávaná odpověď ARES");
+  const code = s.pravniForma ? String(s.pravniForma) : null;
+  const group = legalFormGroup(code);
   return {
-    ico,
-    name: data.obchodniJmeno ?? "",
-    legalForm: data.pravniForma ?? "",
-    isNaturalPerson: ["101", "105", "107"].includes(data.pravniForma ?? ""),
-    address: data.sidlo?.textovaAdresa ?? "",
-    foundedOn: data.datumVzniku ?? null,
-    statutory: [],
-    flags: { insolvence: false, nespolehlivy_platce_dph: false },
-    source: "ares",
+    ico: String(s.ico).padStart(8, "0"),
+    name: s.obchodniJmeno,
+    legalFormCode: code,
+    legalForm: legalFormLabel(code),
+    group,
+    isNaturalPerson: group === "osvc",
+    address: mapAddress(s.sidlo),
+    foundedOn: s.datumVzniku ?? null,
+    dissolvedOn: s.datumZaniku ?? null,
+    dic: s.dic ? String(s.dic).toUpperCase() : null,
+    nace: Array.isArray(s.czNace) ? s.czNace.map(String) : [],
+    inPublicRegister: s.seznamRegistraci?.stavZdrojeVr === "AKTIVNI",
   };
+}
+
+type RawPerson = {
+  fyzickaOsoba?: {
+    jmeno?: string;
+    prijmeni?: string;
+    titulPredJmenem?: string;
+    titulZaJmenem?: string;
+  };
+  pravnickaOsoba?: { obchodniJmeno?: string; nazev?: string };
+  funkce?: { nazev?: string } | string;
+  datumVymazu?: string | null;
+};
+
+export function parseAresVr(json: unknown): AresVr {
+  const data = json as {
+    zaznamy?: Array<{
+      stavSubjektu?: string;
+      statutarniOrgany?: Array<{
+        nazevOrganu?: string;
+        datumVymazu?: string | null;
+        clenoveOrganu?: RawPerson[];
+      }>;
+    }>;
+  };
+  const zaznamy = data?.zaznamy ?? [];
+  // Aktivní záznam má přednost – historický bývá na indexu 0 bez statutárů.
+  const record = zaznamy.find((z) => z.stavSubjektu === "AKTIVNI") ?? zaznamy[0];
+  const bodies = (record?.statutarniOrgany ?? [])
+    .filter((o) => !o.datumVymazu)
+    .map((o) => ({
+      name: o.nazevOrganu ?? "Statutární orgán",
+      members: (o.clenoveOrganu ?? [])
+        .filter((m) => !m.datumVymazu)
+        .map((m) => {
+          const fo = m.fyzickaOsoba;
+          const po = m.pravnickaOsoba;
+          const name = fo
+            ? [fo.titulPredJmenem, fo.jmeno, fo.prijmeni, fo.titulZaJmenem]
+                .filter(Boolean)
+                .join(" ")
+            : (po?.obchodniJmeno ?? po?.nazev ?? "Neuvedeno");
+          const role = typeof m.funkce === "string" ? m.funkce : (m.funkce?.nazev ?? null);
+          return { name, role, isCompany: !fo && Boolean(po) };
+        }),
+    }))
+    .filter((b) => b.members.length > 0);
+  return { statutoryBodies: bodies };
+}
+
+async function getJson(deps: RegistryDeps, url: string) {
+  const response = await fetchWithTimeout(
+    deps,
+    url,
+    { headers: { accept: "application/json" } },
+    TIMEOUT_MS,
+  );
+  if (response.status === 404) return null;
+  if (!response.ok)
+    throw new RegistryError(
+      response.status >= 500 ? "service_down" : "http",
+      `ARES HTTP ${response.status}`,
+    );
+  try {
+    return await response.json();
+  } catch {
+    throw new RegistryError("parse", "ARES vrátil neplatný JSON");
+  }
+}
+
+export async function fetchAresSubject(
+  deps: RegistryDeps,
+  ico: string,
+): Promise<CheckOutcome<AresSubject>> {
+  const checkedAt = deps.now().toISOString();
+  const json = await getJson(deps, `${ARES_BASE}/ekonomicke-subjekty/${ico}`);
+  if (json === null) return { status: "not_found", checkedAt };
+  return { status: "ok", data: parseAresSubject(json), checkedAt };
+}
+
+export async function fetchAresVr(deps: RegistryDeps, ico: string): Promise<CheckOutcome<AresVr>> {
+  const checkedAt = deps.now().toISOString();
+  const json = await getJson(deps, `${ARES_BASE}/ekonomicke-subjekty-vr/${ico}`);
+  if (json === null) return { status: "not_found", checkedAt };
+  return { status: "ok", data: parseAresVr(json), checkedAt };
 }

@@ -1,14 +1,14 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
-export const MIGRATIONS = [
-  "supabase/migrations/20261130100000_ucty_role_firmy_pripady_souhlasy.sql",
-  "supabase/migrations/20261130100100_rozpracovane_registrace.sql",
-];
+export const MIGRATIONS = readdirSync(join(root, "supabase/migrations"))
+  .filter((f) => f.endsWith(".sql"))
+  .sort()
+  .map((f) => `supabase/migrations/${f}`);
 
 export async function createTestDb() {
   const db = new PGlite();

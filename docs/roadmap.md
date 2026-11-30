@@ -39,12 +39,12 @@
 - [x] Výkonnostní rozpočet LCP/INP/CLS ověřen (Lighthouse mobil ≥ 95 ve všech kategoriích)
 
 ## Fáze 5 – Firma a registry (IČO)
-- [ ] Migrace: `companies`, `cases`, `case_status_history` + RLS + testy
-- [ ] Validace IČO, načtení z ARES, kontrola ISIR a registru DPH (s cache a timeouty)
-- [ ] Ruční vyplnění při výpadku registru
-- [ ] Potvrzení oprávnění jednat za firmu [DOPLNIT způsob]
-- [ ] Krok „Účel a požadavek“ + příznak „Možný spotřebitelský účel“
-- [ ] Stavový automat `transition_case_status()` + testy
+- [x] Migrace: `companies`, `cases`, `case_status_history` + RLS + testy (fáze 3)
+- [x] Validace IČO, načtení z ARES, kontrola ISIR a registru DPH (s cache, limity a timeouty) – formáty [OVĚŘIT] proti živým službám
+- [x] Ruční vyplnění při výpadku registru
+- [~] Potvrzení oprávnění jednat za firmu – zatím čestné prohlášení [DOPLNIT ověření, např. bankovní identita]
+- [x] Krok „Účel a požadavek“ + příznak „Možný spotřebitelský účel“
+- [x] Stavový automat `transition_case_status()` + testy (fáze 3)
 
 ## Fáze 6 – Dokumenty a checklist
 - [ ] Migrace: `documents`, `checklist_items`, `jobs` + RLS + storage politiky + testy
