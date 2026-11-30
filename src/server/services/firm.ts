@@ -71,6 +71,7 @@ export async function nextFirmStep(session: Session) {
   if (!state.company) return "/firma/pruvodce/ico";
   if (state.activeCase?.consumer_purpose_flag) return "/firma/pruvodce/posouzeni";
   if (!state.activeCase?.purpose_category) return "/firma/pruvodce/ucel";
+  if (state.activeCase.status === "vysledek") return "/firma/pruvodce/vysledek";
   return "/firma/pruvodce/dokumenty";
 }
 

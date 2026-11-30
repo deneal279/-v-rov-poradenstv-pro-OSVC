@@ -2,6 +2,7 @@ import "server-only";
 import type { Database } from "../db/types";
 import { hashPassword } from "../auth/service";
 import { DEMO_ACCOUNTS, DEMO_IDS, DEMO_PASSWORD } from "./accounts";
+import { seedReadyCase } from "./ready-case";
 
 /** Naplní demo databázi SMYŠLENÝMI daty. */
 export async function seedDemo(db: Database) {
@@ -99,7 +100,8 @@ export async function seedDemo(db: Database) {
          values ($1, $2, $3, '192.0.2.10', 'Demo prohlížeč', 'registrace', now() - $4::interval)`,
         [user, v(type), granted, ago],
       );
-    for (const user of [DEMO_IDS.petr, DEMO_IDS.tomas, DEMO_IDS.jana])
+    await seedReadyCase(sql, await orgOf(DEMO_IDS.martina));
+    for (const user of [DEMO_IDS.petr, DEMO_IDS.tomas, DEMO_IDS.jana, DEMO_IDS.martina])
       await consent(user, "zpracovani_udaju", true, "10 days");
     await consent(DEMO_IDS.petr, "marketing", true, "10 days");
     await consent(DEMO_IDS.petr, "predani_poradci", true, "2 days");

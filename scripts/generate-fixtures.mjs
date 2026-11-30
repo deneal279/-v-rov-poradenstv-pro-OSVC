@@ -110,6 +110,92 @@ function save(name, bytes, expected) {
   });
 }
 
+// 1b) Výkaz zisku a ztráty 2024 (pro meziroční srovnání)
+{
+  const bytes = await pdf("Výkaz zisku a ztráty 2024", [
+    [
+      { text: "Výkaz zisku a ztráty v plném rozsahu", bold: true, size: 16 },
+      { text: FIRMA },
+      { text: "Účetní období: 1. 1. 2024 – 31. 12. 2024, údaje v Kč", gap: 20 },
+      row("I. Tržby z prodeje výrobků a služeb", 7_900_000),
+      row("E. Úpravy hodnot v provozní oblasti (odpisy)", 600_000),
+      row("* Provozní výsledek hospodaření", 980_000),
+      row("J. Nákladové úroky a podobné náklady", 195_000),
+      row("** Výsledek hospodaření před zdaněním", 790_000),
+      row("*** Výsledek hospodaření za účetní období", 640_000),
+    ],
+  ]);
+  save("vysledovka-2024.pdf", bytes, {
+    classification: {
+      document_type: "vysledovka",
+      confidence: 0.97,
+      period_label: "2024",
+      suspicious_instructions_found: false,
+    },
+    extraction: {
+      period_label: "2024",
+      fields: {
+        obrat: field(7_900_000, 1, "I. Tržby z prodeje výrobků a služeb 7 900 000 Kč"),
+        provozni_vysledek: field(980_000, 1, "* Provozní výsledek hospodaření 980 000 Kč"),
+        vysledek_hospodareni: field(790_000, 1, "** Výsledek hospodaření před zdaněním 790 000 Kč"),
+        vysledek_po_zdaneni: field(
+          640_000,
+          1,
+          "*** Výsledek hospodaření za účetní období 640 000 Kč",
+        ),
+        odpisy: field(600_000, 1, "E. Úpravy hodnot v provozní oblasti (odpisy) 600 000 Kč"),
+        nakladove_uroky: field(195_000, 1, "J. Nákladové úroky a podobné náklady 195 000 Kč"),
+      },
+      suspicious_instructions_found: false,
+      unreadable: false,
+    },
+  });
+}
+
+// 1c) Nabídka na stroj (investice)
+{
+  const bytes = await pdf("Nabídka – pec", [
+    [
+      { text: "Cenová nabídka č. 2026/118", bold: true, size: 16 },
+      { text: "Dodavatel: Pekařské stroje Ukázka s.r.o. (fiktivní)" },
+      { text: "Odběratel: " + FIRMA, gap: 20 },
+      { text: "Předmět: Etážová pec EP-4, montáž a zaškolení" },
+      row("Cena bez DPH", 1_800_000),
+      row("DPH 21 %", 378_000),
+      row("Cena s DPH", 2_178_000),
+    ],
+  ]);
+  save("nabidka-pec.pdf", bytes, {
+    classification: {
+      document_type: "nabidka_faktura",
+      confidence: 0.95,
+      period_label: "2026",
+      suspicious_instructions_found: false,
+    },
+    extraction: {
+      period_label: "2026",
+      fields: {
+        cena_bez_dph: field(1_800_000, 1, "Cena bez DPH 1 800 000 Kč"),
+        cena_s_dph: field(2_178_000, 1, "Cena s DPH 2 178 000 Kč"),
+        dodavatel: {
+          value: "Pekařské stroje Ukázka s.r.o. (fiktivní)",
+          page: 1,
+          quote: "Dodavatel: Pekařské stroje Ukázka s.r.o. (fiktivní)",
+          confidence: 0.95,
+        },
+        predmet: {
+          value: "Etážová pec EP-4, montáž a zaškolení",
+          page: 1,
+          quote: "Předmět: Etážová pec EP-4, montáž a zaškolení",
+          confidence: 0.93,
+        },
+      },
+      suspicious_instructions_found: false,
+      unreadable: false,
+    },
+  });
+}
+
 // 2) Rozvaha 2025
 {
   const bytes = await pdf("Rozvaha 2025", [

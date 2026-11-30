@@ -5,6 +5,12 @@ export const DEMO_SAMPLES = [
     label: "Výkaz zisku a ztráty 2025 (PDF, 2 strany)",
     type: "application/pdf",
   },
+  {
+    name: "vysledovka-2024.pdf",
+    label: "Výkaz zisku a ztráty 2024 (PDF)",
+    type: "application/pdf",
+  },
+  { name: "nabidka-pec.pdf", label: "Nabídka na pec (PDF)", type: "application/pdf" },
   { name: "rozvaha-2025.pdf", label: "Rozvaha 2025 (PDF)", type: "application/pdf" },
   {
     name: "danove-priznani-osvc-2025.pdf",

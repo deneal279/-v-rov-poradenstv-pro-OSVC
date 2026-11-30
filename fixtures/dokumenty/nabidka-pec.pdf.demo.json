@@ -1,0 +1,39 @@
+{
+  "classification": {
+    "document_type": "nabidka_faktura",
+    "confidence": 0.95,
+    "period_label": "2026",
+    "suspicious_instructions_found": false
+  },
+  "extraction": {
+    "period_label": "2026",
+    "fields": {
+      "cena_bez_dph": {
+        "value": 1800000,
+        "page": 1,
+        "quote": "Cena bez DPH 1 800 000 Kč",
+        "confidence": 0.97
+      },
+      "cena_s_dph": {
+        "value": 2178000,
+        "page": 1,
+        "quote": "Cena s DPH 2 178 000 Kč",
+        "confidence": 0.97
+      },
+      "dodavatel": {
+        "value": "Pekařské stroje Ukázka s.r.o. (fiktivní)",
+        "page": 1,
+        "quote": "Dodavatel: Pekařské stroje Ukázka s.r.o. (fiktivní)",
+        "confidence": 0.95
+      },
+      "predmet": {
+        "value": "Etážová pec EP-4, montáž a zaškolení",
+        "page": 1,
+        "quote": "Předmět: Etážová pec EP-4, montáž a zaškolení",
+        "confidence": 0.93
+      }
+    },
+    "suspicious_instructions_found": false,
+    "unreadable": false
+  }
+}

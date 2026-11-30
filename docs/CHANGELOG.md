@@ -4,6 +4,15 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 8: výpočet připravenosti a výsledek (2026-11-30)
+- `src/lib/analysis`: deterministický výpočet z potvrzených hodnot – EBITDA (u OSVČ náhrada), zadlužení, dluh/EBITDA, DSCR včetně nového úvěru, trend tržeb, likvidita a sezónnost z výpisů; maximální rozumná splátka a rozpětí úvěru pro různé splatnosti; skóre 0–100 z vážených kritérií se stropy za závažné překážky.
+- Doporučení typu financování (provozní a investiční úvěr, kontokorent, leasing, faktoring, záruka NRB) a „Co zlepšit“ seřazené podle dopadu – vše podle pravidel v konfiguraci.
+- Tabulka `bank_rules` (verzovaná pravidla, koncept → publikace) a `/admin/pravidla` s náhledem dopadu na vzorové firmy; tabulka `analyses` (uložené výsledky, append-only).
+- AI shrnutí jen z vypočtených čísel s kontrolou (žádná nová čísla, sliby ani banky), záložní šablona.
+- Výsledková obrazovka: skóre, orientační rozpětí, upozornění „odhad, ne nabídka“, tři karty, shrnutí, „Co zlepšit“, detail výpočtu se zdroji a vysvětlivkami, akce „Připravit balíček pro banku“ a „Probrat s poradcem“.
+- Demo účet `martina.svobodova@demo.cz` s potvrzenými podklady; nové vzorové dokumenty (výsledovka 2024, nabídka na pec).
+- Testy: pět fiktivních firem s očekávanými výsledky, kontrola AI textu, RLS, E2E. `docs/vypocet.md`.
+
 ### Přidáno – fáze 6–7: dokumenty a AI vytěžení (2026-11-30)
 - Nahrávání dokumentů: přetažení, výběr souboru, focení z mobilu; PDF, JPG, PNG, XLSX, CSV; limit velikosti; kontrola typu podle obsahu (ne přípony); duplicity podle sha256; privátní úložiště a podepsané odkazy s platností 60 s.
 - Typy dokumentů (daňové přiznání, rozvaha, výsledovka, výpis z účtu, přehled úvěrů a leasingů, nabídka/faktura, ostatní) – aplikace typ odhadne, uživatel může změnit.

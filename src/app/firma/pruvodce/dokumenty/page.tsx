@@ -15,7 +15,8 @@ import {
   ensureChecklist,
 } from "@/server/services/documents";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -47,6 +48,10 @@ async function Content() {
     (d) => d.status === "ke_kontrole" || d.status === "nelze_precist",
   ).length;
   const processing = documents.some((d) => d.status === "nahrano" || d.status === "zpracovava_se");
+  const canCompute =
+    toReview === 0 &&
+    !processing &&
+    documents.some((d) => d.status === "zkontrolovano" && d.values_total > 0);
   const allDone =
     required.length > 0 && requiredDone === required.length && toReview === 0 && !processing;
   const collection = state.company.registry_data?.collection;
@@ -149,15 +154,29 @@ async function Content() {
         ) : null}
 
         <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
-          <Button size="lg" disabled aria-describedby="dalsi-krok">
-            Spočítat připravenost
-          </Button>
+          {canCompute ? (
+            <Link
+              href="/firma/pruvodce/vysledek"
+              className={buttonVariants({ size: "lg" })}
+              aria-describedby="dalsi-krok"
+            >
+              Spočítat připravenost
+            </Link>
+          ) : (
+            <Button size="lg" disabled aria-describedby="dalsi-krok">
+              Spočítat připravenost
+            </Button>
+          )}
           <p id="dalsi-krok" className="text-sm text-muted-foreground">
-            {allDone
-              ? "Máte vše. Výpočet připravenosti doplníme v další fázi aplikace."
-              : toReview > 0
-                ? `Zkontrolujte prosím hodnoty v ${toReview} ${toReview === 1 ? "dokumentu" : "dokumentech"}. Bez vašeho potvrzení je do výpočtu nepoužijeme.`
-                : "Nahrajte povinné dokumenty ze seznamu. Pak spočítáme připravenost a odhad úvěru."}
+            {toReview > 0
+              ? `Zkontrolujte prosím hodnoty v ${toReview} ${toReview === 1 ? "dokumentu" : "dokumentech"}. Bez vašeho potvrzení je do výpočtu nepoužijeme.`
+              : processing
+                ? "Čteme dokumenty, za chvíli to bude."
+                : allDone
+                  ? "Máte vše potřebné. Spočítáme připravenost a odhad úvěru."
+                  : canCompute
+                    ? "Spočítat můžete už teď. S chybějícími dokumenty bude odhad méně přesný."
+                    : "Nahrajte povinné dokumenty ze seznamu a zkontrolujte přečtená čísla."}
           </p>
         </div>
       </div>

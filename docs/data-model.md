@@ -564,6 +564,12 @@ Implementace: `supabase/migrations/20261130100300_dokumenty_vytezeni.sql` a `…
 - **`jobs`**: fronta `extract_document`, zámek `for update skip locked`, max. 3 pokusy s exponenciálním odkladem, uvíznuté úlohy (> 10 min) se převezmou znovu.
 - **`ai_usage`** *(nová)*: tokeny, model, cena v USD a výsledek každého volání AI po případech a dokumentech. Vidí jen admin a přiřazený poradce, firma ne.
 
+## 3.21 Doplněno ve fázi 8 (výsledek)
+
+- **`bank_rules`**: místo pravidel po bankách jedna verzovaná konfigurace výpočtu (`config` jsonb dle `analysisConfigSchema`), `version`, stav `koncept → publikovano → archiv` (publikovaná nejvýš jedna, nemění se – trigger). Číst smí admin a poradce s 2FA, měnit jen admin.
+- **`analyses`**: `rules_id`, `engine_version`, `input_hash`, `input`, `result` (celý výsledek), `score`, `range_min/max`, `explanation` + `explanation_source` (ai/šablona). Zapisuje jen server, výsledek se nemění (jen se jednou doplní vysvětlení); firma a přiřazený poradce čtou přes RLS.
+- `ai_usage.operation` rozšířeno o `explain`.
+
 ## 4. Ověření RLS testy
 
 Pro každou tabulku automatický test (pgTAP v `supabase/tests` nebo Vitest proti lokálnímu Supabase):

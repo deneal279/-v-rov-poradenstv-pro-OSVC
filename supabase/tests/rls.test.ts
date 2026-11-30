@@ -583,3 +583,59 @@ describe("dokumenty a vytěžené hodnoty", () => {
     expect(deleted).toBe(0);
   });
 });
+
+describe("pravidla výpočtu a výsledky", () => {
+  let analysisA: string;
+  let rulesId: string;
+  beforeAll(async () => {
+    const [rules] = (
+      await db.query<{ id: string }>("insert into public.bank_rules (status, config) values ('publikovano', '{\"x\":1}') returning id")
+    ).rows;
+    rulesId = rules.id;
+    const [a] = (
+      await db.query<{ id: string }>(
+        `insert into public.analyses (case_id, rules_id, engine_version, input_hash, input, result, score, range_min, range_max)
+         values ($1, $2, '1.0.0', 'h', '{}', '{}', 72, 100000, 200000) returning id`,
+        [f.caseA, rulesId],
+      )
+    ).rows;
+    analysisA = a.id;
+  });
+
+  it.each(outsiders)("%s nevidí výsledek případu A", async (_, who) => {
+    expect(await count(who, "select * from public.analyses where case_id = $1", [f.caseA])).toBe(0);
+  });
+
+  it("firma A a přiřazený poradce výsledek vidí", async () => {
+    expect(await count(firmA, "select * from public.analyses where id = $1", [analysisA])).toBe(1);
+    expect(await count(advisorAssigned, "select * from public.analyses where id = $1", [analysisA])).toBe(1);
+  });
+
+  it("výsledek nikdo z klientů nezapíše ani nezmění", async () => {
+    const insert = await as(db, firmA, "insert into public.analyses (case_id, engine_version, input_hash, input, result, score) values ($1, 'x', 'x', '{}', '{}', 100)", [f.caseA]);
+    expect(insert.error).toBeTruthy();
+    expect((await affected(firmA, "update public.analyses set score = 100 where id = $1", [analysisA])).n).toBe(0);
+    await expect(db.query("update public.analyses set score = 100 where id = $1", [analysisA])).rejects.toThrow();
+  });
+
+  it("pravidla nevidí firma, vidí poradce a admin s 2FA", async () => {
+    expect(await count(firmA, "select * from public.bank_rules")).toBe(0);
+    expect(await count(advisorAssignedNoMfa, "select * from public.bank_rules")).toBe(0);
+    expect(await count(advisorOther, "select * from public.bank_rules")).toBeGreaterThan(0);
+    expect(await count(admin, "select * from public.bank_rules")).toBeGreaterThan(0);
+  });
+
+  it("pravidla mění jen admin s 2FA; publikovaná jdou jen archivovat", async () => {
+    for (const who of [firmA, advisorOther, adminNoMfa]) {
+      const r = await as(db, who, "insert into public.bank_rules (status, config, created_by) values ('koncept', '{}', $1)", [who.sub]);
+      expect(r.error).toBeTruthy();
+      expect((await affected(who, "update public.bank_rules set note = 'x' where id = $1", [rulesId])).n).toBe(0);
+    }
+    const draft = await as<{ id: string }>(db, admin, "insert into public.bank_rules (status, config, created_by) values ('koncept', '{\"y\":2}', $1) returning id", [ids.admin]);
+    expect(draft.error).toBeFalsy();
+    const changed = await as(db, admin, "update public.bank_rules set config = '{\"z\":3}' where id = $1", [rulesId]);
+    expect(changed.error).toMatch(/jen archivovat/);
+    const direct = await as(db, admin, "insert into public.bank_rules (status, config, created_by) values ('publikovano', '{}', $1)", [ids.admin]);
+    expect(direct.error).toBeTruthy();
+  });
+});

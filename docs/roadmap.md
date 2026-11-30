@@ -63,12 +63,12 @@
 - [~] Měření přesnosti: fiktivní vzorky + `npm run eval:extraction` připraveno, spustit s klíčem; skutečné anonymizované vzorky [DOPLNIT]
 
 ## Fáze 8 – Výpočet připravenosti a výsledek
-- [ ] Migrace: `analyses`, `bank_rules` + RLS + testy
-- [ ] Deterministický scoring engine (`lib/scoring`), verzovaný, 100% pokrytí unit testy
-- [ ] Odhad rozpětí a doporučené typy úvěru podle matice bank [DOPLNIT pravidla]
-- [ ] Obrazovka „Výsledek“ – skóre, faktory, co chybí/zlepšit, upozornění „není příslib“
-- [ ] AI vysvětlující text s kontrolou, že nevymýšlí čísla
-- [ ] Admin: správa `bank_rules` (koncept → publikace)
+- [x] Migrace: `analyses`, `bank_rules` + RLS + testy
+- [x] Deterministický výpočet (`lib/analysis`), verzovaný (pravidla + engine), unit testy na 5 fiktivních firmách
+- [x] Odhad rozpětí a doporučené typy financování podle pravidel [DOPLNIT s garantem]; matice konkrétních bank zatím ne
+- [x] Obrazovka „Výsledek“ – skóre, faktory, co chybí/zlepšit, upozornění „není příslib“
+- [x] AI vysvětlující text s kontrolou, že nevymýšlí čísla (se skutečným API neověřeno [OVĚŘIT])
+- [x] Admin: správa `bank_rules` (koncept → publikace, náhled dopadu) – zatím JSON editor
 
 ## Fáze 9 – Balíček, předání a sledování stavu (firma)
 - [ ] Migrace: `generated_packages`, `notifications` + RLS + testy

@@ -8,6 +8,7 @@ export const DEMO_IDS = {
   petr: "a0000000-0000-4000-8000-0000000000d1",
   tomas: "a0000000-0000-4000-8000-0000000000d2",
   jana: "a0000000-0000-4000-8000-0000000000d3",
+  martina: "a0000000-0000-4000-8000-0000000000d4",
   lucie: "c0000000-0000-4000-8000-0000000000d1",
   jan: "c0000000-0000-4000-8000-0000000000d2",
   admin: "d0000000-0000-4000-8000-0000000000d1",
@@ -43,6 +44,13 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: "Tomáš Dvořák",
     role: "firma",
     description: "OSVČ instalatér – sbírá podklady, bez poradce",
+  },
+  {
+    id: DEMO_IDS.martina,
+    email: "martina.svobodova@demo.cz",
+    name: "Martina Svobodová",
+    role: "firma",
+    description: "Pekárna Svoboda s.r.o. – podklady potvrzené, rovnou výsledek",
   },
   {
     id: DEMO_IDS.lucie,
