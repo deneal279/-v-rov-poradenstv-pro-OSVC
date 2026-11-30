@@ -78,7 +78,10 @@ export function Field({
           <Label htmlFor={fieldId}>
             {label}
             {optional ? (
-              <span className="ml-1 font-normal text-muted-foreground">(nepovinné)</span>
+              <>
+                {" "}
+                <span className="font-normal text-muted-foreground">(nepovinné)</span>
+              </>
             ) : null}
           </Label>
           {labelAddon}

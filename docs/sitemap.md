@@ -1,5 +1,6 @@
 # Mapa webu
 
+> Stav k 30. 11. 2026: hotové stránky viz `docs/verejny-web.md`.
 > URL česky, bez diakritiky, malými písmeny, slova oddělená pomlčkou. Veřejné stránky jsou indexovatelné (SSG/ISR), aplikace je `noindex` a za přihlášením.
 
 ## 1. Veřejné stránky (SEO, statické generování)
@@ -24,7 +25,7 @@
 | `/clanky` | Rozcestník článků | – |
 | `/clanky/[slug]` | Článek | kontextová |
 | `/pro-poradce` | Informace pro poradce / spolupráce [DOPLNIT – chceme?] | Kontaktovat |
-| `/o-nas` | Kdo za službou stojí, vázaný zástupce, finanční skupina, jak vyděláváme | – |
+| `/kdo-jsme` | Kdo za službou stojí, vázaný zástupce, finanční skupina, jak vyděláváme (✅ šablona) | – |
 | `/kontakt` | Kontakt | Napsat nám |
 | `/bezpecnost-dat` | Jak chráníme data (EU, šifrování, RLS lidsky) | – |
 | `/ochrana-osobnich-udaju` | Informace o zpracování osobních údajů [DOPLNIT – právní text] | – |

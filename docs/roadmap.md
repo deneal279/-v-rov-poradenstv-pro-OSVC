@@ -16,7 +16,7 @@
 - [ ] Zod validace env proměnných (`lib/env.ts`)
 - [x] Vitest, Playwright, axe – první testy (formáty, IČO, kontrast, axe na `/design`)
 - [ ] CI (typecheck, lint, testy, build), Vercel (EU) preview prostředí
-- [ ] Sentry + Plausible
+- [ ] Sentry + Plausible (Plausible napojeno, chybí doména a Sentry)
 - [x] Společné komponenty: EmptyState, Alert, skeletony, „Co to znamená?“, české formátování čísel a dat
 - [x] `docs/CHANGELOG.md`
 
@@ -28,13 +28,14 @@
 - [ ] Audit log – zápisová funkce
 
 ## Fáze 4 – Veřejný web a kalkulačka
-- [ ] Úvodní stránka, „Jak to funguje“
-- [ ] Kalkulačka úvěru (deterministická, unit testy, rozpětí, upozornění „není příslib“)
-- [ ] Detekce spotřebitelského účelu v kalkulačce
-- [ ] SEO stránky (landingy, podklady pro s.r.o./OSVČ, slovník), `sitemap.xml`, metadata, strukturovaná data
-- [ ] Právní stránky (texty [DOPLNIT])
-- [ ] Přenos vstupů z kalkulačky do registrace
-- [ ] Výkonnostní rozpočet LCP/INP/CLS ověřen
+- [x] Úvodní stránka, „Jak to funguje“
+- [x] Kalkulačka úvěru (deterministická, unit testy, rozpětí, upozornění „není příslib“) – parametry [DOPLNIT s garantem]
+- [x] Detekce spotřebitelského účelu v kalkulačce
+- [x] SEO stránky (5 průvodců), `sitemap.xml`, metadata, strukturovaná data, OG obrázky
+- [ ] Slovník pojmů, další landingy (`/uver-pro-sro`, typy úvěrů)
+- [x] Právní stránky jako šablony (texty [DOPLNIT právníkem])
+- [~] Přenos vstupů z kalkulačky do registrace (uloženo v sessionStorage, předvyplnění až s registrací)
+- [x] Výkonnostní rozpočet LCP/INP/CLS ověřen (Lighthouse mobil ≥ 95 ve všech kategoriích)
 
 ## Fáze 5 – Firma a registry (IČO)
 - [ ] Migrace: `companies`, `cases`, `case_status_history` + RLS + testy

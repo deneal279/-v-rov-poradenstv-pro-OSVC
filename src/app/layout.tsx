@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Toaster } from "@/components/ui/toast";
+import { site } from "@/config/site";
+import { AnalyticsScript } from "@/components/site/analytics-script";
 import "./globals.css";
 
 /**
@@ -18,13 +19,15 @@ const manrope = localFont({
 });
 
 export const metadata: Metadata = {
-  // [DOPLNIT] název aplikace ({{NAZEV}} v CLAUDE.md)
+  metadataBase: new URL(site.url),
   title: {
-    default: "Úvěrová připravenost pro firmy a OSVČ",
-    template: "%s · Úvěrová připravenost",
+    default: `${site.name} pro firmy a OSVČ`,
+    template: `%s | ${site.name}`,
   },
-  description:
-    "Zjistěte zdarma, kolik si vaše firma může realisticky půjčit, co banka bude chtít a co vám chybí.",
+  description: site.description,
+  applicationName: site.name,
+  openGraph: { siteName: site.name, locale: site.locale, type: "website" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -38,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="cs" className={manrope.variable}>
       <body className="min-h-dvh">
         {children}
-        <Toaster />
+        <AnalyticsScript />
       </body>
     </html>
   );

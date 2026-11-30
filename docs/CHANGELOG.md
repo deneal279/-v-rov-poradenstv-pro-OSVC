@@ -4,6 +4,20 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 4: veřejný web (2026-11-30)
+- Landing page `/` (hero s ukázkou produktu, 3 kroky, pro koho, co dostanete, proč zdarma, důvěra, FAQ, sticky CTA na mobilu).
+- Kalkulačka `/kalkulacka-uveru`: 5 polí, okamžitý výsledek (rozpětí, skóre, 3 doporučení), deterministický výpočet `src/lib/scoring` s konfigurovatelnými parametry a 20 unit testy.
+- 5 SEO průvodců v MDX (1 200–1 330 slov), `/clanky`, interní prolinkování, drobečky.
+- Technické SEO: metadata, canonical, Open Graph, generované OG obrázky, JSON-LD, sitemap, robots, statické generování.
+- Šablony právních stránek a „Kdo jsme“ (noindex do doplnění), zástupná `/registrace`, 404.
+- Cookieless analytika (Plausible) s událostmi `calculator_started`, `calculator_completed`, `signup_started`.
+- E2E testy veřejného webu (axe na 12 stránkách × mobil/desktop, SEO kontroly, průchod kalkulačkou, události).
+- `npm run content:check`, `docs/verejny-web.md`.
+
+### Změněno
+- Toaster jen na stránkách, které ho potřebují (méně JS na veřejném webu).
+- Field: mezera před „(nepovinné)“ v přístupném názvu pole.
+
 ### Přidáno – fáze 2: základ projektu a design systém (2026-11-30)
 - Next.js 16 (App Router, TypeScript strict, Cache Components), Tailwind CSS v4, ESLint + Prettier (řazení Tailwind tříd).
 - Design tokeny v `src/app/globals.css`: primární barva Petrolej, neutrální a sémantické škály, typografie, zaoblení, stíny, mřížka, motion, `prefers-reduced-motion`.

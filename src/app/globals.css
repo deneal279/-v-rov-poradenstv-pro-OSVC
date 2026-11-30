@@ -245,6 +245,29 @@
   }
 }
 
+/* Sticky CTA na mobilu: objeví se až po odscrollování hero (scroll-driven animace).
+   Prohlížeče bez podpory ho ukážou rovnou. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+}
+
+@utility reveal-on-scroll {
+  @supports (animation-timeline: scroll()) {
+    animation: reveal-up linear both;
+    animation-timeline: scroll(root);
+    animation-range: 360px 560px;
+  }
+}
+
 /* Částky a tabulková data: tabulkové číslice */
 @utility nums {
   font-variant-numeric: tabular-nums lining-nums;
