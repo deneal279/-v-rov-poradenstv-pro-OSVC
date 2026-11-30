@@ -6,18 +6,19 @@
 ## Fáze 1 – Zadání a architektura ✅
 - [x] `CLAUDE.md`
 - [x] `docs/PRD.md`, `user-flows.md`, `sitemap.md`, `data-model.md`, `architecture.md`, `roadmap.md`
-- [ ] `docs/design-system.md` [DOPLNIT]
+- [x] `docs/design-system.md`
 
 ## Fáze 2 – Základ projektu
-- [ ] Next.js (App Router, TypeScript strict), ESLint, Prettier
-- [ ] Tailwind + shadcn/ui + lucide-react, design tokeny podle `design-system.md`
+- [x] Next.js (App Router, TypeScript strict), ESLint, Prettier
+- [x] Tailwind + shadcn/ui (styl, Radix) + lucide-react, design tokeny podle `design-system.md`
+- [x] Komponenty design systému + stránka `/design` (jen dev)
 - [ ] Supabase projekt (EU) + lokální Supabase CLI, `lib/supabase/{server,browser,admin}`
 - [ ] Zod validace env proměnných (`lib/env.ts`)
-- [ ] Vitest, Playwright, axe – první „smoke“ testy
+- [x] Vitest, Playwright, axe – první testy (formáty, IČO, kontrast, axe na `/design`)
 - [ ] CI (typecheck, lint, testy, build), Vercel (EU) preview prostředí
 - [ ] Sentry + Plausible
-- [ ] Společné komponenty: EmptyState, ErrorState, skeletony, „Co to znamená?“ tooltip, české formátování čísel a dat
-- [ ] `docs/CHANGELOG.md`
+- [x] Společné komponenty: EmptyState, Alert, skeletony, „Co to znamená?“, české formátování čísel a dat
+- [x] `docs/CHANGELOG.md`
 
 ## Fáze 3 – Účty, role, souhlasy a RLS základ
 - [ ] Migrace: `organizations`, `profiles`, `memberships`, `consent_versions`, `consents`, `audit_log`
