@@ -14,7 +14,12 @@ export async function fetchWithTimeout(
   timeoutMs: number,
 ) {
   try {
-    return await deps.fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+    // SSRF: jen pevné adresy registrů a žádné přesměrování jinam.
+    return await deps.fetch(url, {
+      ...init,
+      redirect: "error",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
   } catch (error) {
     const name = (error as Error)?.name;
     if (name === "TimeoutError" || name === "AbortError")

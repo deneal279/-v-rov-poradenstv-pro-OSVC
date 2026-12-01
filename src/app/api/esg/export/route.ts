@@ -6,11 +6,14 @@ import { EsgDocument } from "@/server/package/document";
 import { registerPdfFonts } from "@/server/package/fonts";
 import { activeFirmCase } from "@/server/services/documents";
 import { readEsg } from "@/server/services/package";
+import { allow, TOO_MANY } from "@/server/security/limits";
 
 /** Export ESG dotazníku (CSV pro Excel nebo PDF). */
 export async function GET(request: NextRequest) {
   try {
     const session = await assertSession(["firma"]);
+    if (!(await allow("export_user", session.userId)))
+      return NextResponse.json({ error: TOO_MANY }, { status: 429 });
     const state = await activeFirmCase(session).catch(() => null);
     if (!state) return NextResponse.json({ error: "Nenalezeno" }, { status: 404 });
     const esg = await readEsg(session, state.activeCase.id);

@@ -17,6 +17,7 @@ import {
   verifyTotpCode,
 } from "@/server/auth/service";
 import { getSession, mfaPath, requireSession, setDemoSession } from "@/server/auth/session";
+import { allow, isBot, TOO_MANY } from "@/server/security/limits";
 import { DEMO_ACCOUNTS } from "@/server/demo/accounts";
 import { currentConsentVersions } from "@/server/services/consents";
 import { nextFirmStep } from "@/server/services/firm";
@@ -80,6 +81,11 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
   const parsed = registrationSchema.safeParse(raw);
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
   const data = parsed.data;
+  const meta0 = await requestMeta();
+  // Robot vyplnil skryté pole – tváříme se, že je hotovo, nic nevytvoříme.
+  if (isBot(formData)) redirect(`/registrace/odeslano?email=${encodeURIComponent(data.email)}`);
+  if (!(await allow("register_ip", meta0.ip)) || !(await allow("magic_email", data.email)))
+    return { error: TOO_MANY, values };
   if (data.usePassword) {
     const pw = password.safeParse(data.password ?? "");
     if (!pw.success) return { fieldErrors: { password: pw.error.issues[0].message }, values };
@@ -127,7 +133,14 @@ export async function loginWithLinkAction(_: FormState, formData: FormData): Pro
       fieldErrors: { email: parsed.error.issues[0].message },
       values: { email: String(formData.get("email") ?? "") },
     };
-  await sendMagicLink(parsed.data, next);
+  const meta = await requestMeta();
+  // Při překročení limitu se e-mail nepošle, ale odpověď je stejná (nejde zjistit, zda účet existuje).
+  if (
+    (await allow("magic_email", parsed.data)) &&
+    (await allow("magic_ip", meta.ip)) &&
+    !isBot(formData)
+  )
+    await sendMagicLink(parsed.data, next);
   redirect(`/registrace/odeslano?email=${encodeURIComponent(parsed.data)}&prihlaseni=1`);
 }
 
@@ -140,6 +153,9 @@ export async function loginWithPasswordAction(
     .object({ email, password: z.string().min(1, "Zadejte heslo.") })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
+  const meta = await requestMeta();
+  if (!(await allow("login_email", parsed.data.email)) || !(await allow("login_ip", meta.ip)))
+    return { error: TOO_MANY, values };
   const result = await signInWithPassword(parsed.data.email, parsed.data.password);
   if (!result.ok) return { error: result.message, values };
   await redirectAfterLogin(String(formData.get("next") ?? "") || null);
@@ -162,6 +178,8 @@ export async function verifyTotpAction(_: FormState, formData: FormData): Promis
   const session = await requireSession({ roles: ["poradce", "admin"], allowWithoutMfa: true });
   const parsed = code.safeParse(formData.get("code"));
   if (!parsed.success) return { fieldErrors: { code: parsed.error.issues[0].message } };
+  // 6místný kód = milion možností → bez limitu by šel uhodnout.
+  if (!(await allow("totp_user", session.userId))) return { fieldErrors: { code: TOO_MANY } };
   const ok = await verifyTotpCode(
     session,
     parsed.data.replace(/\s/g, ""),
@@ -189,8 +207,9 @@ export async function startTotpEnrollmentAction(): Promise<EnrollState> {
       color: { dark: "#161c20", light: "#ffffff" },
     });
     return { secret: enrollment.secret, qrSvg, factorId: enrollment.factorId };
-  } catch (error) {
-    return { error: (error as Error).message };
+  } catch {
+    // Detail chyby jen do logu serveru, ne uživateli.
+    return { error: "Ověřovací aplikaci se teď nepodařilo připojit. Zkuste to prosím znovu." };
   }
 }
 
@@ -211,6 +230,7 @@ export async function acceptInviteAction(_: FormState, formData: FormData): Prom
     })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
+  if (!(await allow("invite_ip", (await requestMeta()).ip))) return { error: TOO_MANY, values };
   const result = await acceptInvitation(parsed.data.token, {
     fullName: parsed.data.fullName,
     password: parsed.data.password,

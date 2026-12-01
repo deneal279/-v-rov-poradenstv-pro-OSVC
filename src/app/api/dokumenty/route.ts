@@ -3,6 +3,7 @@ import { DOC_TYPES, MAX_UPLOAD_BYTES, type DocType } from "@/lib/documents/types
 import { AuthError, assertSession } from "@/server/auth/session";
 import { processJobs } from "@/server/jobs/queue";
 import { DocumentError, uploadDocument } from "@/server/services/documents";
+import { describeError } from "@/lib/security/scrub";
 import { rateLimit } from "@/server/registries/deps";
 
 /** Nahrání jednoho dokumentu (multipart). Typ souboru se ověřuje podle obsahu, ne podle přípony. */
@@ -30,16 +31,12 @@ export async function POST(request: NextRequest) {
       docType,
     });
     // Vytěžení na pozadí – odpověď neblokuje. Záloha: cron /api/cron/zpracuj-ulohy.
-    after(() =>
-      processJobs({ limit: 3 }).catch((e) =>
-        console.error("[jobs]", e instanceof Error ? e.message : e),
-      ),
-    );
+    after(() => processJobs({ limit: 3 }).catch((e) => console.error("[jobs]", describeError(e))));
     return NextResponse.json({ ok: true, id: result.id }, { status: 201 });
   } catch (e) {
     if (e instanceof AuthError) return error(e.status, e.message);
     if (e instanceof DocumentError) return error(422, e.message);
-    console.error("[upload]", e instanceof Error ? e.message : e);
+    console.error("[upload]", describeError(e));
     return error(500, "Nahrání se nepovedlo. Zkuste to prosím znovu.");
   }
 }

@@ -511,9 +511,18 @@ describe("dokumenty a vytěžené hodnoty", () => {
        values ($1, $2, 'aktiva_celkem', 'Aktiva celkem', 1000, 1000, 0.9)`,
       [f.caseA, docA],
     );
-    await db.query("insert into public.checklist_items (case_id, code, doc_type, title, help, required) values ($1, 'rozvaha', 'rozvaha', 'Rozvaha', 'x', true), ($1, 'nabidka', 'nabidka_faktura', 'Nabídka', 'x', false)", [f.caseA]);
-    await db.query("insert into public.jobs (job_type, case_id, document_id) values ('extract_document', $1, $2)", [f.caseA, docA]);
-    await db.query("insert into public.ai_usage (case_id, document_id, operation, model, cost_usd, outcome) values ($1, $2, 'extract', 'claude-opus-5-5', 0.01, 'ok')", [f.caseA, docA]);
+    await db.query(
+      "insert into public.checklist_items (case_id, code, doc_type, title, help, required) values ($1, 'rozvaha', 'rozvaha', 'Rozvaha', 'x', true), ($1, 'nabidka', 'nabidka_faktura', 'Nabídka', 'x', false)",
+      [f.caseA],
+    );
+    await db.query(
+      "insert into public.jobs (job_type, case_id, document_id) values ('extract_document', $1, $2)",
+      [f.caseA, docA],
+    );
+    await db.query(
+      "insert into public.ai_usage (case_id, document_id, operation, model, cost_usd, outcome) values ($1, $2, 'extract', 'claude-opus-5-5', 0.01, 'ok')",
+      [f.caseA, docA],
+    );
     // Případ A je ve stavu „v_kontrole“ po testu přechodu – pro editační testy vrátíme „sber_podkladu“.
     await db.query("update public.cases set status = 'sber_podkladu' where id = $1", [f.caseA]);
   });
@@ -530,10 +539,32 @@ describe("dokumenty a vytěžené hodnoty", () => {
   }
 
   it.each(outsiders)("%s nezmění ani nesmaže dokument a hodnoty firmy A", async (_, who) => {
-    expect((await affected(who, "update public.documents set doc_type = 'ostatni' where id = $1", [docA])).n).toBe(0);
+    expect(
+      (
+        await affected(who, "update public.documents set doc_type = 'ostatni' where id = $1", [
+          docA,
+        ])
+      ).n,
+    ).toBe(0);
     expect((await affected(who, "delete from public.documents where id = $1", [docA])).n).toBe(0);
-    expect((await affected(who, "update public.extracted_values set status = 'potvrzeno' where document_id = $1", [docA])).n).toBe(0);
-    expect((await affected(who, "update public.checklist_items set status = 'nepotrebuji' where case_id = $1", [f.caseA])).n).toBe(0);
+    expect(
+      (
+        await affected(
+          who,
+          "update public.extracted_values set status = 'potvrzeno' where document_id = $1",
+          [docA],
+        )
+      ).n,
+    ).toBe(0);
+    expect(
+      (
+        await affected(
+          who,
+          "update public.checklist_items set status = 'nepotrebuji' where case_id = $1",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(0);
   });
 
   it("jiná firma nenahraje dokument k případu A", async () => {
@@ -546,29 +577,86 @@ describe("dokumenty a vytěžené hodnoty", () => {
   });
 
   it("firma A potvrdí hodnotu; nemůže měnit stav zpracování ani AI hodnotu", async () => {
-    expect((await affected(firmA, "update public.extracted_values set status = 'potvrzeno' where document_id = $1", [docA])).n).toBe(1);
-    expect((await affected(firmA, "update public.extracted_values set ai_value_numeric = 5 where document_id = $1", [docA])).error).toMatch(/permission denied/);
-    expect((await affected(firmA, "update public.documents set status = 'zkontrolovano' where id = $1", [docA])).error).toMatch(/permission denied/);
+    expect(
+      (
+        await affected(
+          firmA,
+          "update public.extracted_values set status = 'potvrzeno' where document_id = $1",
+          [docA],
+        )
+      ).n,
+    ).toBe(1);
+    expect(
+      (
+        await affected(
+          firmA,
+          "update public.extracted_values set ai_value_numeric = 5 where document_id = $1",
+          [docA],
+        )
+      ).error,
+    ).toMatch(/permission denied/);
+    expect(
+      (
+        await affected(
+          firmA,
+          "update public.documents set status = 'zkontrolovano' where id = $1",
+          [docA],
+        )
+      ).error,
+    ).toMatch(/permission denied/);
   });
 
   it("povinnou položku checklistu firma neodškrtne jako „nepotřebuji“", async () => {
-    expect((await affected(firmA, "update public.checklist_items set status = 'nepotrebuji' where case_id = $1 and code = 'rozvaha'", [f.caseA])).n).toBe(0);
-    expect((await affected(firmA, "update public.checklist_items set status = 'nepotrebuji' where case_id = $1 and code = 'nabidka'", [f.caseA])).n).toBe(1);
+    expect(
+      (
+        await affected(
+          firmA,
+          "update public.checklist_items set status = 'nepotrebuji' where case_id = $1 and code = 'rozvaha'",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(0);
+    expect(
+      (
+        await affected(
+          firmA,
+          "update public.checklist_items set status = 'nepotrebuji' where case_id = $1 and code = 'nabidka'",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(1);
   });
 
   it("náklady AI vidí jen admin a přiřazený poradce, firma ne", async () => {
-    expect(await count(firmA, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(0);
-    expect(await count(advisorOther, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(0);
-    expect(await count(advisorAssigned, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(1);
-    expect(await count(admin, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(1);
+    expect(await count(firmA, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(
+      0,
+    );
+    expect(
+      await count(advisorOther, "select * from public.ai_usage where case_id = $1", [f.caseA]),
+    ).toBe(0);
+    expect(
+      await count(advisorAssigned, "select * from public.ai_usage where case_id = $1", [f.caseA]),
+    ).toBe(1);
+    expect(await count(admin, "select * from public.ai_usage where case_id = $1", [f.caseA])).toBe(
+      1,
+    );
   });
 
   it("do výpočtu jde jen potvrzená hodnota (pohled confirmed_values)", async () => {
     await db.exec("begin");
-    await db.query("update public.extracted_values set status = 'navrh' where document_id = $1", [docA]);
-    const before = (await db.query("select * from public.confirmed_values where document_id = $1", [docA])).rows.length;
-    await db.query("update public.extracted_values set status = 'potvrzeno' where document_id = $1", [docA]);
-    const after = (await db.query("select * from public.confirmed_values where document_id = $1", [docA])).rows.length;
+    await db.query("update public.extracted_values set status = 'navrh' where document_id = $1", [
+      docA,
+    ]);
+    const before = (
+      await db.query("select * from public.confirmed_values where document_id = $1", [docA])
+    ).rows.length;
+    await db.query(
+      "update public.extracted_values set status = 'potvrzeno' where document_id = $1",
+      [docA],
+    );
+    const after = (
+      await db.query("select * from public.confirmed_values where document_id = $1", [docA])
+    ).rows.length;
     await db.exec("rollback");
     expect([before, after]).toEqual([0, 1]);
   });
@@ -576,9 +664,13 @@ describe("dokumenty a vytěžené hodnoty", () => {
   it("po předání poradci firma dokument nesmaže", async () => {
     await db.exec("begin");
     await db.query("update public.cases set status = 'predano' where id = $1", [f.caseA]);
-    await db.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: ids.firmA, role: "authenticated", aal: "aal1" })]);
+    await db.query("select set_config('request.jwt.claims', $1, true)", [
+      JSON.stringify({ sub: ids.firmA, role: "authenticated", aal: "aal1" }),
+    ]);
     await db.exec("set local role authenticated");
-    const deleted = (await db.query("delete from public.documents where id = $1 returning 1", [docA])).rows.length;
+    const deleted = (
+      await db.query("delete from public.documents where id = $1 returning 1", [docA])
+    ).rows.length;
     await db.exec("rollback");
     expect(deleted).toBe(0);
   });
@@ -589,7 +681,9 @@ describe("pravidla výpočtu a výsledky", () => {
   let rulesId: string;
   beforeAll(async () => {
     const [rules] = (
-      await db.query<{ id: string }>("insert into public.bank_rules (status, config) values ('publikovano', '{\"x\":1}') returning id")
+      await db.query<{ id: string }>(
+        "insert into public.bank_rules (status, config) values ('publikovano', '{\"x\":1}') returning id",
+      )
     ).rows;
     rulesId = rules.id;
     const [a] = (
@@ -608,14 +702,26 @@ describe("pravidla výpočtu a výsledky", () => {
 
   it("firma A a přiřazený poradce výsledek vidí", async () => {
     expect(await count(firmA, "select * from public.analyses where id = $1", [analysisA])).toBe(1);
-    expect(await count(advisorAssigned, "select * from public.analyses where id = $1", [analysisA])).toBe(1);
+    expect(
+      await count(advisorAssigned, "select * from public.analyses where id = $1", [analysisA]),
+    ).toBe(1);
   });
 
   it("výsledek nikdo z klientů nezapíše ani nezmění", async () => {
-    const insert = await as(db, firmA, "insert into public.analyses (case_id, engine_version, input_hash, input, result, score) values ($1, 'x', 'x', '{}', '{}', 100)", [f.caseA]);
+    const insert = await as(
+      db,
+      firmA,
+      "insert into public.analyses (case_id, engine_version, input_hash, input, result, score) values ($1, 'x', 'x', '{}', '{}', 100)",
+      [f.caseA],
+    );
     expect(insert.error).toBeTruthy();
-    expect((await affected(firmA, "update public.analyses set score = 100 where id = $1", [analysisA])).n).toBe(0);
-    await expect(db.query("update public.analyses set score = 100 where id = $1", [analysisA])).rejects.toThrow();
+    expect(
+      (await affected(firmA, "update public.analyses set score = 100 where id = $1", [analysisA]))
+        .n,
+    ).toBe(0);
+    await expect(
+      db.query("update public.analyses set score = 100 where id = $1", [analysisA]),
+    ).rejects.toThrow();
   });
 
   it("pravidla nevidí firma, vidí poradce a admin s 2FA", async () => {
@@ -627,15 +733,37 @@ describe("pravidla výpočtu a výsledky", () => {
 
   it("pravidla mění jen admin s 2FA; publikovaná jdou jen archivovat", async () => {
     for (const who of [firmA, advisorOther, adminNoMfa]) {
-      const r = await as(db, who, "insert into public.bank_rules (status, config, created_by) values ('koncept', '{}', $1)", [who.sub]);
+      const r = await as(
+        db,
+        who,
+        "insert into public.bank_rules (status, config, created_by) values ('koncept', '{}', $1)",
+        [who.sub],
+      );
       expect(r.error).toBeTruthy();
-      expect((await affected(who, "update public.bank_rules set note = 'x' where id = $1", [rulesId])).n).toBe(0);
+      expect(
+        (await affected(who, "update public.bank_rules set note = 'x' where id = $1", [rulesId])).n,
+      ).toBe(0);
     }
-    const draft = await as<{ id: string }>(db, admin, "insert into public.bank_rules (status, config, created_by) values ('koncept', '{\"y\":2}', $1) returning id", [ids.admin]);
+    const draft = await as<{ id: string }>(
+      db,
+      admin,
+      "insert into public.bank_rules (status, config, created_by) values ('koncept', '{\"y\":2}', $1) returning id",
+      [ids.admin],
+    );
     expect(draft.error).toBeFalsy();
-    const changed = await as(db, admin, "update public.bank_rules set config = '{\"z\":3}' where id = $1", [rulesId]);
+    const changed = await as(
+      db,
+      admin,
+      "update public.bank_rules set config = '{\"z\":3}' where id = $1",
+      [rulesId],
+    );
     expect(changed.error).toMatch(/jen archivovat/);
-    const direct = await as(db, admin, "insert into public.bank_rules (status, config, created_by) values ('publikovano', '{}', $1)", [ids.admin]);
+    const direct = await as(
+      db,
+      admin,
+      "insert into public.bank_rules (status, config, created_by) values ('publikovano', '{}', $1)",
+      [ids.admin],
+    );
     expect(direct.error).toBeTruthy();
   });
 });
@@ -648,7 +776,10 @@ describe("balíčky, texty, ESG a notifikace", () => {
       "insert into public.package_texts (case_id, company_summary, purpose_text, draft_source, draft_company_summary, draft_purpose_text) values ($1, 'a', 'b', 'sablona', 'a', 'b')",
       [f.caseA],
     );
-    await db.query("insert into public.esg_answers (case_id, questionnaire_version, answers) values ($1, 'test', '{}')", [f.caseA]);
+    await db.query(
+      "insert into public.esg_answers (case_id, questionnaire_version, answers) values ($1, 'test', '{}')",
+      [f.caseA],
+    );
     const [row] = (
       await db.query<{ id: string }>(
         "insert into public.generated_packages (case_id, organization_id, version, storage_path, size_bytes, sha256, page_count) values ($1, $2, 1, 'x/y/balicek-1.pdf', 10, 'h', 3) returning id",
@@ -660,102 +791,312 @@ describe("balíčky, texty, ESG a notifikace", () => {
 
   for (const table of ["package_texts", "esg_answers", "generated_packages"]) {
     it.each(outsiders)(`%s nevidí ${table} případu A`, async (_, who) => {
-      expect(await count(who, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(0);
+      expect(await count(who, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(
+        0,
+      );
     });
   }
 
   it.each(outsiders)("%s nezmění texty ani ESG firmy A", async (_, who) => {
-    expect((await affected(who, "update public.package_texts set company_summary = 'x' where case_id = $1", [f.caseA])).n).toBe(0);
-    expect((await affected(who, "update public.esg_answers set answers = '{\"x\":1}' where case_id = $1", [f.caseA])).n).toBe(0);
+    expect(
+      (
+        await affected(
+          who,
+          "update public.package_texts set company_summary = 'x' where case_id = $1",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(0);
+    expect(
+      (
+        await affected(
+          who,
+          "update public.esg_answers set answers = '{\"x\":1}' where case_id = $1",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(0);
   });
 
   it("firma A texty a ESG upraví, ale návrh AI ani verzi balíčku nezmění", async () => {
-    const edit = await as<{ edited_by: string }>(db, firmA, "update public.package_texts set company_summary = 'Naše pekárna' where case_id = $1 returning edited_by", [f.caseA]);
+    const edit = await as<{ edited_by: string }>(
+      db,
+      firmA,
+      "update public.package_texts set company_summary = 'Naše pekárna' where case_id = $1 returning edited_by",
+      [f.caseA],
+    );
     expect(edit.rows[0]?.edited_by).toBe(ids.firmA);
-    const draft = await as(db, firmA, "update public.package_texts set draft_company_summary = 'x' where case_id = $1", [f.caseA]);
+    const draft = await as(
+      db,
+      firmA,
+      "update public.package_texts set draft_company_summary = 'x' where case_id = $1",
+      [f.caseA],
+    );
     expect(draft.error).toBeTruthy();
-    expect((await affected(firmA, "update public.esg_answers set answers = '{\"e1\":\"ano\"}' where case_id = $1", [f.caseA])).n).toBe(1);
-    const insert = await as(db, firmA, "insert into public.generated_packages (case_id, organization_id, version, storage_path, size_bytes, sha256, page_count) values ($1, $2, 9, 'z', 1, 'h', 1)", [f.caseA, f.orgA]);
+    expect(
+      (
+        await affected(
+          firmA,
+          'update public.esg_answers set answers = \'{"e1":"ano"}\' where case_id = $1',
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(1);
+    const insert = await as(
+      db,
+      firmA,
+      "insert into public.generated_packages (case_id, organization_id, version, storage_path, size_bytes, sha256, page_count) values ($1, $2, 9, 'z', 1, 'h', 1)",
+      [f.caseA, f.orgA],
+    );
     expect(insert.error).toBeTruthy();
-    await expect(db.query("update public.generated_packages set version = 2 where id = $1", [pkg])).rejects.toThrow();
+    await expect(
+      db.query("update public.generated_packages set version = 2 where id = $1", [pkg]),
+    ).rejects.toThrow();
   });
 
   it("přiřazený poradce s 2FA balíček vidí", async () => {
-    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor1]);
-    expect(await count(advisorAssigned, "select * from public.generated_packages where id = $1", [pkg])).toBe(1);
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [
+      f.caseA,
+      ids.advisor1,
+    ]);
+    expect(
+      await count(advisorAssigned, "select * from public.generated_packages where id = $1", [pkg]),
+    ).toBe(1);
   });
 
   it("změna stavu vytvoří notifikaci firmě; každý vidí jen své", async () => {
-    const q = "select * from public.notifications where case_id = $1 and payload->>'to' = 'predano'";
+    const q =
+      "select * from public.notifications where case_id = $1 and payload->>'to' = 'predano'";
     const beforeFirm = await count(firmA, q, [f.caseA]);
     const beforeAdvisor = await count(advisorAssigned, q, [f.caseA]);
-    await db.query("insert into public.case_status_history (case_id, from_status, to_status, changed_by) values ($1, 'vysledek', 'predano', $2)", [f.caseA, ids.firmA]);
+    await db.query(
+      "insert into public.case_status_history (case_id, from_status, to_status, changed_by) values ($1, 'vysledek', 'predano', $2)",
+      [f.caseA, ids.firmA],
+    );
     expect(await count(firmA, q, [f.caseA])).toBe(beforeFirm + 1);
     expect(await count(advisorAssigned, q, [f.caseA])).toBe(beforeAdvisor + 1);
-    for (const [, who] of outsiders) expect(await count(who, "select * from public.notifications where profile_id = $1", [ids.firmA])).toBe(0);
-    expect((await affected(firmB, "update public.notifications set read_at = now() where profile_id = $1", [ids.firmA])).n).toBe(0);
-    expect((await affected(firmA, "update public.notifications set read_at = now() where profile_id = $1", [ids.firmA])).n).toBeGreaterThan(0);
+    for (const [, who] of outsiders)
+      expect(
+        await count(who, "select * from public.notifications where profile_id = $1", [ids.firmA]),
+      ).toBe(0);
+    expect(
+      (
+        await affected(
+          firmB,
+          "update public.notifications set read_at = now() where profile_id = $1",
+          [ids.firmA],
+        )
+      ).n,
+    ).toBe(0);
+    expect(
+      (
+        await affected(
+          firmA,
+          "update public.notifications set read_at = now() where profile_id = $1",
+          [ids.firmA],
+        )
+      ).n,
+    ).toBeGreaterThan(0);
   });
 });
 
 describe("aplikace poradce", () => {
   let teamId: string;
   beforeAll(async () => {
-    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor1]);
-    const [team] = (await db.query<{ id: string }>("insert into public.advisor_teams (organization_id, name) values ((select advisory_org_id from public.cases where id = $1 union select id from public.organizations where type = 'advisory' limit 1), 'Tým Morava') returning id", [f.caseA])).rows;
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [
+      f.caseA,
+      ids.advisor1,
+    ]);
+    const [team] = (
+      await db.query<{ id: string }>(
+        "insert into public.advisor_teams (organization_id, name) values ((select advisory_org_id from public.cases where id = $1 union select id from public.organizations where type = 'advisory' limit 1), 'Tým Morava') returning id",
+        [f.caseA],
+      )
+    ).rows;
     teamId = team.id;
-    await db.query("insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'Klient chce rychle')", [f.caseA, ids.advisor1]);
-    await db.query("insert into public.case_tasks (case_id, title, due_on, created_by) values ($1, 'Zavolat klientovi', current_date + 1, $2)", [f.caseA, ids.advisor1]);
+    await db.query(
+      "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'Klient chce rychle')",
+      [f.caseA, ids.advisor1],
+    );
+    await db.query(
+      "insert into public.case_tasks (case_id, title, due_on, created_by) values ($1, 'Zavolat klientovi', current_date + 1, $2)",
+      [f.caseA, ids.advisor1],
+    );
     await db.query("insert into public.deals (case_id, amount) values ($1, 1000000)", [f.caseA]);
-    await db.query("insert into public.bank_providers (name, kind) values ('Ukázková banka', 'banka')");
+    await db.query(
+      "insert into public.bank_providers (name, kind) values ('Ukázková banka', 'banka')",
+    );
   });
 
   for (const table of ["advisor_notes", "case_tasks", "deals"]) {
     it.each(outsiders)(`%s nevidí ${table} případu A`, async (_, who) => {
-      expect(await count(who, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(0);
+      expect(await count(who, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(
+        0,
+      );
     });
     it(`firma nevidí interní ${table}`, async () => {
-      expect(await count(firmA, `select * from public.${table} where case_id = $1`, [f.caseA])).toBe(0);
+      expect(
+        await count(firmA, `select * from public.${table} where case_id = $1`, [f.caseA]),
+      ).toBe(0);
     });
   }
 
   it("přiřazený poradce s 2FA píše poznámky, úkoly a obchod; nepřiřazený ne", async () => {
-    expect((await as(db, advisorAssigned, "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'ok')", [f.caseA, ids.advisor1])).error).toBeFalsy();
-    expect((await as(db, advisorAssigned, "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'cizí autor')", [f.caseA, ids.advisor2])).error).toBeTruthy();
-    expect((await as(db, advisorOther, "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'x')", [f.caseA, ids.advisor2])).error).toBeTruthy();
-    expect((await as(db, advisorAssignedNoMfa, "insert into public.case_tasks (case_id, title, created_by) values ($1, 'x', $2)", [f.caseA, ids.advisor1])).error).toBeTruthy();
-    expect((await affected(advisorAssigned, "update public.deals set commission_amount = 5000 where case_id = $1", [f.caseA])).n).toBe(1);
-    expect((await affected(advisorOther, "update public.deals set commission_amount = 9 where case_id = $1", [f.caseA])).n).toBe(0);
-    expect((await affected(firmA, "update public.deals set commission_amount = 9 where case_id = $1", [f.caseA])).n).toBe(0);
+    expect(
+      (
+        await as(
+          db,
+          advisorAssigned,
+          "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'ok')",
+          [f.caseA, ids.advisor1],
+        )
+      ).error,
+    ).toBeFalsy();
+    expect(
+      (
+        await as(
+          db,
+          advisorAssigned,
+          "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'cizí autor')",
+          [f.caseA, ids.advisor2],
+        )
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (
+        await as(
+          db,
+          advisorOther,
+          "insert into public.advisor_notes (case_id, author_id, body) values ($1, $2, 'x')",
+          [f.caseA, ids.advisor2],
+        )
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (
+        await as(
+          db,
+          advisorAssignedNoMfa,
+          "insert into public.case_tasks (case_id, title, created_by) values ($1, 'x', $2)",
+          [f.caseA, ids.advisor1],
+        )
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (
+        await affected(
+          advisorAssigned,
+          "update public.deals set commission_amount = 5000 where case_id = $1",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(1);
+    expect(
+      (
+        await affected(
+          advisorOther,
+          "update public.deals set commission_amount = 9 where case_id = $1",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(0);
+    expect(
+      (
+        await affected(firmA, "update public.deals set commission_amount = 9 where case_id = $1", [
+          f.caseA,
+        ])
+      ).n,
+    ).toBe(0);
   });
 
   it("poznámky nejdou měnit ani mazat (jen přidávat)", async () => {
-    expect((await affected(advisorAssigned, "update public.advisor_notes set body = 'x' where case_id = $1", [f.caseA])).n).toBe(0);
-    expect((await affected(advisorAssigned, "delete from public.advisor_notes where case_id = $1", [f.caseA])).n).toBe(0);
+    expect(
+      (
+        await affected(
+          advisorAssigned,
+          "update public.advisor_notes set body = 'x' where case_id = $1",
+          [f.caseA],
+        )
+      ).n,
+    ).toBe(0);
+    expect(
+      (
+        await affected(advisorAssigned, "delete from public.advisor_notes where case_id = $1", [
+          f.caseA,
+        ])
+      ).n,
+    ).toBe(0);
   });
 
   it("matici poskytovatelů vidí jen poradci a admin s 2FA, mění jen admin", async () => {
     expect(await count(firmA, "select * from public.bank_providers")).toBe(0);
     expect(await count(advisorAssignedNoMfa, "select * from public.bank_providers")).toBe(0);
     expect(await count(advisorOther, "select * from public.bank_providers")).toBeGreaterThan(0);
-    expect((await affected(advisorAssigned, "update public.bank_providers set notes = 'x'")).n).toBe(0);
-    expect((await affected(admin, "update public.bank_providers set notes = 'x' where name = 'Ukázková banka'")).n).toBe(1);
+    expect(
+      (await affected(advisorAssigned, "update public.bank_providers set notes = 'x'")).n,
+    ).toBe(0);
+    expect(
+      (
+        await affected(
+          admin,
+          "update public.bank_providers set notes = 'x' where name = 'Ukázková banka'",
+        )
+      ).n,
+    ).toBe(1);
   });
 
   it("rozhodnutí o spotřebitelském účelu zapíše jen přiřazený poradce a nejde změnit", async () => {
-    expect((await as(db, firmA, "insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Firma sama rozhodla', $2)", [f.caseA, ids.firmA])).error).toBeTruthy();
-    expect((await as(db, advisorAssigned, "insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Stroj pro výrobu, ověřeno', $2)", [f.caseA, ids.advisor1])).error).toBeFalsy();
-    await db.query("insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Stroj pro výrobu, ověřeno', $2)", [f.caseA, ids.advisor1]);
-    await expect(db.query("update public.consumer_purpose_decisions set decision = 'spotrebitelsky' where case_id = $1", [f.caseA])).rejects.toThrow();
+    expect(
+      (
+        await as(
+          db,
+          firmA,
+          "insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Firma sama rozhodla', $2)",
+          [f.caseA, ids.firmA],
+        )
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (
+        await as(
+          db,
+          advisorAssigned,
+          "insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Stroj pro výrobu, ověřeno', $2)",
+          [f.caseA, ids.advisor1],
+        )
+      ).error,
+    ).toBeFalsy();
+    await db.query(
+      "insert into public.consumer_purpose_decisions (case_id, decision, reason, decided_by) values ($1, 'podnikatelsky', 'Stroj pro výrobu, ověřeno', $2)",
+      [f.caseA, ids.advisor1],
+    );
+    await expect(
+      db.query(
+        "update public.consumer_purpose_decisions set decision = 'spotrebitelsky' where case_id = $1",
+        [f.caseA],
+      ),
+    ).rejects.toThrow();
   });
 
   it("vedoucí týmu vidí případ svého týmu, člen týmu ne", async () => {
     await db.query("update public.cases set team_id = $2 where id = $1", [f.caseA, teamId]);
-    await db.query("insert into public.advisor_team_members (team_id, profile_id, role) values ($1, $2, 'clen')", [teamId, ids.advisor2]);
-    expect(await count(advisorOther, "select * from public.cases where id = $1", [f.caseA])).toBe(0);
-    await db.query("update public.advisor_team_members set role = 'vedouci' where team_id = $1 and profile_id = $2", [teamId, ids.advisor2]);
-    expect(await count(advisorOther, "select * from public.cases where id = $1", [f.caseA])).toBe(1);
-    expect(await count(advisorOther, "select * from public.advisor_notes where case_id = $1", [f.caseA])).toBeGreaterThan(0);
+    await db.query(
+      "insert into public.advisor_team_members (team_id, profile_id, role) values ($1, $2, 'clen')",
+      [teamId, ids.advisor2],
+    );
+    expect(await count(advisorOther, "select * from public.cases where id = $1", [f.caseA])).toBe(
+      0,
+    );
+    await db.query(
+      "update public.advisor_team_members set role = 'vedouci' where team_id = $1 and profile_id = $2",
+      [teamId, ids.advisor2],
+    );
+    expect(await count(advisorOther, "select * from public.cases where id = $1", [f.caseA])).toBe(
+      1,
+    );
+    expect(
+      await count(advisorOther, "select * from public.advisor_notes where case_id = $1", [f.caseA]),
+    ).toBeGreaterThan(0);
     await db.query("delete from public.advisor_team_members where team_id = $1", [teamId]);
     await db.query("update public.cases set team_id = null where id = $1", [f.caseA]);
   });
@@ -763,7 +1104,10 @@ describe("aplikace poradce", () => {
   it("přiřazení případu a nový dokument vytvoří notifikaci poradci", async () => {
     const q = "select * from public.notifications where profile_id = $1 and kind = $2";
     const before = await count(advisorOther, q, [ids.advisor2, "novy_pripad"]);
-    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor2]);
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [
+      f.caseA,
+      ids.advisor2,
+    ]);
     expect(await count(advisorOther, q, [ids.advisor2, "novy_pripad"])).toBe(before + 1);
     await db.query("update public.cases set status = 'v_kontrole' where id = $1", [f.caseA]);
     await db.query(
@@ -771,6 +1115,232 @@ describe("aplikace poradce", () => {
       [f.caseA, f.orgA, ids.firmA],
     );
     expect(await count(advisorOther, q, [ids.advisor2, "dokument_doplnen"])).toBe(1);
-    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [f.caseA, ids.advisor1]);
+    await db.query("update public.cases set assigned_advisor_id = $2 where id = $1", [
+      f.caseA,
+      ids.advisor1,
+    ]);
+  });
+});
+
+describe("bezpečnostní audit – automatická kontrola všech tabulek", () => {
+  const anonymous = "anon" as const;
+  let caseTables: string[] = [];
+  let orgTables: string[] = [];
+  beforeAll(async () => {
+    const cols = async (col: string) =>
+      (
+        await db.query<{ table_name: string }>(
+          `select c.table_name from information_schema.columns c join information_schema.tables t
+             on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
+           where c.table_schema = 'public' and c.column_name = $1 order by 1`,
+          [col],
+        )
+      ).rows.map((r) => r.table_name);
+    caseTables = await cols("case_id");
+    orgTables = (await cols("organization_id")).filter((t) => !caseTables.includes(t));
+  });
+
+  it("pokrytí: kontrola zná všechny tabulky s daty případů", () => {
+    expect(caseTables.length).toBeGreaterThanOrEqual(15);
+    expect(caseTables).toEqual(
+      expect.arrayContaining([
+        "documents",
+        "extracted_values",
+        "analyses",
+        "generated_packages",
+        "advisor_notes",
+        "deals",
+        "audit_log",
+      ]),
+    );
+  });
+
+  it("cizí role nepřečte z žádné tabulky data případu A (přímé dotazy jako přes Supabase API)", async () => {
+    const leaks: string[] = [];
+    for (const table of caseTables) {
+      for (const [name, who] of outsiders) {
+        // Vlastní upozornění (profile_id = já) jsou povolená – jinak nic z případu A.
+        const own = table === "notifications" ? " and profile_id <> auth.uid()" : "";
+        const n = await count(who, `select 1 from public.${table} where case_id = $1${own}`, [
+          f.caseA,
+        ]).catch(() => 0);
+        if (n > 0) leaks.push(`${name} → ${table} (${n})`);
+      }
+      const { rows } = await as<{ n: number }>(
+        db,
+        anonymous,
+        `select count(*)::int as n from public.${table}`,
+      );
+      if ((rows[0]?.n ?? 0) > 0) leaks.push(`anon → ${table}`);
+    }
+    expect(leaks).toEqual([]);
+  });
+
+  it("cizí role nezmění ani nesmaže žádný řádek případu A", async () => {
+    const changed: string[] = [];
+    for (const table of caseTables) {
+      for (const [name, who] of [...outsiders, ["anon", anonymous] as const]) {
+        const del = await as(
+          db,
+          who as Claims,
+          `delete from public.${table} where case_id = $1 returning 1`,
+          [f.caseA],
+        );
+        if (del.rows.length) changed.push(`${name} smazal ${table}`);
+        const upd = await as(
+          db,
+          who as Claims,
+          `update public.${table} set case_id = case_id where case_id = $1 returning 1`,
+          [f.caseA],
+        );
+        if (upd.rows.length) changed.push(`${name} změnil ${table}`);
+      }
+    }
+    expect(changed).toEqual([]);
+  });
+
+  it("cizí role nevidí data organizace A ani v tabulkách bez případu", async () => {
+    const leaks: string[] = [];
+    for (const table of orgTables)
+      for (const [name, who] of outsiders) {
+        const n = await count(who, `select 1 from public.${table} where organization_id = $1`, [
+          f.orgA,
+        ]).catch(() => 0);
+        if (n > 0) leaks.push(`${name} → ${table}`);
+      }
+    expect(leaks).toEqual([]);
+  });
+
+  it("anon: jediný grant je čtení textů souhlasů a nesmí spouštět žádnou funkci", async () => {
+    const grants = await db.query<{ table_name: string; privilege_type: string }>(
+      "select table_name, privilege_type from information_schema.role_table_grants where grantee = 'anon' and table_schema in ('public', 'private')",
+    );
+    expect(grants.rows).toEqual([{ table_name: "consent_versions", privilege_type: "SELECT" }]);
+    const fns = await db.query(
+      "select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'private') and has_function_privilege('anon', p.oid, 'execute')",
+    );
+    expect(fns.rows).toEqual([]);
+    const authFns = await db.query<{ proname: string }>(
+      "select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and has_function_privilege('authenticated', p.oid, 'execute') order by 1",
+    );
+    expect(authFns.rows.map((r) => r.proname)).not.toEqual(
+      expect.arrayContaining(["purge_expired"]),
+    );
+    for (const forbidden of ["purge_expired", "write_audit", "rate_limit_hit", "ai_usage_last_day"])
+      expect(authFns.rows.map((r) => r.proname)).not.toContain(forbidden);
+    const usage = await db.query<{ ok: boolean }>(
+      "select has_schema_privilege('anon', 'private', 'usage') as ok",
+    );
+    expect(usage.rows[0].ok).toBe(false);
+  });
+
+  it("každá tabulka v public má RLS a aspoň jednu politiku; pohledy běží s právy volajícího", async () => {
+    const noRls = await db.query(
+      "select relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and relkind = 'r' and not relrowsecurity",
+    );
+    expect(noRls.rows).toEqual([]);
+    const noPolicy = await db.query(
+      "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and relkind = 'r' and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname)",
+    );
+    expect(noPolicy.rows).toEqual([]);
+    const views = await db.query<{ relname: string; reloptions: string[] | null }>(
+      "select relname, reloptions from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and relkind = 'v'",
+    );
+    for (const v of views.rows) expect(v.reloptions ?? []).toContain("security_invoker=true");
+  });
+
+  it("security definer funkce mají pevný search_path", async () => {
+    const bad = await db.query<{ proname: string }>(
+      `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname in ('public', 'private') and p.prosecdef and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')`,
+    );
+    expect(bad.rows).toEqual([]);
+  });
+
+  it("log_view: bez případu ani s cizím případem nejde podvrhnout audit", async () => {
+    expect(
+      (
+        await as(
+          db,
+          firmB,
+          "select public.log_view('document.view', 'documents', gen_random_uuid(), null)",
+        )
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (await as(db, firmB, "select public.log_view('case.view', 'cases', $1, $1)", [f.caseA]))
+        .error,
+    ).toBeTruthy();
+    expect(
+      (
+        await as(db, firmB, "select public.log_view('export.download', 'profiles', $1, null)", [
+          ids.firmA,
+        ])
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (
+        await as(db, firmA, "select public.log_view('export.download', 'profiles', $1, null)", [
+          ids.firmA,
+        ])
+      ).error,
+    ).toBeFalsy();
+  });
+
+  it("poradce bez 2FA nevidí ani vlastní upozornění", async () => {
+    expect(await count(advisorAssignedNoMfa, "select 1 from public.notifications")).toBe(0);
+    expect(await count(advisorAssigned, "select 1 from public.notifications")).toBeGreaterThan(0);
+  });
+
+  it("poradce bez 2FA ani firma nespustí přechod cizího případu", async () => {
+    expect(
+      (await as(db, firmB, "select public.transition_case_status($1, 'uzavreno', 'x')", [f.caseA]))
+        .error,
+    ).toBeTruthy();
+    expect(
+      (
+        await as(
+          db,
+          advisorAssignedNoMfa,
+          "select public.transition_case_status($1, 'uzavreno', 'x')",
+          [f.caseA],
+        )
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (
+        await as(db, anonymous, "select public.transition_case_status($1, 'uzavreno', 'x')", [
+          f.caseA,
+        ])
+      ).error,
+    ).toBeTruthy();
+  });
+
+  it("rozpočet AI: počítá volání a cenu případu za posledních 24 h (SEC-07)", async () => {
+    await db.query(
+      "insert into public.ai_usage (case_id, operation, model, cost_usd, outcome, created_at) values ($1, 'extract', 'm', 1.5, 'ok', now()), ($1, 'extract', 'm', 9, 'ok', now() - interval '2 days')",
+      [f.caseB],
+    );
+    const r = await db.query<{ calls: number; cost: string }>(
+      "select * from private.ai_usage_last_day($1)",
+      [f.caseB],
+    );
+    expect(r.rows[0].calls).toBe(1);
+    expect(Number(r.rows[0].cost)).toBe(1.5);
+    expect(
+      (await as(db, firmB, "select * from private.ai_usage_last_day($1)", [f.caseB])).error,
+    ).toBeTruthy();
+  });
+
+  it("retence: purge_expired maže jen prošlá technická data", async () => {
+    await db.query(
+      "insert into private.rate_limits (bucket, window_start, hits) values ('stary', now() - interval '3 days', 1), ('novy', now(), 1)",
+    );
+    const r = await db.query<{ r: Record<string, number> }>("select private.purge_expired() as r");
+    expect(r.rows[0].r.rate_limits).toBeGreaterThanOrEqual(1);
+    const left = await db.query(
+      "select bucket from private.rate_limits where bucket in ('stary', 'novy')",
+    );
+    expect(left.rows).toEqual([{ bucket: "novy" }]);
   });
 });

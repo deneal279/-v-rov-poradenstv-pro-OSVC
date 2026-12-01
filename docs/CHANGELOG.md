@@ -4,6 +4,12 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Bezpečnost – fáze 11: audit (2026-12-01)
+- Audit a opravy podle `docs/security-review.md` (SEC-01 až SEC-16): limity pokusů pro přihlášení, 2FA, odkaz e-mailem, registraci a pozvánky; past na roboty; oprava otevřeného přesměrování; zákaz veřejného záložního tajemství v produkci; ochrana CSV exportu; bezpečnostní hlavičky (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy); kontrola původu u API; strop nákladů a volání AI na případ; čištění logů a připravený scrubbing pro Sentry; retence technických dat; zúžení oprávnění databázových funkcí; upozornění poradců jen s 2FA.
+- Testy: automatická kontrola RLS všech tabulek pro všechny role i anonymní API, statický test autorizace Server Actions a API tras, E2E bezpečnosti (hlavičky, CSP, CSRF, přesměrování, podvržená ID, roboti), sken tajemství v klientském kódu a historii gitu (`npm run security:secrets`).
+- Oprava: bez AI teď dokument dostane pole k ručnímu vyplnění.
+- Aktualizace závislostí (React 19.3.1, Supabase, Anthropic SDK, Tailwind).
+
 ### Přidáno – fáze 10: aplikace poradce (2026-11-30)
 - Přehled případů: kanban i tabulka, hledání, filtry, zvýraznění případů po lhůtě a úkolů po termínu, upozornění, klávesové zkratky, volitelný tmavý režim.
 - Detail případu na jedné stránce: profil firmy, čísla se zdroji, dokumenty s náhledem, analýza, balíčky, návrh poskytovatelů, evidence obchodu, úkoly s termínem, interní poznámky, historie a audit; rychlé akce přechodů stavu s důvodem.

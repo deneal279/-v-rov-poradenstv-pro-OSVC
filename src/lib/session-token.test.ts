@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { safeNext, signSession, verifySession } from "./session-token";
 
 beforeAll(() => {
-  process.env.DEMO_SESSION_SECRET = "test-secret";
+  process.env.DEMO_SESSION_SECRET = "test-secret-dostatecne-dlouhy-pro-hmac-32";
 });
 
 describe("demo session token", () => {

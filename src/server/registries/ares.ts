@@ -173,6 +173,7 @@ export async function fetchAresSubject(
   ico: string,
 ): Promise<CheckOutcome<AresSubject>> {
   const checkedAt = deps.now().toISOString();
+  if (!/^\d{8}$/.test(ico)) return { status: "not_found", checkedAt: deps.now().toISOString() };
   const json = await getJson(deps, `${ARES_BASE}/ekonomicke-subjekty/${ico}`);
   if (json === null) return { status: "not_found", checkedAt };
   return { status: "ok", data: parseAresSubject(json), checkedAt };
@@ -180,6 +181,7 @@ export async function fetchAresSubject(
 
 export async function fetchAresVr(deps: RegistryDeps, ico: string): Promise<CheckOutcome<AresVr>> {
   const checkedAt = deps.now().toISOString();
+  if (!/^\d{8}$/.test(ico)) return { status: "not_found", checkedAt: deps.now().toISOString() };
   const json = await getJson(deps, `${ARES_BASE}/ekonomicke-subjekty-vr/${ico}`);
   if (json === null) return { status: "not_found", checkedAt };
   return { status: "ok", data: parseAresVr(json), checkedAt };

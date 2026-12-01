@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import type { EsgAnswers } from "@/lib/esg/questions";
 import { requireSession } from "@/server/auth/session";
+import { allow, TOO_MANY } from "@/server/security/limits";
 import { activeFirmCase } from "@/server/services/documents";
 import { EsgError, saveEsgAnswers } from "@/server/services/esg";
 import { processNotificationEmails } from "@/server/services/notifications";
@@ -38,7 +39,10 @@ export async function saveTextsAction(_: TextsState, formData: FormData): Promis
   const state = await activeFirmCase(session);
   try {
     await saveTexts(session, state.activeCase.id, parsed.data);
-    if (parsed.data.intent === "generovat") await generatePackage(session);
+    if (parsed.data.intent === "generovat") {
+      if (!(await allow("package_user", session.userId))) return { error: TOO_MANY };
+      await generatePackage(session);
+    }
   } catch (error) {
     if (error instanceof PackageError) return { error: error.message };
     throw error;

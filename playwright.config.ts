@@ -24,7 +24,8 @@ export default defineConfig({
   webServer: {
     command: `npx next dev --port ${PORT}`,
     // E2E běží v demo režimu: smyšlená data, PGlite, falešná pošta.
-    env: { DEMO_MODE: "true" },
+    // RATE_LIMIT_FACTOR: testy se přihlašují mnohokrát ze stejného stroje (v produkci 1).
+    env: { DEMO_MODE: "true", RATE_LIMIT_FACTOR: "100" },
     url: `http://localhost:${PORT}/design`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

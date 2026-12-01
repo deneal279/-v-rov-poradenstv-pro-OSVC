@@ -9,6 +9,7 @@ import { costUsd } from "../extraction/pricing";
 import { FIELDS } from "../extraction/schemas";
 import { getStorage } from "../storage";
 import { syncChecklist } from "../services/checklist-sync";
+import { AI_BUDGET_MESSAGE, aiBudgetOk } from "../security/ai-budget";
 
 type DocRow = {
   id: string;
@@ -147,14 +148,22 @@ export async function runExtractDocumentJob(
   });
   if (!doc) return; // dokument mezitím smazán
 
-  const model = await getExtractionModel();
+  // Bez AI (není klíč, nebo je vyčerpaný denní rozpočet případu) → pole k ručnímu vyplnění.
+  const withinBudget = await aiBudgetOk(doc.case_id);
+  const model = withinBudget ? await getExtractionModel() : null;
   if (!model) {
-    await system((sql) =>
-      sql.query(
-        "update public.documents set status = 'nelze_precist', status_detail = $2 where id = $1",
-        [doc.id, "Automatické čtení není zapnuté. Zadejte prosím hodnoty ručně."],
-      ),
-    );
+    const manual: PipelineResult = {
+      status: "manual",
+      docType: doc.doc_type,
+      aiDocType: null,
+      aiTypeConfidence: null,
+      reason: withinBudget
+        ? "Automatické čtení není zapnuté. Zadejte prosím hodnoty ručně."
+        : AI_BUDGET_MESSAGE,
+      suspicious: false,
+      usage: [],
+    };
+    await system((sql) => saveResult(sql, doc, job.id, manual));
     return;
   }
   const storage = await getStorage();

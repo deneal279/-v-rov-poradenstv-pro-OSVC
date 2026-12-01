@@ -15,6 +15,7 @@ import {
 } from "@/server/services/documents";
 import { processJobs } from "@/server/jobs/queue";
 import { after } from "next/server";
+import { allow, TOO_MANY } from "@/server/security/limits";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -35,6 +36,7 @@ async function run(fn: () => Promise<string | void>): Promise<ActionResult> {
 export async function changeDocTypeAction(documentId: string, docType: string) {
   const session = await requireSession({ roles: ["firma"] });
   return run(async () => {
+    if (!(await allow("doc_retype_user", session.userId))) throw new DocumentError(TOO_MANY);
     await changeDocumentType(session, uuid.parse(documentId), z.enum(DOC_TYPES).parse(docType));
     after(() => processJobs({ limit: 2 }).catch(() => undefined));
     return "Typ změněn, dokument čteme znovu.";

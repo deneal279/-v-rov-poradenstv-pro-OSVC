@@ -4,14 +4,14 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 type Payload = { p: string; exp: number; d?: string };
 
 function secret() {
-  const value =
-    process.env.STORAGE_URL_SECRET ??
-    process.env.DEMO_SESSION_SECRET ??
-    (process.env.DEMO_MODE === "true" || process.env.NODE_ENV === "test"
-      ? "demo-soubory-jen-pro-ukazku"
-      : "");
-  if (!value) throw new Error("STORAGE_URL_SECRET není nastaven");
-  return value;
+  const own = process.env.STORAGE_URL_SECRET ?? process.env.DEMO_SESSION_SECRET;
+  if (own && own.length >= 32) return own;
+  // Veřejná záložní hodnota jen mimo produkční běh (SEC-03).
+  if (process.env.NODE_ENV === "production")
+    throw new Error("STORAGE_URL_SECRET musí mít aspoň 32 znaků");
+  if (process.env.DEMO_MODE === "true" || process.env.NODE_ENV === "test")
+    return "demo-soubory-jen-pro-ukazku";
+  throw new Error("STORAGE_URL_SECRET není nastaven");
 }
 
 export function signFileToken(

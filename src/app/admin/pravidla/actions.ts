@@ -10,6 +10,8 @@ export type DraftState = { ok?: string; error?: string; json?: string };
 export async function saveDraftAction(_: DraftState, formData: FormData): Promise<DraftState> {
   const session = await requireSession({ roles: ["admin"] });
   const json = String(formData.get("config") ?? "");
+  // Validace: velikost zde, obsah schématem analysisConfigSchema ve službě saveRulesDraft.
+  if (json.length > 200_000) return { error: "Pravidla jsou příliš dlouhá.", json: "" };
   const note = String(formData.get("note") ?? "").trim();
   try {
     const version = await saveRulesDraft(session, json, note || null);

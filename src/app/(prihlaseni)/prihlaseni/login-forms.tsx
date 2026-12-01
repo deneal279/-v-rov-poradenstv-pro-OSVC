@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Honeypot } from "@/components/ui/honeypot";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -23,6 +24,7 @@ export function LoginForms({ next }: { next: string }) {
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6">
       {mode === "link" ? (
         <form action={linkAction} noValidate className="flex flex-col gap-5">
+          <Honeypot />
           <input type="hidden" name="next" value={next} />
           <Field label="E-mail" error={linkState.fieldErrors?.email}>
             <Input
@@ -41,6 +43,7 @@ export function LoginForms({ next }: { next: string }) {
         </form>
       ) : (
         <form action={pwAction} noValidate className="flex flex-col gap-5">
+          <Honeypot />
           <input type="hidden" name="next" value={next} />
           <FormError message={pwState.error} />
           <Field label="E-mail" error={pwState.fieldErrors?.email}>

@@ -17,6 +17,7 @@ import {
 import { dbClaims, type Session } from "../auth/session";
 import { getDb, type Sql } from "../db";
 import { costUsd } from "../extraction/pricing";
+import { aiBudgetOk } from "../security/ai-budget";
 import { activeFirmCase } from "./documents";
 
 export type Rules = { id: string; version: number; config: AnalysisConfig };
@@ -203,7 +204,7 @@ export async function ensureExplanation(
   let sentences: string[] | null = null;
   let source: "ai" | "sablona" = "sablona";
   const usages: Array<{ usage: Parameters<typeof costUsd>[0] | null; outcome: string }> = [];
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = (await aiBudgetOk(caseId)) ? process.env.ANTHROPIC_API_KEY : undefined;
   if (apiKey) {
     const { generateExplanation } = await import("../explanation/anthropic");
     let note: string | undefined;

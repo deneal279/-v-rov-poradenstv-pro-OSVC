@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Honeypot } from "@/components/ui/honeypot";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -27,6 +28,7 @@ export function RegistrationForm({
       noValidate
       className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6"
     >
+      <Honeypot />
       <FormError message={state.error} />
       <Field label="E-mail" error={e.email}>
         <Input

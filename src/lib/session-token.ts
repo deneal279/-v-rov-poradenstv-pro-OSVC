@@ -16,12 +16,18 @@ export type SessionPayload = {
 export const DEMO_SESSION_COOKIE = "uv_demo_session";
 export const SESSION_MAX_AGE_S = 8 * 60 * 60;
 
+/**
+ * Podpisový klíč demo session. Záložní hodnota je veřejná (v repozitáři) – smí se použít jen při
+ * lokálním vývoji. V produkčním běhu (i u veřejného dema) musí být nastavený vlastní náhodný klíč,
+ * jinak by šlo podvrhnout přihlášení za libovolný účet (SEC-03).
+ */
 function secret() {
-  const value =
-    process.env.DEMO_SESSION_SECRET ??
-    (process.env.DEMO_MODE === "true" ? "demo-jen-pro-ukazku-nepouzivat-v-produkci" : "");
-  if (!value) throw new Error("DEMO_SESSION_SECRET není nastaven");
-  return value;
+  const own = process.env.DEMO_SESSION_SECRET;
+  if (own && own.length >= 32) return own;
+  if (process.env.NODE_ENV === "production")
+    throw new Error("DEMO_SESSION_SECRET musí mít aspoň 32 znaků");
+  if (process.env.DEMO_MODE === "true") return "demo-jen-pro-ukazku-nepouzivat-v-produkci";
+  throw new Error("DEMO_SESSION_SECRET není nastaven");
 }
 
 const b64 = (s: string) => Buffer.from(s).toString("base64url");
@@ -55,7 +61,15 @@ export function homeForRole(role: AppRole) {
 
 /** Bezpečné „next“ – jen relativní cesta v rámci webu (ochrana před open redirect). */
 export function safeNext(next: string | null | undefined, fallback: string) {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\"))
+  // Jen relativní cesta v rámci aplikace. Prohlížeče z URL odstraňují tabulátory a konce řádků
+  // („/\t/evil.cz“ → „//evil.cz“), proto bílé a řídicí znaky i zpětná lomítka odmítáme úplně.
+  if (!next || next.length > 512 || !/^\/(?![/\\])[^\s\\\u0000-\u001f\u007f]*$/.test(next))
     return fallback;
-  return next;
+  try {
+    const url = new URL(next, "https://aplikace.invalid");
+    if (url.origin !== "https://aplikace.invalid") return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import type { DocType } from "@/lib/documents/types";
 import { getDb, type Sql } from "../db";
+import { describeError } from "@/lib/security/scrub";
 import { runExtractDocumentJob } from "./extract-document";
 
 type JobRow = {
@@ -50,7 +51,7 @@ export async function processJobs(options: { limit?: number } = {}) {
         ]),
       );
     } catch (error) {
-      const message = error instanceof Error ? error.message.slice(0, 300) : "Neznámá chyba";
+      const message = describeError(error).slice(0, 300);
       const giveUp = job.attempts >= job.max_attempts;
       await system(async (sql) => {
         await sql.query(

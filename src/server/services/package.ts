@@ -14,6 +14,7 @@ import { isDemo } from "../config";
 import { getDb } from "../db";
 import { DEMO_IDS } from "../demo/accounts";
 import { costUsd } from "../extraction/pricing";
+import { aiBudgetOk } from "../security/ai-budget";
 import { decodeText } from "../jobs/extract-document";
 import { renderPackagePdf, type AttachmentSource } from "../package/render";
 import { getStorage } from "../storage";
@@ -160,7 +161,7 @@ export async function ensureTexts(session: Session, ctx: Context): Promise<Packa
   let draft = templateTexts(facts);
   let source: "ai" | "sablona" = "sablona";
   const usages: Array<{ usage: Parameters<typeof costUsd>[0] | null; outcome: string }> = [];
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = (await aiBudgetOk(ctx.kase.id)) ? process.env.ANTHROPIC_API_KEY : undefined;
   if (apiKey) {
     const { generatePackageTexts } = await import("../package/ai-texts");
     let note: string | undefined;

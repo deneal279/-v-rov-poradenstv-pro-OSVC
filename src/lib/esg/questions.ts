@@ -217,7 +217,11 @@ export function answerLabel(q: EsgQuestion, value: string | undefined) {
 
 /** Export do CSV (středník, UTF-8 s BOM – otevře se správně v Excelu). */
 export function esgCsv(answers: EsgAnswers) {
-  const esc = (s: string) => `"${s.replace(/"/g, '""')}"`;
+  // Ochrana proti vložení vzorců (CSV injection): buňka začínající =, +, -, @, tab nebo CR dostane apostrof.
+  const esc = (raw: string) => {
+    const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
   const rows = [
     ["Oblast", "Otázka", "Odpověď"],
     ...ESG_QUESTIONS.map((q) => [q.section, q.text, answerLabel(q, answers[q.id])]),

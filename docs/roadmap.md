@@ -90,7 +90,7 @@
 ## Fáze 11 – Admin, GDPR, zpevnění a spuštění
 - [ ] Admin: uživatelé, poradci, přeřazení případů, texty a slovník, verze souhlasů, audit log, fronta úloh
 - [ ] GDPR: export dat, žádost o výmaz, anonymizace po lhůtách [DOPLNIT lhůty]
-- [ ] Bezpečnostní revize (RLS, hlavičky, rate limiting, podepsané URL, závislosti)
+- [x] Bezpečnostní revize (RLS, hlavičky, rate limiting, podepsané URL, závislosti) – `docs/security-review.md`; nezávislý pentest [DOPLNIT]
 - [ ] Kompletní E2E pro hlavní cesty firmy a poradce, axe bez chyb
 - [ ] Výkon: LCP < 2,5 s, INP < 200 ms, CLS < 0,1 na mobilu
 - [ ] Měření trychtýře (Plausible + agregace z DB)

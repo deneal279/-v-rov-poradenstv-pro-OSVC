@@ -131,5 +131,9 @@ describe("ESG dotazník", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     expect(csv).toContain('"E";"Víte, kolik firma ročně spotřebuje energie');
     expect(csv).toContain('"Ano"');
+    // CSV injection: vzorec z volného textu se neprovede
+    const evil = esgCsv({ g_poznamka: '=HYPERLINK("http://zly.cz","klik")' });
+    expect(evil).toContain(`"'=HYPERLINK(""http://zly.cz"",""klik"")"`);
+    expect(esgCsv({ g_poznamka: "@SUM(1)" })).toContain(`"'@SUM(1)"`);
   });
 });

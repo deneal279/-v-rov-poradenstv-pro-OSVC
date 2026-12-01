@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { crossSiteRejected } from "@/lib/security/csrf";
 import { DEMO_SESSION_COOKIE, homeForRole, verifySession, type AppRole } from "@/lib/session-token";
 
 /**
@@ -48,6 +49,8 @@ async function identify(request: NextRequest, response: NextResponse): Promise<I
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (crossSiteRejected(request))
+    return NextResponse.json({ error: "Požadavek z cizího webu byl odmítnut." }, { status: 403 });
   const rule = RULES.find((r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`));
   const response = NextResponse.next();
   const identity = await identify(request, response);
@@ -80,6 +83,7 @@ export const config = {
     "/firma/:path*",
     "/poradce/:path*",
     "/admin/:path*",
+    "/api/:path*",
     "/api/moje-data/:path*",
     "/api/dokumenty/:path*",
     "/api/dokumenty",
