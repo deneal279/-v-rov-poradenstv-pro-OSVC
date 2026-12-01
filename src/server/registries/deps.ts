@@ -16,6 +16,10 @@ export function registryDeps(): RegistryDeps {
   return {
     fetch: isDemo ? demoRegistryFetch : fetch,
     now: () => new Date(),
+    report: async (source, outcome, reason, ms) => {
+      const { recordService } = await import("../telemetry/monitoring");
+      await recordService(source, outcome, reason, ms);
+    },
     cache: {
       async get<T>(source: RegistrySource, key: string) {
         const db = await getDb();

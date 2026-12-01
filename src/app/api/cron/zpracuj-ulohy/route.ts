@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/server/db";
+import { checkServiceAlerts } from "@/server/telemetry/monitoring";
 import { processJobs } from "@/server/jobs/queue";
 import { processTaskReminders } from "@/server/services/advisor";
 import { processNotificationEmails } from "@/server/services/notifications";
@@ -23,5 +24,12 @@ export async function GET(request: NextRequest) {
   const purged = await (
     await getDb()
   ).asSystem((sql) => sql.query<{ r: unknown }>("select private.purge_expired() as r"));
-  return NextResponse.json({ processed, reminders, emails, purged: purged[0]?.r ?? null });
+  const alerts = await checkServiceAlerts();
+  return NextResponse.json({
+    processed,
+    reminders,
+    emails,
+    alerts: alerts.length,
+    purged: purged[0]?.r ?? null,
+  });
 }

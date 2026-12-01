@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { site } from "@/config/site";
 import { AnalyticsScript } from "@/components/site/analytics-script";
 import { DemoBanner } from "@/components/app/demo-banner";
+import { THEME_SCRIPT } from "@/components/app/theme-script";
+import { SkipLink } from "@/components/ui/skip-link";
 import "./globals.css";
 
 /**
@@ -39,8 +41,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="cs" className={manrope.variable}>
+    <html lang="cs" className={manrope.variable} suppressHydrationWarning>
+      <head>
+        {/* Tmavý režim poradce (bez probliknutí); platí jen v části .advisor-scope. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">
+        {/* První prvek pro klávesnici a čtečky – před demo lištou i hlavičkou. */}
+        <SkipLink />
         <DemoBanner />
         {children}
         <AnalyticsScript />

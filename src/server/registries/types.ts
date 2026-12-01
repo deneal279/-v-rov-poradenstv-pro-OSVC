@@ -22,6 +22,13 @@ export type RegistryDeps = {
   /** Vrátí false, pokud by požadavek překročil limit služby. */
   allow: (bucket: string) => Promise<boolean>;
   now: () => Date;
+  /** Volitelné hlášení výsledku volání (monitoring). */
+  report?: (
+    source: RegistrySource,
+    outcome: "ok" | "error",
+    reason: string | null,
+    durationMs: number,
+  ) => void | Promise<void>;
 };
 
 /** TTL: úspěch a „nenalezeno“ 24 h, výpadek jen 5 min (ať to brzy zkusíme znovu). */

@@ -149,7 +149,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         </ul>
       </nav>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <Section id="prehled" title="Přehled firmy a požadavku">
             <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">

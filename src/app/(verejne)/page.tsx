@@ -401,7 +401,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="sticky bottom-0 z-30 reveal-on-scroll border-t border-border bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <div className="sticky bottom-0 z-20 z-30 reveal-on-scroll border-t border-border bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <Button asChild block size="lg">
           <Link href={routes.calculator}>
             Spočítat úvěr zdarma <ArrowRight aria-hidden />

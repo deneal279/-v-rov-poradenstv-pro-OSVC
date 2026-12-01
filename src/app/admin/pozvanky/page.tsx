@@ -15,7 +15,7 @@ async function Content() {
     adminInvitations(session),
   ]);
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,26rem)_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
       <InviteForm organizations={organizations} />
       <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
         {invitations.map((inv) => {

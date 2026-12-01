@@ -1,0 +1,95 @@
+# Kontroly každé změny: typy, lint, testy (unit + RLS + E2E), build, výkon a velikost JS.
+# Běží v demo režimu (smyšlená data, PGlite) – nepotřebuje žádné tajné klíče.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  kontroly:
+    name: Typy, lint, unit a RLS testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - name: Unit testy + RLS testy (PGlite se stejnými migracemi)
+        run: npm test
+      - run: npm run content:check
+      - name: Tajné klíče v kódu
+        run: npm run security:secrets
+      - name: Zranitelné závislosti
+        run: npm run security:audit
+
+  e2e:
+    name: E2E (mobil + desktop) a axe
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --trace retain-on-failure
+        env:
+          CI: "true"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-vysledky
+          path: test-results/
+          retention-days: 7
+
+  build-vykon:
+    name: Build, velikost JS a Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Build i běh musí mít STEJNÉ prostředí (statická část stránek se předrenderuje při buildu).
+      DEMO_MODE: "true"
+      APP_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Náhodný tajný klíč jen pro tento běh
+        run: echo "DEMO_SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm run build
+      - name: Rozpočet velikosti JavaScriptu
+        run: npm run bundle:size
+      - name: Lighthouse CI (LCP < 2,5 s, CLS < 0,1, TBT ≤ 200 ms)
+        run: npm run lhci
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-a-velikost-js
+          path: |
+            .lighthouseci/
+            .next/bundle-size.json
+          retention-days: 14

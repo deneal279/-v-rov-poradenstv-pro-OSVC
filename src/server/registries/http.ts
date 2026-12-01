@@ -45,6 +45,7 @@ export async function cachedCheck<T>(
     // Limit vůči službě – necachujeme, jen vrátíme výpadek.
     return { status: "unavailable", reason: "rate_limited", checkedAt };
   }
+  const started = Date.now();
   try {
     outcome = await run();
   } catch (error) {
@@ -54,6 +55,14 @@ export async function cachedCheck<T>(
       checkedAt,
     };
   }
+  await Promise.resolve(
+    deps.report?.(
+      source,
+      outcome.status === "unavailable" ? "error" : "ok",
+      outcome.status === "unavailable" ? outcome.reason : null,
+      Date.now() - started,
+    ),
+  ).catch(() => undefined);
   if (CACHE_TTL_MS[outcome.status] > 0)
     await deps.cache.set(source, key, outcome).catch(() => undefined);
   return outcome;

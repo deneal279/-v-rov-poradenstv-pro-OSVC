@@ -321,7 +321,7 @@ export function ReviewWorkspace({
   const decided = values.filter((v) => v.status === "potvrzeno" || v.status === "opraveno").length;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
       <section aria-labelledby="hodnoty" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="hodnoty" className="text-lg font-bold tracking-heading text-foreground">
@@ -385,7 +385,7 @@ export function ReviewWorkspace({
       </section>
 
       {editable ? (
-        <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background/95 px-4 py-4 backdrop-blur lg:static lg:col-span-2 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+        <div className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t border-border bg-background/95 px-4 py-4 backdrop-blur lg:static lg:col-span-2 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
           <Button
             size="lg"
             disabled={pending || pendingCount > 0}

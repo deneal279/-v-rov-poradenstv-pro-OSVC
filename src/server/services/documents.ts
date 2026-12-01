@@ -198,6 +198,10 @@ export async function uploadDocument(
           pdfPageCount(input.bytes),
         ]);
       await enqueueExtraction(sql, { caseId: activeCase.id, documentId: id, userType: docType });
+      await sql.query(
+        "insert into public.funnel_events (event, case_id) values ('documents_uploaded', $1) on conflict do nothing",
+        [activeCase.id],
+      );
       await syncChecklist(sql, activeCase.id);
     });
     return { id };

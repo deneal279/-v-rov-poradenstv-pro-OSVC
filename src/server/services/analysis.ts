@@ -18,6 +18,7 @@ import { dbClaims, type Session } from "../auth/session";
 import { getDb, type Sql } from "../db";
 import { costUsd } from "../extraction/pricing";
 import { aiBudgetOk } from "../security/ai-budget";
+import { recordFunnel } from "../telemetry/funnel";
 import { activeFirmCase } from "./documents";
 
 export type Rules = { id: string; version: number; config: AnalysisConfig };
@@ -135,6 +136,7 @@ export async function firmReadiness(session: Session): Promise<ReadinessState> {
     .digest("hex");
 
   const existing = await latestAnalysis(session, caseId);
+  await recordFunnel("analysis_viewed", caseId);
   if (existing && existing.input_hash === inputHash)
     return { state: "ready", analysis: existing, caseId, companyName: c.name };
 

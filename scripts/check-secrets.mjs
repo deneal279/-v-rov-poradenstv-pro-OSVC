@@ -66,10 +66,17 @@ const history = execSync(
   "git log -p --all --no-color -- . ':(exclude)*.png' ':(exclude)*.pdf' ':(exclude)*.xlsx' ':(exclude)*.ttf' ':(exclude)*.woff2' ':(exclude)package-lock.json'",
   { encoding: "utf8", maxBuffer: 512 * 1024 * 1024 },
 );
-for (const [name, re] of PATTERNS)
-  for (const line of history.split("\n"))
-    if (line.startsWith("+") && re.test(line) && !/check-secrets|\.test\./.test(line))
-      report("historie gitu", `${name}: ${line.slice(0, 80)}`);
+// Sleduje, do kterého souboru řádek diffu patří: testy a sám skener obsahují záměrně falešné klíče.
+let currentFile = "";
+for (const line of history.split("\n")) {
+  if (line.startsWith("+++ ")) {
+    currentFile = line.slice(4).replace(/^b\//, "");
+    continue;
+  }
+  if (!line.startsWith("+") || /check-secrets|\.test\./.test(currentFile)) continue;
+  for (const [name, re] of PATTERNS)
+    if (re.test(line)) report(`historie gitu (${currentFile})`, `${name}: ${line.slice(0, 80)}`);
+}
 console.log(`Soubory v gitu a historie zkontrolovány (${tracked.length} souborů).`);
 if (findings) process.exit(1);
 console.log("Bez nálezů.");

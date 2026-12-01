@@ -30,6 +30,10 @@ const PUBLIC_ROUTES: Record<string, string> = {
   "api/cron/zpracuj-ulohy/route.ts": "CRON_SECRET (porovnání v konstantním čase)",
   "auth/callback/route.ts": "výměna kódu Supabase, bezpečné přesměrování safeNext",
   "auth/potvrzeni/route.ts": "ověření tokenu Supabase, bezpečné přesměrování",
+  "api/udalosti/route.ts":
+    "anonymní krok trychtýře: pevná událost (Zod), limit na IP, kontrola původu",
+  "api/chyby/route.ts": "chyby z prohlížeče do Sentry: Zod, limit na IP, bez dat formulářů",
+  "api/zdravi/route.ts": "stav pro uptime monitoring, bez dat",
 };
 
 function exportedFunctions(src: string) {

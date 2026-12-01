@@ -17,7 +17,9 @@ export const metadata: Metadata = { title: "Demo pošta", robots: { index: false
 async function Mailbox() {
   if (!isDemo) notFound();
   const session = await getSession();
-  const allowed = [...new Set([...(await mailboxEmails()), ...(session ? [session.email.toLowerCase()] : [])])];
+  const allowed = [
+    ...new Set([...(await mailboxEmails()), ...(session ? [session.email.toLowerCase()] : [])]),
+  ];
   const db = await getDb();
   const mails = await db.asSystem((sql) =>
     sql.query<{
@@ -66,7 +68,7 @@ async function Mailbox() {
 
 export default function DemoMailPage() {
   return (
-    <div className="container-page flex max-w-2xl flex-col gap-6 py-8">
+    <main id="obsah" className="container-page flex max-w-2xl flex-col gap-6 py-8">
       <Logo />
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-display text-foreground">Demo pošta</h1>
@@ -83,6 +85,6 @@ export default function DemoMailPage() {
       >
         Zpět na přihlášení
       </Link>
-    </div>
+    </main>
   );
 }

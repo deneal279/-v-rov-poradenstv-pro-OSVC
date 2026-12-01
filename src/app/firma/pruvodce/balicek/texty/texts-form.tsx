@@ -108,7 +108,7 @@ export function TextsForm(props: Props) {
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state.saved ? <Alert tone="success">Uloženo.</Alert> : null}
       {props.editable ? (
-        <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:border-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
+        <div className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t border-border bg-background/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:flex-row sm:border-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
           <Button
             type="submit"
             name="intent"

@@ -1,5 +1,6 @@
 import "server-only";
 import { getDb } from "../db";
+import { recordFunnel } from "../telemetry/funnel";
 import { dbClaims, type Session } from "../auth/session";
 import type { CompanyProfile } from "../registries/profile";
 
@@ -104,7 +105,8 @@ export async function createCompanyAndCase(
   calculatorInput: unknown,
 ) {
   const db = await getDb();
-  return db.asUser(dbClaims(session), async (sql) => {
+  let newCaseId: string | null = null;
+  const companyId = await db.asUser(dbClaims(session), async (sql) => {
     const [organization] = await sql.query<{ id: string }>(
       `select o.id from public.organizations o join public.memberships m on m.organization_id = o.id
         where m.profile_id = $1 and o.type = 'client' and m.role in ('owner','member') order by m.created_at limit 1`,
@@ -153,12 +155,16 @@ export async function createCompanyAndCase(
       calculatorInput && typeof calculatorInput === "object"
         ? (calculatorInput as Record<string, unknown>)
         : null;
-    await sql.query(
-      `insert into public.cases (company_id, organization_id, status, calculator_input) values ($1, $2, 'sber_podkladu', $3::jsonb)`,
+    const [kase] = await sql.query<{ id: string }>(
+      `insert into public.cases (company_id, organization_id, status, calculator_input) values ($1, $2, 'sber_podkladu', $3::jsonb) returning id`,
       [created.id, organization.id, input ? JSON.stringify(input) : null],
     );
+    newCaseId = kase.id;
     return created.id;
   });
+  // Měření až po dokončení transakce (jiné spojení).
+  if (newCaseId) await recordFunnel("ico_entered", newCaseId);
+  return companyId;
 }
 
 /** Krok účel: uloží účel a částku; možný spotřebitelský účel označí a předá poradci k posouzení. */

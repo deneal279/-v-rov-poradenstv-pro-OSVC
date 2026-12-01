@@ -1362,3 +1362,35 @@ describe("bezpečnostní audit – druhé kolo", () => {
     expect(star.error).toMatch(/permission denied/);
   });
 });
+
+describe("provoz: trychtýř a monitoring", () => {
+  it("události trychtýře a služeb čte jen admin s 2FA", async () => {
+    await db.query(
+      "insert into public.funnel_events (event, case_id) values ('ico_entered', $1), ('signup', null)",
+      [f.caseA],
+    );
+    await db.query(
+      "insert into public.service_events (source, outcome, reason) values ('ares', 'error', 'timeout')",
+    );
+    for (const who of [firmA, firmB, advisorAssigned, adminNoMfa]) {
+      expect(await count(who, "select 1 from public.funnel_events")).toBe(0);
+      expect(await count(who, "select 1 from public.service_events")).toBe(0);
+    }
+    expect(await count(admin, "select 1 from public.funnel_events")).toBeGreaterThanOrEqual(2);
+    expect(await count(admin, "select 1 from public.service_events")).toBeGreaterThanOrEqual(1);
+    expect(
+      (await as(db, firmA, "insert into public.funnel_events (event) values ('signup')")).error,
+    ).toBeTruthy();
+  });
+  it("krok s případem se počítá jen jednou", async () => {
+    await db.query(
+      "insert into public.funnel_events (event, case_id) values ('ico_entered', $1) on conflict do nothing",
+      [f.caseA],
+    );
+    const r = await db.query<{ n: number }>(
+      "select count(*)::int as n from public.funnel_events where event = 'ico_entered' and case_id = $1",
+      [f.caseA],
+    );
+    expect(r.rows[0].n).toBe(1);
+  });
+});

@@ -13,10 +13,10 @@
 - [x] Tailwind + shadcn/ui (styl, Radix) + lucide-react, design tokeny podle `design-system.md`
 - [x] Komponenty design systému + stránka `/design` (jen dev)
 - [ ] Supabase projekt (EU) + lokální Supabase CLI, `lib/supabase/{server,browser,admin}`
-- [ ] Zod validace env proměnných (`lib/env.ts`)
+- [x] Zod validace env proměnných (`lib/env.ts`, kontrola při startu)
 - [x] Vitest, Playwright, axe – první testy (formáty, IČO, kontrast, axe na `/design`)
-- [ ] CI (typecheck, lint, testy, build), Vercel (EU) preview prostředí
-- [ ] Sentry + Plausible (Plausible napojeno, chybí doména a Sentry)
+- [x] CI (typecheck, lint, testy, E2E, build, Lighthouse) a nasazení náhled → staging → produkce (fáze 12; čeká na tajné klíče)
+- [ ] Sentry + Plausible (kód hotový ve fázi 12, chybí DSN a doména) [DOPLNIT]
 - [x] Společné komponenty: EmptyState, Alert, skeletony, „Co to znamená?“, české formátování čísel a dat
 - [x] `docs/CHANGELOG.md`
 

@@ -22,6 +22,8 @@ const navByRole: Record<string, NavItem[]> = {
     { href: "/admin/pripady", label: "Případy" },
     { href: "/admin/pravidla", label: "Pravidla" },
     { href: "/admin/banky", label: "Poskytovatelé" },
+    { href: "/admin/trychtyr", label: "Trychtýř" },
+    { href: "/admin/provoz", label: "Provoz" },
   ],
 };
 
@@ -87,12 +89,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border bg-surface">
-        <a
-          href="#obsah"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-        >
-          Přeskočit na obsah
-        </a>
         <div className="container-page flex h-16 items-center justify-between gap-4">
           <Logo />
           <Suspense fallback={<Skeleton className="h-8 w-40" />}>

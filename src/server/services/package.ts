@@ -15,6 +15,7 @@ import { getDb } from "../db";
 import { DEMO_IDS } from "../demo/accounts";
 import { costUsd } from "../extraction/pricing";
 import { aiBudgetOk } from "../security/ai-budget";
+import { recordFunnel } from "../telemetry/funnel";
 import { decodeText } from "../jobs/extract-document";
 import { renderPackagePdf, type AttachmentSource } from "../package/render";
 import { getStorage } from "../storage";
@@ -480,6 +481,7 @@ export async function generatePackage(session: Session) {
         ],
       ),
     );
+    await recordFunnel("package_generated", ctx.kase.id);
     return { id: row.id, version: next };
   } catch (error) {
     await storage.remove([path]).catch(() => undefined);
@@ -553,6 +555,7 @@ export async function handOver(session: Session, consent: boolean) {
   await db.asUser(dbClaims(session), (sql) =>
     sql.query("select public.transition_case_status($1, 'predano', null)", [ctx.kase.id]),
   );
+  await recordFunnel("handed_to_advisor", ctx.kase.id);
 }
 
 export const isDocType = (x: string): x is DocType => (DOC_TYPES as readonly string[]).includes(x);

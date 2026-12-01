@@ -4,6 +4,21 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – fáze 12: kvalita a provoz (2026-12-01)
+- E2E celé cesty kalkulačka → registrace → IČO → nahrání → potvrzení → výsledek → balíček → předání → poradce změní stav → firma vidí změnu (mobil i desktop).
+- Přístupnost: axe na všech stránkách, kontrola jednoho `main`/H1 a přetékání, testy klávesnice a struktury pro čtečky; postup ruční kontroly se čtečkami v `docs/pristupnost.md`.
+- Výkon: Lighthouse CI (`npm run lhci`, LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms jako laboratorní náhrada INP) a rozpočet velikosti JS (`npm run bundle:size`).
+- GitHub Actions: `ci.yml` (typy, lint, testy, E2E, build, výkon, bezpečnost) a `deploy.yml` (náhled z PR v demo režimu, staging a produkce jen z `main` se schválením, migrace pro každé prostředí). `docs/prostredi.md`.
+- Kontrola proměnných prostředí při startu (Zod), oddělení staging/produkce přes `SUPABASE_PROJECT_REF`, pruh „Testovací prostředí“.
+- Cookieless trychtýř (7 kroků, bez osobních údajů) a interní přehled konverzí `/admin/trychtyr`; přehled zdraví služeb `/admin/provoz`.
+- Monitoring: Sentry bez SDK s čištěním osobních údajů, hranice chyb v prohlížeči, upozornění při opakovaných výpadcích registrů, AI a e-mailu, `/api/zdravi` pro hlídání dostupnosti.
+- `docs/launch-checklist.md`.
+
+### Opraveno – fáze 12
+- Stránka potvrzení hodnot na mobilu přetékala do strany (tabulka náhledu) a překrývala tlačítko „Hotovo“.
+- Odkaz „Přeskočit na obsah“ nebyl první zastávkou tabulátoru; demo pošta neměla oblast `main`.
+- Kalkulačka: validace (Zod) se načítá až při první interakci – blokování hlavního vlákna 340 → 190 ms; text „Zadaná čísla nikam neukládáme ani neodesíláme“ (anonymní událost trychtýře neobsahuje údaje z formuláře).
+
 ### Bezpečnost – fáze 11: audit (2026-12-01)
 - Druhé kolo: demo pošta izolovaná mezi prohlížeči (SEC-24), IP adresy v auditu jen pro server (SEC-26), registrace neprozradí existující účet (SEC-23), jednorázový 2FA kód v demu (SEC-25).
 - Audit a opravy podle `docs/security-review.md` (SEC-01 až SEC-16): limity pokusů pro přihlášení, 2FA, odkaz e-mailem, registraci a pozvánky; past na roboty; oprava otevřeného přesměrování; zákaz veřejného záložního tajemství v produkci; ochrana CSV exportu; bezpečnostní hlavičky (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy); kontrola původu u API; strop nákladů a volání AI na případ; čištění logů a připravený scrubbing pro Sentry; retence technických dat; zúžení oprávnění databázových funkcí; upozornění poradců jen s 2FA.

@@ -2,16 +2,10 @@
 
 import * as React from "react";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { track } from "@/lib/analytics";
-import {
-  calculateReadiness,
-  calculatorInputSchema,
-  LOAN_PURPOSES,
-  purposeLabels,
-  type CalculatorInput,
-  type LoanPurpose,
-} from "@/lib/scoring";
+import { calculateReadiness } from "@/lib/scoring/calculator";
+import { LOAN_PURPOSES, purposeLabels, type LoanPurpose } from "@/lib/scoring/config";
+import type { CalculatorInput } from "@/lib/scoring/schema";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { IcoInput } from "@/components/ui/ico-input";
@@ -24,7 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CalculatorResultView } from "./calculator-result";
+import dynamic from "next/dynamic";
+
+// Výsledek se načte až po odeslání – menší hydratace kalkulačky (TBT/INP).
+const loadResultView = () => import("./calculator-result");
+const CalculatorResultView = dynamic(() => loadResultView().then((m) => m.CalculatorResultView), {
+  loading: () => <div className="h-96 animate-pulse rounded-2xl bg-surface-muted" aria-hidden />,
+});
 
 type FormValues = {
   ico: string;
@@ -44,49 +44,97 @@ const defaultValues: FormValues = {
 
 export const CALCULATOR_STORAGE_KEY = "kalkulacka-vstupy";
 
-export function Calculator() {
-  const form = useForm<FormValues, unknown, CalculatorInput>({
-    // Formulář pracuje s prázdnými hodnotami (null), schéma vrací čistý vstup výpočtu.
+// Validace (Zod, ~100 kB) se načítá až při první interakci, ne při hydrataci stránky (TBT/INP).
+type Validation = {
+  schema: (typeof import("@/lib/scoring/schema"))["calculatorInputSchema"];
+  resolver: Resolver<FormValues, unknown, CalculatorInput>;
+};
+let validationPromise: Promise<Validation> | null = null;
+function loadValidation() {
+  validationPromise ??= Promise.all([
+    import("@/lib/scoring/schema"),
+    import("@hookform/resolvers/zod"),
+  ]).then(([{ calculatorInputSchema }, { zodResolver }]) => ({
+    schema: calculatorInputSchema,
     resolver: zodResolver(calculatorInputSchema) as unknown as Resolver<
       FormValues,
       unknown,
       CalculatorInput
     >,
+  }));
+  return validationPromise;
+}
+
+const lazyResolver: Resolver<FormValues, unknown, CalculatorInput> = async (
+  values,
+  context,
+  options,
+) => (await loadValidation()).resolver(values, context, options);
+
+export function Calculator() {
+  const form = useForm<FormValues, unknown, CalculatorInput>({
+    // Formulář pracuje s prázdnými hodnotami (null), schéma vrací čistý vstup výpočtu.
+    resolver: lazyResolver,
     defaultValues,
     mode: "onTouched",
   });
   const { control, handleSubmit, formState } = form;
   const [submitted, setSubmitted] = React.useState(false);
   const startedRef = React.useRef(false);
-  const resultRef = React.useRef<HTMLHeadingElement>(null);
+  const resultRef = React.useRef<HTMLHeadingElement | null>(null);
+  const pendingFocusRef = React.useRef(false);
+  // Výsledek se načítá líně: fokus a posun proběhnou, až se nadpis výsledku skutečně vykreslí.
+  const focusResult = React.useCallback((node: HTMLHeadingElement | null) => {
+    if (!node || !pendingFocusRef.current) return;
+    pendingFocusRef.current = false;
+    node.scrollIntoView({ behavior: "smooth", block: "start" });
+    node.focus({ preventScroll: true });
+  }, []);
+  const setResultRef = React.useCallback(
+    (node: HTMLHeadingElement | null) => {
+      resultRef.current = node;
+      focusResult(node);
+    },
+    [focusResult],
+  );
 
   // Po prvním odeslání se výsledek přepočítává okamžitě s každou platnou změnou.
   const values = useWatch({ control });
-  const parsed = React.useMemo(() => calculatorInputSchema.safeParse(values), [values]);
+  const [schema, setSchema] = React.useState<Validation["schema"] | null>(null);
+  const parsed = React.useMemo(() => schema?.safeParse(values) ?? null, [schema, values]);
   const [lastInput, setLastInput] = React.useState<CalculatorInput | null>(null);
-  const input = submitted && parsed.success ? parsed.data : lastInput;
+  const input = submitted && parsed?.success ? parsed.data : lastInput;
   const result = React.useMemo(() => (input ? calculateReadiness(input) : null), [input]);
 
   function markStarted() {
     if (startedRef.current) return;
     startedRef.current = true;
     track("calculator_started");
+    // Přednačtení validace a výsledku, ať je vše po odeslání hned.
+    void loadValidation().then((v) => setSchema(() => v.schema));
+    void loadResultView();
   }
 
   function onValid(data: CalculatorInput) {
+    markStarted();
     const computed = calculateReadiness(data);
     setLastInput(data);
     setSubmitted(true);
+    // Anonymní krok trychtýře (bez cookies a údajů z formuláře).
+    void fetch("/api/udalosti", {
+      method: "POST",
+      keepalive: true,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ event: "calculator_completed" }),
+    }).catch(() => undefined);
     track("calculator_completed", {
       purpose: data.purpose,
       ...(computed.kind === "estimate"
         ? { level: computed.level, feasible: computed.feasible }
         : { outcome: "spotrebitelsky_ucel" }),
     });
-    requestAnimationFrame(() => {
-      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      resultRef.current?.focus({ preventScroll: true });
-    });
+    pendingFocusRef.current = true;
+    requestAnimationFrame(() => focusResult(resultRef.current));
   }
 
   function handleSignupClick() {
@@ -234,13 +282,17 @@ export function Calculator() {
             {submitted ? "Přepočítat" : "Zobrazit výsledek"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            Počítá se přímo ve vašem prohlížeči. Nic neukládáme ani neodesíláme.
+            Počítá se přímo ve vašem prohlížeči. Zadaná čísla nikam neukládáme ani neodesíláme.
           </p>
         </div>
       </form>
 
       {result ? (
-        <CalculatorResultView ref={resultRef} result={result} onSignupClick={handleSignupClick} />
+        <CalculatorResultView
+          ref={setResultRef}
+          result={result}
+          onSignupClick={handleSignupClick}
+        />
       ) : null}
     </div>
   );
