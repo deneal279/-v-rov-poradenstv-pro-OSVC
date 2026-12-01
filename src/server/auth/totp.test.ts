@@ -22,3 +22,18 @@ describe("TOTP (RFC 6238)", () => {
     expect(base32Decode(base32Encode(buffer)).equals(buffer)).toBe(true);
   });
 });
+
+describe("jednorázovost kódu (SEC-25)", () => {
+  it("vrátí časový krok kódu; stejný kód v dalším okně patří ke stejnému kroku", async () => {
+    const { matchTotpStep, totpCode } = await import("./totp");
+    const secret = "JBSWY3DPEHPK3PXP";
+    const t = Date.UTC(2026, 11, 1, 10, 0, 0);
+    const code = totpCode(secret, t);
+    const step = matchTotpStep(secret, code, t);
+    expect(step).toBe(Math.floor(t / 30_000));
+    // Za 30 s je kód stále platný (tolerance) – ale krok je stejný, takže server ho podruhé odmítne.
+    expect(matchTotpStep(secret, code, t + 30_000)).toBe(step);
+    expect(matchTotpStep(secret, code, t + 120_000)).toBeNull();
+    expect(matchTotpStep(secret, "12345", t)).toBeNull();
+  });
+});

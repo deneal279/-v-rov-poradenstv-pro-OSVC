@@ -26,6 +26,11 @@ Závažnost: **Vysoká** = zneužitelné bez zvláštních podmínek, únik dat 
 | SEC-16 | Závislosti | Zastaralé patch verze (React 19.3.0, Supabase, SDK) | Info | Aktualizováno |
 | SEC-20 | CSP | `script-src 'unsafe-inline'` (Next.js vkládá inline skripty) | Střední | Přijaté riziko, plán níže |
 | SEC-21 | Demo | Veřejné demo účty se známými hesly a 2FA tajemstvími | Info | Záměr dema, jen smyšlená data |
+| SEC-22 | Upload | `request.formData()` načte celé tělo do paměti; bez `content-length` (chunked) se limit velikosti uplatní až po načtení | Nízká | Přijaté riziko – limit těla hostingu (Vercel ~4,5 MB); přímé nahrání do Storage viz docs/dokumenty.md |
+| SEC-23 | Přihlášení | Demo registrace prozradila existující účet („S tímto e-mailem už účet máte“) | Nízká | Opraveno (2. kolo) |
+| SEC-24 | Demo | **Demo pošta ukazovala všem návštěvníkům všechny e-maily vč. přihlašovacích odkazů** → převzetí účtu testera na veřejném demu | Vysoká (pro veřejné demo) | Opraveno (2. kolo) |
+| SEC-25 | 2FA | Demo TOTP: stejný kód šel použít opakovaně během platnosti | Nízká | Opraveno (2. kolo; produkci řeší Supabase Auth) |
+| SEC-26 | Audit / GDPR | Člen firmy četl z auditu IP adresy poradců, adminů a kolegů (a export „Moje data“ je vydával) | Střední | Opraveno (2. kolo) |
 
 Bez nálezu: SQL injection (všude parametrizované dotazy – ověřeno vyhledáním), XSS (React escapuje; `dangerouslySetInnerHTML` jen u JSON‑LD s escapováním `<`, skriptu motivu bez vstupu a QR kódu generovaného serverem), IDOR (ověřeno RLS i E2E), únik dat jiných firem do AI, tajné klíče v klientském kódu a v historii gitu, `npm audit` (0 zranitelností).
 
@@ -133,6 +138,18 @@ Kalkulačka počítá v prohlížeči (žádný serverový vstup). **Roboti:** s
 
 ---
 
+## Druhé kolo (1. 12. 2026)
+
+Opakované zadání auditu jsem použil na druhé kolo s jiným zaměřením: přihlašování do hloubky, demo režim jako veřejně nasazený produkt, čtení auditu a GDPR.
+
+- **SEC-24 (vysoká pro veřejné demo):** `/demo/posta` vypisovala všechny odeslané e-maily. Kdo znal e-mail testera, požádal o přihlašovací odkaz a otevřel ho v demo poště. **Oprava:** prohlížeč vidí jen e-maily pro adresy, které v něm byly **nově zaregistrované** (podepsaná cookie, max. 10 adres), a pro přihlášený účet. Žádost o přihlašovací odkaz adresu do pošty nepřidá. **Test:** E2E „demo pošta: cizí prohlížeč nevidí přihlašovací odkaz“.
+- **SEC-26 (střední):** politika `audit_log` pouštěla člena firmy ke všem řádkům organizace včetně sloupce `ip` (IP adresy poradců a adminů = osobní údaj). **Oprava:** sloupcová práva – `ip` čte jen server; export „Moje data“ vydá IP jen u vlastních akcí uživatele. **Test:** RLS „firma nečte IP adresy z auditu“.
+- **SEC-23 (nízká):** demo registrace s existujícím e-mailem vrátila „už účet máte“. **Oprava:** stejná odpověď jako u nového účtu, majiteli přijde přihlašovací odkaz. (Produkce: Supabase s potvrzením e-mailu účty neprozrazuje.) Zbývá rozdíl v chování demo registrace s heslem (nový účet se rovnou přihlásí) – jen demo. **Test:** E2E.
+- **SEC-25 (nízká):** demo TOTP přijalo stejný kód opakovaně. **Oprava:** uložení posledního použitého časového kroku, atomické porovnání (`demo_auth.mfa_factors.last_step`); v E2E vypnuto přes `TOTP_REPLAY_PROTECTION=off`, protože paralelní testy používají stejný kód. **Test:** unit `matchTotpStep`.
+- **SEC-22 (nízká, přijaté):** nahrání čte celé tělo požadavku; ochranou je limit těla na hostingu a kontrola `content-length`.
+
+Ověřeno bez nálezu: časování přihlášení (kontrola hesla proběhne i pro neexistující účet), politika hesel (min. 10 znaků), přiřazení poradce (jen admin, cílový uživatel musí být poradce), pozvánky (token uložen jako hash, jednorázový).
+
 ## Jak audit opakovat
 
 ```bash
@@ -144,14 +161,15 @@ npm run security:audit
 
 ## Co by měl před spuštěním zkontrolovat nezávislý člověk (penetrační test)
 
-1. **Supabase projekt naživo:** RLS a úložiště přímými voláními REST/GraphQL/Storage/Realtime API s anon klíčem a s JWT různých rolí (firma A/B, poradce s/bez 2FA, admin), včetně `rpc/*`; nastavení Auth (rate limity e-mailů, ochrana uniklých hesel, délka session, MFA, povolené přesměrovací URL).
-2. **Převzetí účtu:** magic link (opakované použití, expirace, únik přes Referer), reset hesla, pozvánky (hádání tokenu, opakované použití), obejití 2FA (aal1 → aal2), fixace a odhlášení session, souběžné přihlášení.
-3. **IDOR a eskalace:** změna ID ve všech URL a Server Actions (dokumenty, balíčky, úkoly, obchod, pravidla, matice), firma → poradce → admin, vedoucí týmu.
-4. **Nahrávání:** polygloty (PDF/HTML, PNG/ZIP), škodlivé PDF (JavaScript, externí odkazy), XLSX s makry/XXE/ZIP bombou, velmi velké soubory, souběžné nahrávání, obcházení typu.
-5. **AI:** sofistikovaná prompt injection v PDF a fotkách (skrytý text, OCR triky, vícejazyčně), pokus vytáhnout systémový prompt nebo data jiné firmy, vyčerpání rozpočtu.
-6. **CSP a XSS:** pokus o XSS přes všechna textová pole (popis účelu, poznámky, texty balíčku, názvy souborů, ESG), přes PDF výstup a e-maily; CSV/XLSX exporty v Excelu.
-7. **Rate limiting a roboti:** obcházení přes rotaci IP/IPv6, rozdílná velikost písmen, paralelní požadavky (race condition v okně limitu).
-8. **Infrastruktura:** TLS a hlavičky na produkční doméně, cache CDN (aby se necachovaly přihlášené stránky a podepsané odkazy), konfigurace Vercelu (preview nasazení nesmí mít produkční data), DNS/CAA, e-mail SPF/DKIM/DMARC.
-9. **Logy a monitoring:** kontrola, že v logách hostingu, Supabase a Sentry nejsou osobní údaje ani obsah dokladů.
-10. **Zálohy:** skutečná zkušební obnova podle postupu výše a měření doby obnovy.
-11. **Právní a provozní:** smlouvy o zpracování (Supabase, Vercel, Anthropic, e-mail), zpracování AI v EU, záznamy o činnostech zpracování, postup při incidentu.
+1. **Veřejné demo:** že se do něj nenahrávají skutečné doklady (upozornění na stránce), izolace demo pošty mezi prohlížeči, že demo běží s vlastními náhodnými klíči.
+2. **Supabase projekt naživo:** RLS a úložiště přímými voláními REST/GraphQL/Storage/Realtime API s anon klíčem a s JWT různých rolí (firma A/B, poradce s/bez 2FA, admin), včetně `rpc/*`; nastavení Auth (rate limity e-mailů, ochrana uniklých hesel, délka session, MFA, povolené přesměrovací URL).
+3. **Převzetí účtu:** magic link (opakované použití, expirace, únik přes Referer), reset hesla, pozvánky (hádání tokenu, opakované použití), obejití 2FA (aal1 → aal2), fixace a odhlášení session, souběžné přihlášení.
+4. **IDOR a eskalace:** změna ID ve všech URL a Server Actions (dokumenty, balíčky, úkoly, obchod, pravidla, matice), firma → poradce → admin, vedoucí týmu.
+5. **Nahrávání:** polygloty (PDF/HTML, PNG/ZIP), škodlivé PDF (JavaScript, externí odkazy), XLSX s makry/XXE/ZIP bombou, velmi velké soubory, souběžné nahrávání, obcházení typu.
+6. **AI:** sofistikovaná prompt injection v PDF a fotkách (skrytý text, OCR triky, vícejazyčně), pokus vytáhnout systémový prompt nebo data jiné firmy, vyčerpání rozpočtu.
+7. **CSP a XSS:** pokus o XSS přes všechna textová pole (popis účelu, poznámky, texty balíčku, názvy souborů, ESG), přes PDF výstup a e-maily; CSV/XLSX exporty v Excelu.
+8. **Rate limiting a roboti:** obcházení přes rotaci IP/IPv6, rozdílná velikost písmen, paralelní požadavky (race condition v okně limitu).
+9. **Infrastruktura:** TLS a hlavičky na produkční doméně, cache CDN (aby se necachovaly přihlášené stránky a podepsané odkazy), konfigurace Vercelu (preview nasazení nesmí mít produkční data), DNS/CAA, e-mail SPF/DKIM/DMARC.
+10. **Logy a monitoring:** kontrola, že v logách hostingu, Supabase a Sentry nejsou osobní údaje ani obsah dokladů.
+11. **Zálohy:** skutečná zkušební obnova podle postupu výše a měření doby obnovy.
+12. **Právní a provozní:** smlouvy o zpracování (Supabase, Vercel, Anthropic, e-mail), zpracování AI v EU, záznamy o činnostech zpracování, postup při incidentu.

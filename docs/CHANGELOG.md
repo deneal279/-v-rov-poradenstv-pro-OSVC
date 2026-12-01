@@ -5,6 +5,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 ## [Nevydáno]
 
 ### Bezpečnost – fáze 11: audit (2026-12-01)
+- Druhé kolo: demo pošta izolovaná mezi prohlížeči (SEC-24), IP adresy v auditu jen pro server (SEC-26), registrace neprozradí existující účet (SEC-23), jednorázový 2FA kód v demu (SEC-25).
 - Audit a opravy podle `docs/security-review.md` (SEC-01 až SEC-16): limity pokusů pro přihlášení, 2FA, odkaz e-mailem, registraci a pozvánky; past na roboty; oprava otevřeného přesměrování; zákaz veřejného záložního tajemství v produkci; ochrana CSV exportu; bezpečnostní hlavičky (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy); kontrola původu u API; strop nákladů a volání AI na případ; čištění logů a připravený scrubbing pro Sentry; retence technických dat; zúžení oprávnění databázových funkcí; upozornění poradců jen s 2FA.
 - Testy: automatická kontrola RLS všech tabulek pro všechny role i anonymní API, statický test autorizace Server Actions a API tras, E2E bezpečnosti (hlavičky, CSP, CSRF, přesměrování, podvržená ID, roboti), sken tajemství v klientském kódu a historii gitu (`npm run security:secrets`).
 - Oprava: bez AI teď dokument dostane pole k ručnímu vyplnění.

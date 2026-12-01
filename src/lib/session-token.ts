@@ -73,3 +73,19 @@ export function safeNext(next: string | null | undefined, fallback: string) {
     return fallback;
   }
 }
+
+/** Obecný podpis krátké hodnoty (např. seznam adres demo pošty v cookie). */
+export function signValue(value: string) {
+  const body = b64(value);
+  return `${body}.${createHmac("sha256", secret()).update(`val:${body}`).digest("base64url")}`;
+}
+export function verifyValue(token: string | undefined | null): string | null {
+  if (!token) return null;
+  const [body, sig] = token.split(".");
+  if (!body || !sig) return null;
+  const expected = createHmac("sha256", secret()).update(`val:${body}`).digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return Buffer.from(body, "base64url").toString();
+}

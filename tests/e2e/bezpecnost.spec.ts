@@ -132,3 +132,43 @@ test("past na roboty: vyplněné skryté pole nic nevytvoří", async ({ page })
   await page.goto("/demo/posta");
   await expect(page.locator("li", { hasText: `Pro ${email}` })).toHaveCount(0);
 });
+
+test("demo pošta: cizí prohlížeč nevidí přihlašovací odkaz jiného uživatele", async ({
+  page,
+  browser,
+}) => {
+  const email = `posta-${Date.now()}@demo.cz`;
+  await page.goto("/registrace");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Jméno a příjmení").fill("Pošta Testová");
+  await page.getByLabel(/Souhlasím se zpracováním/).check();
+  await page.getByRole("button", { name: "Pokračovat" }).click();
+  await page.waitForURL(/registrace\/odeslano/);
+  await page.goto("/demo/posta");
+  await expect(page.locator("li", { hasText: `Pro ${email}` }).first()).toBeVisible();
+
+  const attacker = await (await browser.newContext()).newPage();
+  // Útočník zná e-mail a požádá o přihlašovací odkaz – do své pošty ho stejně nedostane.
+  await attacker.goto("/prihlaseni");
+  await attacker.waitForLoadState("networkidle");
+  await attacker.getByLabel("E-mail").fill(email);
+  await attacker.getByRole("button", { name: "Poslat přihlašovací odkaz" }).click();
+  await attacker.waitForURL(/odeslano/);
+  await attacker.goto("/demo/posta");
+  await expect(attacker.locator("li", { hasText: `Pro ${email}` })).toHaveCount(0);
+  await attacker.context().close();
+});
+
+test("registrace existujícího e-mailu neprozradí, že účet existuje", async ({ page }) => {
+  await page.goto("/registrace");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("E-mail").fill("petr.novak@demo.cz");
+  await page.getByLabel("Jméno a příjmení").fill("Někdo Cizí");
+  await page.getByLabel("Chci se přihlašovat heslem").check();
+  await page.getByLabel("Heslo").fill("dlouhe-heslo-123");
+  await page.getByLabel(/Souhlasím se zpracováním/).check();
+  await page.getByRole("button", { name: "Vytvořit účet" }).click();
+  await page.waitForURL(/registrace\/odeslano/);
+  await expect(page.getByText(/už účet máte/)).toHaveCount(0);
+});

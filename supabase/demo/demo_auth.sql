@@ -17,6 +17,8 @@ create table demo_auth.mfa_factors (
   user_id uuid primary key references auth.users (id) on delete cascade,
   secret text not null,
   verified_at timestamptz,
+  -- Poslední použitý časový krok TOTP – stejný kód nejde použít dvakrát (SEC-25).
+  last_step bigint,
   created_at timestamptz not null default now()
 );
 

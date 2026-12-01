@@ -99,3 +99,8 @@ create policy notifications_select on public.notifications for select to authent
 drop policy notifications_update on public.notifications;
 create policy notifications_update on public.notifications for update to authenticated
   using (profile_id = auth.uid()) with check (profile_id = auth.uid());
+
+-- [SEC-26] Audit: člen firmy viděl IP adresy poradců, adminů a kolegů. Sloupec ip čte jen server (vlastní IP vydá export „Moje data“).
+revoke select on public.audit_log from authenticated;
+grant select (id, actor_id, actor_role, action, entity_type, entity_id, case_id, organization_id, metadata, created_at)
+  on public.audit_log to authenticated;

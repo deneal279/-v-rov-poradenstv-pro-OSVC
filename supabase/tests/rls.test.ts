@@ -384,7 +384,7 @@ describe("consents", () => {
 describe("audit_log", () => {
   it.each(outsiders)("%s nevidí audit firmy A", async (_, who) => {
     expect(
-      await count(who, "select * from public.audit_log where organization_id = $1", [f.orgA]),
+      await count(who, "select id from public.audit_log where organization_id = $1", [f.orgA]),
     ).toBe(0);
   });
   it("nikdo z klientů do auditu nezapíše ani ho nezmění", async () => {
@@ -406,7 +406,7 @@ describe("audit_log", () => {
   });
   it("firma A vidí audit své organizace", async () => {
     expect(
-      await count(firmA, "select * from public.audit_log where organization_id = $1", [f.orgA]),
+      await count(firmA, "select id from public.audit_log where organization_id = $1", [f.orgA]),
     ).toBeGreaterThan(0);
   });
 });
@@ -1342,5 +1342,23 @@ describe("bezpečnostní audit – automatická kontrola všech tabulek", () => 
       "select bucket from private.rate_limits where bucket in ('stary', 'novy')",
     );
     expect(left.rows).toEqual([{ bucket: "novy" }]);
+  });
+});
+
+describe("bezpečnostní audit – druhé kolo", () => {
+  it("firma nečte IP adresy z auditu (ani svoje přes API – vydá je jen export)", async () => {
+    await db.query(
+      "insert into public.audit_log (actor_id, actor_role, action, organization_id, ip) values ($1, 'poradce', 'case.view', $2, '203.0.113.7')",
+      [ids.advisor1, f.orgA],
+    );
+    expect(
+      await count(firmA, "select 1 from public.audit_log where organization_id = $1", [f.orgA]),
+    ).toBeGreaterThan(0);
+    const ip = await as(db, firmA, "select ip from public.audit_log where organization_id = $1", [
+      f.orgA,
+    ]);
+    expect(ip.error).toMatch(/permission denied/);
+    const star = await as(db, firmA, "select * from public.audit_log limit 1");
+    expect(star.error).toMatch(/permission denied/);
   });
 });

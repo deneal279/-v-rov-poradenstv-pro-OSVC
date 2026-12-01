@@ -57,6 +57,18 @@ export function totpCode(secret: string, time = Date.now(), step = 30) {
   return String(binary % 1_000_000).padStart(6, "0");
 }
 
+/** Časový krok, ke kterému kód patří (tolerance ±1 krok), nebo null. Pro ochranu proti opakovanému použití. */
+export function matchTotpStep(secret: string, code: string, time = Date.now()): number | null {
+  const clean = code.replace(/\s/g, "");
+  if (!/^\d{6}$/.test(clean)) return null;
+  for (const drift of [-1, 0, 1]) {
+    const t = time + drift * 30_000;
+    if (timingSafeEqual(Buffer.from(totpCode(secret, t)), Buffer.from(clean)))
+      return Math.floor(t / 30_000);
+  }
+  return null;
+}
+
 /** Ověří kód s tolerancí ±1 krok (posun hodin). */
 export function verifyTotp(secret: string, code: string, time = Date.now()) {
   const clean = code.replace(/\s/g, "");

@@ -13,11 +13,13 @@ import {
   sendMagicLink,
   signInWithPassword,
   signOut,
+  findUserByEmail,
   signUpWithPassword,
   verifyTotpCode,
 } from "@/server/auth/service";
 import { getSession, mfaPath, requireSession, setDemoSession } from "@/server/auth/session";
 import { allow, isBot, TOO_MANY } from "@/server/security/limits";
+import { rememberRegisteredEmail } from "@/server/demo/mailbox";
 import { DEMO_ACCOUNTS } from "@/server/demo/accounts";
 import { currentConsentVersions } from "@/server/services/consents";
 import { nextFirmStep } from "@/server/services/firm";
@@ -86,6 +88,8 @@ export async function registerAction(_: FormState, formData: FormData): Promise<
   if (isBot(formData)) redirect(`/registrace/odeslano?email=${encodeURIComponent(data.email)}`);
   if (!(await allow("register_ip", meta0.ip)) || !(await allow("magic_email", data.email)))
     return { error: TOO_MANY, values };
+  // Demo pošta: jen pro NOVĚ registrovanou adresu (SEC-24).
+  if (isDemo && !(await findUserByEmail(data.email))) await rememberRegisteredEmail(data.email);
   if (data.usePassword) {
     const pw = password.safeParse(data.password ?? "");
     if (!pw.success) return { fieldErrors: { password: pw.error.issues[0].message }, values };

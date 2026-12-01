@@ -6,6 +6,8 @@ import { Inbox } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
 import { isDemo } from "@/server/config";
 import { getDb } from "@/server/db";
+import { getSession } from "@/server/auth/session";
+import { mailboxEmails } from "@/server/demo/mailbox";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Logo } from "@/components/site/logo";
@@ -14,6 +16,8 @@ export const metadata: Metadata = { title: "Demo pošta", robots: { index: false
 
 async function Mailbox() {
   if (!isDemo) notFound();
+  const session = await getSession();
+  const allowed = [...new Set([...(await mailboxEmails()), ...(session ? [session.email.toLowerCase()] : [])])];
   const db = await getDb();
   const mails = await db.asSystem((sql) =>
     sql.query<{
@@ -24,7 +28,8 @@ async function Mailbox() {
       link: string | null;
       created_at: string;
     }>(
-      "select id, to_email, subject, body, link, created_at from demo_auth.outbox order by created_at desc limit 30",
+      "select id, to_email, subject, body, link, created_at from demo_auth.outbox where to_email = any($1::text[]) order by created_at desc limit 30",
+      [allowed],
     ),
   );
   if (!mails.length)
@@ -32,7 +37,7 @@ async function Mailbox() {
       <EmptyState
         icon={Inbox}
         title="Žádné e-maily"
-        description="Zaregistrujte se nebo si pošlete přihlašovací odkaz – e-mail se objeví tady."
+        description="Vidíte jen e-maily pro adresy zaregistrované v tomto prohlížeči a pro přihlášený účet. Zaregistrujte se – e-mail se objeví tady."
       />
     );
   return (

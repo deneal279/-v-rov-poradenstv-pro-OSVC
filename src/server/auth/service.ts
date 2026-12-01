@@ -7,7 +7,7 @@ import { getDb } from "../db";
 import { sendEmail } from "../email";
 import { clearSession, setDemoSession, type AppRole, type Session } from "./session";
 import { supabaseAdmin, supabaseServer } from "./supabase";
-import { generateTotpSecret, otpauthUri, verifyTotp } from "./totp";
+import { generateTotpSecret, matchTotpStep, otpauthUri } from "./totp";
 
 /**
  * Přihlašovací služba. Stejné rozhraní pro demo (PGlite + falešná pošta) a produkci (Supabase Auth).
@@ -38,7 +38,7 @@ async function checkPassword(password: string, stored: string | null) {
 
 type UserRow = { id: string; email: string; encrypted_password: string | null; app_role: AppRole };
 
-async function findUserByEmail(email: string) {
+export async function findUserByEmail(email: string) {
   const db = await getDb();
   const [user] = await db.asSystem((sql) =>
     sql.query<UserRow>(
@@ -215,10 +215,9 @@ export async function signUpWithPassword(input: {
 }): Promise<SignInResult | { ok: "confirm_email" }> {
   if (isDemo) {
     if (await findUserByEmail(input.email)) {
-      return {
-        ok: false,
-        message: "S tímto e-mailem už účet máte. Přihlaste se, nebo si pošlete přihlašovací odkaz.",
-      };
+      // SEC-23: neprozradit, že účet existuje – majiteli pošleme přihlašovací odkaz, odpověď je jako u nového účtu s potvrzením.
+      await sendMagicLink(input.email, "/firma");
+      return { ok: "confirm_email" };
     }
     const db = await getDb();
     await db.asSystem(async (sql) =>
@@ -334,7 +333,19 @@ export async function verifyTotpCode(
         session.userId,
       ]),
     );
-    if (!row || !verifyTotp(row.secret, code)) return false;
+    if (!row) return false;
+    const step = matchTotpStep(row.secret, code);
+    if (step === null) return false;
+    // SEC-25: kód je jednorázový – krok musí být novější než poslední použitý (atomicky).
+    if (process.env.TOTP_REPLAY_PROTECTION !== "off") {
+      const fresh = await db.asSystem((sql) =>
+        sql.query(
+          "update demo_auth.mfa_factors set last_step = $2 where user_id = $1 and (last_step is null or last_step < $2) returning 1",
+          [session.userId, step],
+        ),
+      );
+      if (!fresh.length) return false;
+    }
     await db.asSystem(async (sql) => {
       await sql.query(
         "update demo_auth.mfa_factors set verified_at = coalesce(verified_at, now()) where user_id = $1",

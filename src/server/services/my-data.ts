@@ -49,7 +49,7 @@ export async function buildDataExport(session: Session) {
       [session.userId],
     );
     const auditLog = await q(
-      `select created_at, action, actor_role, entity_type, entity_id, case_id, host(ip) as ip from public.audit_log
+      `select created_at, action, actor_role, entity_type, entity_id, case_id, (actor_id = $1) as own from public.audit_log
         where actor_id = $1 or organization_id = any($2::uuid[]) order by created_at`,
       [session.userId, orgIds],
     );
@@ -66,6 +66,13 @@ export async function buildDataExport(session: Session) {
     };
   });
 
+  // IP adresy jen u vlastních akcí uživatele (SEC-26) – sloupec čte jen server.
+  const ownIps = await db.asSystem((sql) =>
+    sql.query<{ created_at: string; action: string; ip: string | null }>(
+      "select created_at, action, host(ip) as ip from public.audit_log where actor_id = $1 and ip is not null order by created_at",
+      [session.userId],
+    ),
+  );
   const exportedAt = new Date().toISOString();
   const json = JSON.stringify(
     {
@@ -76,6 +83,7 @@ export async function buildDataExport(session: Session) {
         note: "Export všech údajů, které o vás vedeme. Dokumenty jsou ve složce soubory/.",
       },
       ...data,
+      myAuditIps: ownIps,
       documents: [],
     },
     null,
