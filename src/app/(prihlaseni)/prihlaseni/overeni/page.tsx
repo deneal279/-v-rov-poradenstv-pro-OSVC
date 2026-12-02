@@ -27,7 +27,9 @@ async function Content({ searchParams }: { searchParams: Promise<{ next?: string
         <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
           <ShieldCheck aria-hidden className="size-6" />
         </span>
-        <h1 className="text-3xl font-bold tracking-display text-foreground">Dvoufázové ověření</h1>
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
+          Dvoufázové ověření
+        </h1>
         <p className="text-[1.0625rem] leading-7 text-neutral-700">
           Pracujete s citlivými daty firem, proto po vás chceme i kód z ověřovací aplikace.
         </p>

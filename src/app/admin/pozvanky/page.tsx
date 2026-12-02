@@ -61,7 +61,7 @@ export default function InvitationsPage() {
   return (
     <div className="container-page flex flex-col gap-6 py-8 sm:py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">Pozvánky</h1>
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">Pozvánky</h1>
         <p className="text-[1.0625rem] text-neutral-700">
           Poradci a administrátoři se nemohou registrovat sami – jen na pozvánku.
         </p>

@@ -43,7 +43,7 @@ export default function EsgPage() {
         Balíček
       </Link>
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">ESG dotazník</h1>
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">ESG dotazník</h1>
         <p className="text-muted-foreground">
           Banky se u úvěrů ptají, jak firma zachází s energií, lidmi a pravidly (tzv. ESG). Je to
           pár krátkých otázek – co jsme mohli, jsme předvyplnili. „Nevím“ je v pořádku.

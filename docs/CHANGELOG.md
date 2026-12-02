@@ -4,6 +4,10 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Změněno – nový vizuální styl (2026-12-02)
+- Paleta Tyrkys + korál inspirovaná stylem Partners Banky (bez převzetí loga, ilustrací a textů): jasně tyrkysové tlačítka a velký tyrkysový blok na úvodu, korálová hlavní výzva v hlavičce, čistší neutrální šedé, větší zaoblení, extra tučné nadpisy. Stejné barvy v PDF balíčku a OG obrázcích.
+- Test kontrastu nově hlídá světlý i tmavý režim zvlášť (dříve hodnoty tmavého režimu přepisovaly světlé) a korálové barvy.
+
 ### Přidáno – fáze 12: kvalita a provoz (2026-12-01)
 - E2E celé cesty kalkulačka → registrace → IČO → nahrání → potvrzení → výsledek → balíček → předání → poradce změní stav → firma vidí změnu (mobil i desktop).
 - Přístupnost: axe na všech stránkách, kontrola jednoho `main`/H1 a přetékání, testy klávesnice a struktury pro čtečky; postup ruční kontroly se čtečkami v `docs/pristupnost.md`.

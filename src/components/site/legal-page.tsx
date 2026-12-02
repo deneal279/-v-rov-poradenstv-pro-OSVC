@@ -21,7 +21,9 @@ export function LegalPage({
   return (
     <div className="container-page flex max-w-3xl flex-col gap-6 py-8 sm:py-12">
       <Breadcrumbs items={[{ name: title, path }]} />
-      <h1 className="text-3xl font-bold tracking-display text-foreground sm:text-4xl">{title}</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground sm:text-4xl">
+        {title}
+      </h1>
       <p className="text-sm text-muted-foreground">
         Účinnost od: [DOPLNIT] · Poslední úprava:{" "}
         <time dateTime={updated}>{formatDate(updated)}</time>

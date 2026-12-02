@@ -91,7 +91,7 @@ export function ProgressRing({
         aria-hidden
         className="absolute inset-0 flex flex-col items-center justify-center text-center"
       >
-        <span className="text-4xl leading-none font-bold tracking-display text-foreground nums">
+        <span className="text-4xl leading-none font-extrabold tracking-display text-foreground nums">
           {clamped}
           <span className="text-base font-semibold text-muted-foreground">/100</span>
         </span>

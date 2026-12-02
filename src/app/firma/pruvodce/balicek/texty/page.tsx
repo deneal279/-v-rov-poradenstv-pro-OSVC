@@ -42,7 +42,7 @@ export default function TextsPage() {
         Balíček
       </Link>
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           Představte firmu bance
         </h1>
         <p className="text-muted-foreground">

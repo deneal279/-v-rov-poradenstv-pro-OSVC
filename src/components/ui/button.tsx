@@ -16,6 +16,9 @@ export const buttonVariants = cva(
       variant: {
         primary:
           "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover active:bg-primary-active",
+        /** Korálová – hlavní výzva k akci na veřejném webu (jedna na obrazovku). */
+        accent:
+          "bg-accent text-accent-foreground shadow-sm hover:bg-accent-hover active:bg-coral-800",
         secondary:
           "border border-border-strong bg-surface text-foreground shadow-xs hover:border-neutral-400 hover:bg-neutral-50",
         soft: "bg-primary-soft text-primary-soft-foreground hover:bg-petrol-100",

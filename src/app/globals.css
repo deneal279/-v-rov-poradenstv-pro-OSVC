@@ -6,33 +6,47 @@
  */
 
 @theme {
-  /* ---------- Primární barva: Petrolej (důvěra + růst) ---------- */
-  --color-petrol-50: #eef8f7;
-  --color-petrol-100: #d3eeeb;
-  --color-petrol-200: #a8dcd7;
-  --color-petrol-300: #72c3bd;
-  --color-petrol-400: #3fa39e;
-  --color-petrol-500: #1e8784;
-  --color-petrol-600: #0f6f6e;
-  --color-petrol-700: #0b5c5c;
-  --color-petrol-800: #0b4a4b;
-  --color-petrol-900: #0a3c3d;
-  --color-petrol-950: #052526;
+  /* ---------- Primární barva: Tyrkys (jasná, přátelská, důvěryhodná) ----------
+   * Název škály „petrol“ zůstává kvůli kompatibilitě tříd; odstíny jsou tyrkysové.
+   * 500 = grafy a ikony (≥ 3:1), 600 = tlačítka a odkazy (≥ 4,5:1 s bílou), velké plochy s bílým textem. */
+  --color-petrol-50: #ebf9fa;
+  --color-petrol-100: #ccf0f2;
+  --color-petrol-200: #9de1e6;
+  --color-petrol-300: #5fcbd4;
+  --color-petrol-400: #2bb4c0;
+  --color-petrol-500: #0f95a2;
+  --color-petrol-600: #0b7a86;
+  --color-petrol-700: #0a6670;
+  --color-petrol-800: #0b545c;
+  --color-petrol-900: #0c444b;
+  --color-petrol-950: #062c31;
 
-  /* ---------- Neutrální škála (lehce studená, tónovaná k primární) ---------- */
+  /* ---------- Akcent: Korál (hlavní výzva k akci, ikony, zvýraznění) ----------
+   * 500 = ikony a dekorace (≥ 3:1), 600 = tlačítko s bílým textem (≥ 4,5:1). */
+  --color-coral-50: #fff1ee;
+  --color-coral-100: #ffe0d9;
+  --color-coral-200: #ffc2b5;
+  --color-coral-300: #ff9d88;
+  --color-coral-400: #f97b63;
+  --color-coral-500: #e85a42;
+  --color-coral-600: #c9432d;
+  --color-coral-700: #a83722;
+  --color-coral-800: #862c1c;
+
+  /* ---------- Neutrální škála (čistá, jen nepatrně studená) ---------- */
   --color-neutral-0: #ffffff;
-  --color-neutral-25: #fbfcfc;
-  --color-neutral-50: #f5f7f7;
-  --color-neutral-100: #ecf0f0;
-  --color-neutral-200: #dce2e3;
-  --color-neutral-300: #c2cbcd;
-  --color-neutral-400: #84919a;
-  --color-neutral-500: #69767b;
-  --color-neutral-600: #515d62;
-  --color-neutral-700: #3c464b;
-  --color-neutral-800: #283035;
-  --color-neutral-900: #161c20;
-  --color-neutral-950: #0b0f12;
+  --color-neutral-25: #fcfcfc;
+  --color-neutral-50: #f6f7f7;
+  --color-neutral-100: #eef0f0;
+  --color-neutral-200: #e1e5e6;
+  --color-neutral-300: #c8cfd1;
+  --color-neutral-400: #828c95;
+  --color-neutral-500: #69737a;
+  --color-neutral-600: #50595f;
+  --color-neutral-700: #3a4247;
+  --color-neutral-800: #272d31;
+  --color-neutral-900: #171b1e;
+  --color-neutral-950: #0c0e10;
 
   /* ---------- Sémantické barvy ---------- */
   --color-success-50: #edf8f1;
@@ -67,12 +81,16 @@
   --color-border-strong: var(--color-neutral-300);
   --color-input: var(--color-neutral-400);
   --color-ring: var(--color-petrol-500);
-  --color-primary: var(--color-petrol-700);
-  --color-primary-hover: var(--color-petrol-800);
-  --color-primary-active: var(--color-petrol-900);
+  --color-primary: var(--color-petrol-600);
+  --color-primary-hover: var(--color-petrol-700);
+  --color-primary-active: var(--color-petrol-800);
   --color-primary-foreground: var(--color-neutral-0);
   --color-primary-soft: var(--color-petrol-50);
   --color-primary-soft-foreground: var(--color-petrol-800);
+  --color-accent: var(--color-coral-600);
+  --color-accent-hover: var(--color-coral-700);
+  --color-accent-foreground: var(--color-neutral-0);
+  --color-accent-soft: var(--color-coral-50);
   --color-destructive: var(--color-error-700);
   --color-destructive-foreground: var(--color-neutral-0);
 
@@ -101,22 +119,22 @@
   --text-5xl: 3.5rem;
   --text-5xl--line-height: 3.75rem;
 
-  --tracking-display: -0.025em;
+  --tracking-display: -0.03em;
   --tracking-heading: -0.015em;
 
   /* ---------- Zaoblení ---------- */
   --radius-xs: 0.25rem; /* 4 px – štítky uvnitř textu */
   --radius-sm: 0.375rem; /* 6 px – badge, checkbox */
-  --radius-md: 0.625rem; /* 10 px – tlačítka, inputy */
-  --radius-lg: 0.875rem; /* 14 px – karty, alerty */
-  --radius-xl: 1.25rem; /* 20 px – dialogy, sheet, velké panely */
+  --radius-md: 0.75rem; /* 12 px – tlačítka, inputy */
+  --radius-lg: 1.25rem; /* 20 px – karty, alerty */
+  --radius-xl: 1.75rem; /* 28 px – dialogy, sheet, velké panely a bloky */
 
   /* ---------- Stíny (tónované do neutrální, jemné) ---------- */
   --shadow-xs: 0 1px 2px 0 rgb(22 28 32 / 0.06);
   --shadow-sm: 0 1px 2px 0 rgb(22 28 32 / 0.06), 0 1px 3px 0 rgb(22 28 32 / 0.08);
   --shadow-md: 0 2px 4px -1px rgb(22 28 32 / 0.06), 0 6px 16px -4px rgb(22 28 32 / 0.1);
   --shadow-lg: 0 4px 8px -2px rgb(22 28 32 / 0.06), 0 16px 32px -8px rgb(22 28 32 / 0.16);
-  --shadow-focus: 0 0 0 3px rgb(30 135 132 / 0.35);
+  --shadow-focus: 0 0 0 3px rgb(15 149 162 / 0.35);
 
   /* ---------- Motion ---------- */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -356,19 +374,19 @@ html[data-theme="dark"]:has(.advisor-scope) body {
   --color-border: #2c383e;
   --color-border-strong: #3d4b51;
   --color-input: #6f7d84;
-  --color-ring: #72c3bd;
-  --color-primary: #72c3bd;
-  --color-primary-hover: #a8dcd7;
-  --color-primary-active: #d3eeeb;
-  --color-primary-foreground: #052526;
-  --color-primary-soft: #0e3536;
-  --color-primary-soft-foreground: #bfe7e3;
-  --color-petrol-50: #0e3536;
-  --color-petrol-100: #12403f;
-  --color-petrol-200: #1d5856;
-  --color-petrol-300: #2f7a76;
-  --color-petrol-700: #8fd3cd;
-  --color-petrol-800: #b4e4df;
+  --color-ring: #5fcbd4;
+  --color-primary: #5fcbd4;
+  --color-primary-hover: #9de1e6;
+  --color-primary-active: #ccf0f2;
+  --color-primary-foreground: #062c31;
+  --color-primary-soft: #0b3439;
+  --color-primary-soft-foreground: #bdeaee;
+  --color-petrol-50: #0b3439;
+  --color-petrol-100: #0f4147;
+  --color-petrol-200: #175a62;
+  --color-petrol-300: #237d87;
+  --color-petrol-700: #7fd6de;
+  --color-petrol-800: #b0e7ec;
   --color-success-50: #10291b;
   --color-success-200: #22553a;
   --color-success-700: #86dba6;
@@ -381,6 +399,11 @@ html[data-theme="dark"]:has(.advisor-scope) body {
   --color-info-50: #10203a;
   --color-info-200: #27446f;
   --color-info-700: #a3c2f7;
+  --color-accent: #f97b63;
+  --color-accent-hover: #ff9d88;
+  --color-accent-foreground: #2a0d07;
+  --color-accent-soft: #3a1a13;
+  --color-coral-500: #f97b63;
   --color-destructive: #e05a52;
   --color-destructive-foreground: #1a0705;
   background-color: var(--color-background);

@@ -33,7 +33,7 @@ export function AuthCardSkeleton() {
 export function AuthHeading({ title, text }: { title: string; text?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-2">
-      <h1 className="text-3xl font-bold tracking-display text-foreground">{title}</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground">{title}</h1>
       {text ? <p className="text-[1.0625rem] leading-7 text-neutral-700">{text}</p> : null}
     </div>
   );

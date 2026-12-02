@@ -23,7 +23,7 @@ export default function IcoPage() {
     <div className="container-page flex max-w-xl flex-col gap-8 py-8 sm:py-12">
       <Stepper steps={WIZARD_STEPS} current={1} />
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           Která firma potřebuje úvěr?
         </h1>
         <p className="text-[1.0625rem] leading-7 text-neutral-700">

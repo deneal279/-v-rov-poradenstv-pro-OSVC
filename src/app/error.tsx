@@ -26,7 +26,9 @@ export default function Error({
   return (
     <div className="container-page flex max-w-xl flex-col gap-4 py-16">
       <p className="text-sm font-semibold text-error-700">Něco se pokazilo</p>
-      <h1 className="text-3xl font-bold tracking-display text-foreground">Tohle se nepovedlo</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground">
+        Tohle se nepovedlo
+      </h1>
       <p className="text-neutral-700">
         Chybu jsme zaznamenali a podíváme se na ni. Zkuste to prosím znovu – vaše uložená data jsou
         v pořádku.

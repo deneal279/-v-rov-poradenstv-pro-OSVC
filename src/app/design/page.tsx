@@ -139,13 +139,13 @@ const primaryVariants = [
 
 const typeScale = [
   {
-    cls: "text-4xl sm:text-5xl font-bold tracking-display",
+    cls: "text-4xl sm:text-5xl font-extrabold tracking-display",
     name: "Display",
     spec: "40/48 → 56/60 · 700",
     sample: "Kolik si můžete půjčit",
   },
   {
-    cls: "text-3xl sm:text-4xl font-bold tracking-display",
+    cls: "text-3xl sm:text-4xl font-extrabold tracking-display",
     name: "H1",
     spec: "30/36 → 40/48 · 700",
     sample: "Výsledek připravenosti",
@@ -264,7 +264,7 @@ export default function DesignSystemPage() {
           <p className="text-sm font-semibold tracking-wide text-primary uppercase">
             Fáze 2 · Základ
           </p>
-          <h1 className="text-4xl font-bold tracking-display text-foreground sm:text-5xl">
+          <h1 className="text-4xl font-extrabold tracking-display text-foreground sm:text-5xl">
             Důvěryhodné jako banka, příjemné jako nejlepší fintech.
           </h1>
           <p className="text-lg text-muted-foreground">

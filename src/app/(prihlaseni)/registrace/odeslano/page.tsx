@@ -22,7 +22,9 @@ async function Content({
       <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-primary">
         <MailCheck aria-hidden className="size-7" />
       </span>
-      <h1 className="text-3xl font-bold tracking-display text-foreground">Zkontrolujte e-mail</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground">
+        Zkontrolujte e-mail
+      </h1>
       <p className="text-[1.0625rem] leading-7 text-neutral-700">
         Poslali jsme přihlašovací odkaz na{" "}
         <strong className="text-foreground">{email ?? "váš e-mail"}</strong>. Klikněte na něj a

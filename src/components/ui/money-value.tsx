@@ -5,7 +5,7 @@ const sizes = {
   sm: "text-sm font-semibold",
   md: "text-base font-semibold",
   lg: "text-2xl font-bold tracking-heading",
-  xl: "text-3xl font-bold tracking-display sm:text-4xl",
+  xl: "text-3xl font-extrabold tracking-display sm:text-4xl",
 } as const;
 
 type MoneyValueProps = {

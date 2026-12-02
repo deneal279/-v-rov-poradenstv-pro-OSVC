@@ -23,7 +23,7 @@ async function Content() {
         <span className="grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
           <UserRoundSearch aria-hidden className="size-6" />
         </span>
-        <h1 className="text-3xl font-bold tracking-display text-foreground">
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           Tohle s vámi probere poradce
         </h1>
         <p className="text-[1.0625rem] leading-7 text-neutral-700">

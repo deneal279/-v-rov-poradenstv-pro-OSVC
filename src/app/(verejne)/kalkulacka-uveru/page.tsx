@@ -25,7 +25,7 @@ export default function CalculatorPage() {
       <div className="border-b border-border bg-surface">
         <div className="container-page flex max-w-3xl flex-col gap-4 py-8 sm:py-12">
           <Breadcrumbs items={[{ name: "Kalkulačka úvěru", path: routes.calculator }]} />
-          <h1 className="text-3xl font-bold tracking-display text-foreground sm:text-[2.75rem] sm:leading-[3.25rem]">
+          <h1 className="text-3xl font-extrabold tracking-display text-foreground sm:text-[2.75rem] sm:leading-[3.25rem]">
             {title}
           </h1>
           <p className="text-lg leading-8 text-neutral-700">

@@ -38,7 +38,7 @@ export default function AdvisorHome({
 }) {
   return (
     <div className="container-page flex max-w-[90rem] flex-col gap-4 py-6 sm:py-8">
-      <h1 className="text-2xl font-bold tracking-display text-foreground sm:text-3xl">
+      <h1 className="text-2xl font-extrabold tracking-display text-foreground sm:text-3xl">
         Moje případy
       </h1>
       <Suspense

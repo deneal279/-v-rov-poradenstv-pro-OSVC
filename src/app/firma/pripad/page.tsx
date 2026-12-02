@@ -64,7 +64,9 @@ async function Content({ searchParams }: { searchParams: Promise<{ predano?: str
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold text-muted-foreground">{overview.companyName}</p>
-        <h1 className="text-3xl font-bold tracking-display text-foreground">Stav vašeho úvěru</h1>
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
+          Stav vašeho úvěru
+        </h1>
         <div>
           <CaseStatusBadge status={status} />
         </div>

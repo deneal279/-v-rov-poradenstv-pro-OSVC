@@ -31,7 +31,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-display break-words text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-display break-words text-foreground sm:text-3xl">
           Zkontrolujte hodnoty
         </h1>
         <p className="text-muted-foreground">

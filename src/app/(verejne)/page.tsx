@@ -98,45 +98,53 @@ export default function HomePage() {
       />
 
       {/* ---------- HERO ---------- */}
-      <section
-        aria-labelledby="hero-title"
-        className="overflow-hidden border-b border-border bg-surface"
-      >
-        <div className="container-page grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-24">
-          <div className="flex flex-col gap-6">
-            <p className="text-sm font-semibold text-primary">Pro malé firmy a OSVČ · zdarma</p>
+      <section aria-labelledby="hero-title" className="bg-surface py-4 sm:py-6">
+        <div className="container-page grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-5">
+          <div className="flex flex-col gap-6 rounded-xl bg-petrol-600 px-6 py-10 text-primary-foreground sm:px-10 sm:py-14 lg:px-14 lg:py-16">
+            <p className="text-sm font-semibold text-petrol-50">Pro malé firmy a OSVČ · zdarma</p>
             <h1
               id="hero-title"
-              className="text-[2.25rem] leading-[2.75rem] font-bold tracking-display text-foreground sm:text-5xl sm:leading-[3.5rem] lg:text-[3.5rem] lg:leading-[4rem]"
+              className="text-[2.25rem] leading-[2.75rem] font-extrabold tracking-display sm:text-5xl sm:leading-[3.5rem] lg:text-[3.5rem] lg:leading-[4rem]"
             >
               Za 15 minut zjistíte, kolik vám banka může půjčit a co vám chybí
             </h1>
-            <p className="max-w-xl text-lg leading-8 text-neutral-700">
+            <p className="max-w-xl text-lg leading-8 text-petrol-50">
               Zadáte pár čísel z daňového přiznání a hned uvidíte orientační výši úvěru, skóre
               připravenosti a co bude banka chtít. Bez registrace a bez závazků.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button asChild size="lg" className="h-13 px-7 text-base">
+              <Button
+                asChild
+                size="lg"
+                className="h-13 bg-neutral-0 px-7 text-base text-petrol-700 hover:bg-petrol-50 active:bg-petrol-100"
+              >
                 <Link href={routes.calculator}>
                   Spočítat zdarma <ArrowRight aria-hidden />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="ghost" className="h-13">
+              <Button
+                asChild
+                size="lg"
+                variant="ghost"
+                className="h-13 text-primary-foreground hover:bg-white/10"
+              >
                 <Link href="#jak-to-funguje">Jak to funguje</Link>
               </Button>
             </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-700">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-petrol-50">
               {["Bez registrace", "Kalkulačka nic neukládá", "Žádné sliby, jen fakta"].map(
                 (item) => (
                   <li key={item} className="flex items-center gap-1.5">
-                    <Check aria-hidden className="size-4 text-success-700" />
+                    <Check aria-hidden className="size-4 text-petrol-100" />
                     {item}
                   </li>
                 ),
               )}
             </ul>
           </div>
-          <ProductPreview />
+          <div className="grid place-items-center rounded-xl bg-petrol-50 p-5 sm:p-8">
+            <ProductPreview />
+          </div>
         </div>
       </section>
 
@@ -150,7 +158,7 @@ export default function HomePage() {
           <div className="max-w-2xl">
             <h2
               id="jak-title"
-              className="text-3xl font-bold tracking-display text-foreground sm:text-4xl"
+              className="text-3xl font-extrabold tracking-display text-foreground sm:text-4xl"
             >
               Jak to funguje
             </h2>
@@ -163,7 +171,7 @@ export default function HomePage() {
               <li key={step.name}>
                 <Card className="flex h-full flex-col gap-3 p-6">
                   <div className="flex items-center justify-between">
-                    <span className="grid size-10 place-items-center rounded-full bg-primary text-base font-bold text-primary-foreground">
+                    <span className="grid size-10 place-items-center rounded-full bg-coral-50 text-base font-extrabold text-coral-700 ring-2 ring-coral-500">
                       {index + 1}
                     </span>
                     <span className="text-sm font-medium text-muted-foreground">{step.time}</span>
@@ -195,7 +203,7 @@ export default function HomePage() {
           <div className="flex flex-col gap-4">
             <h2
               id="pro-koho-title"
-              className="text-3xl font-bold tracking-display text-foreground sm:text-4xl"
+              className="text-3xl font-extrabold tracking-display text-foreground sm:text-4xl"
             >
               Pro koho to je
             </h2>
@@ -238,7 +246,7 @@ export default function HomePage() {
         <div className="container-page">
           <h2
             id="co-dostanete-title"
-            className="max-w-2xl text-3xl font-bold tracking-display text-foreground sm:text-4xl"
+            className="max-w-2xl text-3xl font-extrabold tracking-display text-foreground sm:text-4xl"
           >
             Co dostanete
           </h2>
@@ -266,7 +274,7 @@ export default function HomePage() {
       >
         <div className="container-page grid gap-10 lg:grid-cols-2 lg:items-center">
           <div className="flex flex-col gap-4">
-            <h2 id="zdarma-title" className="text-3xl font-bold tracking-display sm:text-4xl">
+            <h2 id="zdarma-title" className="text-3xl font-extrabold tracking-display sm:text-4xl">
               Proč je to zdarma
             </h2>
             <p className="text-lg leading-8 text-petrol-100">
@@ -299,7 +307,7 @@ export default function HomePage() {
         <div className="container-page">
           <h2
             id="duvera-title"
-            className="max-w-2xl text-3xl font-bold tracking-display text-foreground sm:text-4xl"
+            className="max-w-2xl text-3xl font-extrabold tracking-display text-foreground sm:text-4xl"
           >
             Proč nám můžete věřit
           </h2>
@@ -357,7 +365,7 @@ export default function HomePage() {
           <div className="flex flex-col gap-4">
             <h2
               id="faq-title"
-              className="text-3xl font-bold tracking-display text-foreground sm:text-4xl"
+              className="text-3xl font-extrabold tracking-display text-foreground sm:text-4xl"
             >
               Časté dotazy
             </h2>
@@ -385,7 +393,10 @@ export default function HomePage() {
         <div className="container-page">
           <div className="flex flex-col items-start gap-6 rounded-xl bg-primary-soft p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex max-w-xl flex-col gap-2">
-              <h2 id="cta-title" className="text-3xl font-bold tracking-display text-foreground">
+              <h2
+                id="cta-title"
+                className="text-3xl font-extrabold tracking-display text-foreground"
+              >
                 Zjistěte, na čem jste. Za minutu.
               </h2>
               <p className="text-lg text-neutral-700">

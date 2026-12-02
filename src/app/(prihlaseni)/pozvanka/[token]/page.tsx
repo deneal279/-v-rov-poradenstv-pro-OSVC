@@ -36,7 +36,7 @@ export default function InvitePage(props: { params: Promise<{ token: string }> }
   return (
     <div className="flex flex-col gap-6">
       <Stepper steps={["Účet", "Dvoufázové ověření"]} current={1} />
-      <h1 className="text-3xl font-bold tracking-display text-foreground">Aktivace účtu</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground">Aktivace účtu</h1>
       <Suspense fallback={<AuthCardSkeleton />}>
         <Content params={props.params} />
       </Suspense>

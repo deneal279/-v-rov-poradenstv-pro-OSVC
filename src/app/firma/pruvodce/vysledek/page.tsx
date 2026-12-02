@@ -177,7 +177,7 @@ async function Content() {
       <Card className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
         <ProgressRing value={r.score} caption={r.band.label} size={160} className="shrink-0" />
         <div className="flex flex-col gap-4 text-center sm:text-left">
-          <h1 className="text-2xl leading-tight font-bold tracking-display text-balance text-foreground sm:text-3xl">
+          <h1 className="text-2xl leading-tight font-extrabold tracking-display text-balance text-foreground sm:text-3xl">
             {r.headline}
           </h1>
           <Range r={r} />

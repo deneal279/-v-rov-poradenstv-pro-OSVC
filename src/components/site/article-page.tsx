@@ -62,7 +62,7 @@ export function ArticlePage({ slug, children }: { slug: string; children: React.
               { name: article.navLabel, path },
             ]}
           />
-          <h1 className="text-3xl font-bold tracking-display text-foreground sm:text-[2.75rem] sm:leading-[3.25rem]">
+          <h1 className="text-3xl font-extrabold tracking-display text-foreground sm:text-[2.75rem] sm:leading-[3.25rem]">
             {article.title}
           </h1>
           <p className="text-lg leading-8 text-neutral-700">{article.perex}</p>

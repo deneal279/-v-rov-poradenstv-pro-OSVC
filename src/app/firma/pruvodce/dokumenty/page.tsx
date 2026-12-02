@@ -189,7 +189,9 @@ export default function DocumentsPage() {
     <div className="container-page flex max-w-2xl flex-col gap-8 py-8 sm:py-12">
       <Stepper steps={WIZARD_STEPS} current={3} />
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">Podklady pro banku</h1>
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
+          Podklady pro banku
+        </h1>
         <p className="text-muted-foreground">
           Nahrajte dokumenty, čísla z nich přečteme a vy je jedním pohledem zkontrolujete.
         </p>

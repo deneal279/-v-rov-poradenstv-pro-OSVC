@@ -143,7 +143,7 @@ async function Content() {
 export default function RulesPage() {
   return (
     <div className="container-page flex max-w-4xl flex-col gap-6 py-8 sm:py-12">
-      <h1 className="text-3xl font-bold tracking-display text-foreground">Pravidla výpočtu</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground">Pravidla výpočtu</h1>
       <Suspense
         fallback={
           <LoadingRegion>

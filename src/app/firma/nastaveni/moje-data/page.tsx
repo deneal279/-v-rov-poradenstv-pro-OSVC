@@ -222,7 +222,7 @@ export default function MyDataPage() {
   return (
     <div className="container-page flex max-w-2xl flex-col gap-8 py-8 sm:py-12">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">Moje data</h1>
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">Moje data</h1>
         <p className="text-[1.0625rem] leading-7 text-neutral-700">
           Co o vás vedeme, kdo s tím pracoval a co s tím můžete udělat.
         </p>

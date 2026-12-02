@@ -20,7 +20,9 @@ export default function Page() {
     <div className="container-page flex max-w-3xl flex-col gap-6 py-8 sm:py-12">
       <JsonLd data={organizationLd()} />
       <Breadcrumbs items={[{ name: "Kdo jsme", path: routes.about }]} />
-      <h1 className="text-3xl font-bold tracking-display text-foreground sm:text-4xl">Kdo jsme</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground sm:text-4xl">
+        Kdo jsme
+      </h1>
       <Alert tone="warning" title="Šablona – doplní provozovatel">
         Údaje o provozovateli, týmu a zprostředkovateli je potřeba doplnit a ověřit. [DOPLNIT
         právníkem]

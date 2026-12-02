@@ -27,7 +27,9 @@ async function Content() {
 export default function AdvisorPage() {
   return (
     <div className="container-page flex max-w-xl flex-col gap-8 py-8 sm:py-12">
-      <h1 className="text-3xl font-bold tracking-display text-foreground">Probrat s poradcem</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground">
+        Probrat s poradcem
+      </h1>
       <Suspense>
         <Content />
       </Suspense>

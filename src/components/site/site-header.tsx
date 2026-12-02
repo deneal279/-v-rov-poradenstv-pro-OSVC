@@ -30,7 +30,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <Button asChild size="sm" className="sm:h-10 sm:px-4">
+        <Button asChild size="sm" variant="accent" className="sm:h-10 sm:px-4">
           <Link href={routes.calculator}>Spočítat úvěr</Link>
         </Button>
       </div>

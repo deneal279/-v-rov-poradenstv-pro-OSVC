@@ -71,7 +71,7 @@ export default function DemoMailPage() {
     <main id="obsah" className="container-page flex max-w-2xl flex-col gap-6 py-8">
       <Logo />
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">Demo pošta</h1>
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">Demo pošta</h1>
         <p className="text-neutral-700">
           V demu se e-maily neposílají – tady jsou všechny, které by aplikace odeslala.
         </p>

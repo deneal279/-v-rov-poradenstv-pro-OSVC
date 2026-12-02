@@ -28,7 +28,7 @@ Zakázáno: šedé bankovní tabulky s mřížkou, fialovo-modré přechody, gla
 | B · Inkoustová modrá | `#2A39A8` | 9,3 : 1 | Nejsilnější „bankovní“ důvěra, ale zapadne mezi modré banky a fintechy. |
 | C · Lesní zelená | `#196437` | 7,2 : 1 | „Růst a peníze“, ale koliduje se sémantickou barvou úspěchu (stav „schváleno“). |
 
-**Doporučení: A · Petrolej.** Tokeny jsou nastavené na ni. Přepnutí na B/C = výměna škály `--color-petrol-*` a spuštění `npm test`.
+**Aktuálně (2. 12. 2026): Tyrkys + korál** – na přání zadavatele inspirováno vizuálním stylem Partners Banky (jasná tyrkysová, korálová výzva k akci, velká zaoblení, extra tučné nadpisy). Jde jen o inspiraci: žádné logo, ilustrace, fotky ani texty Partners se nepoužívají a odstíny jsou vlastní, upravené pro kontrast WCAG AA (tyrkys `#0B7A86` s bílým textem 5,0 : 1, korál `#C9432D` 4,9 : 1). Původní varianty A–C níže zůstávají pro historii. Přepnutí na B/C = výměna škály `--color-petrol-*` a spuštění `npm test`.
 
 ### 2.2 Škály
 
@@ -66,7 +66,8 @@ Zakázáno: šedé bankovní tabulky s mřížkou, fialovo-modré přechody, gla
 | `border` / `border-strong` | neutral-200 / 300 | oddělovače, rámečky karet |
 | `input` | neutral-400 | rámeček formulářových polí (≥ 3 : 1) |
 | `ring` | petrol-500 | focus |
-| `primary` / `-hover` / `-active` | petrol-700 / 800 / 900 | hlavní akce, odkazy |
+| `primary` / `-hover` / `-active` | petrol-600 / 700 / 800 (tyrkys) | hlavní akce, odkazy |
+| `accent` / `-hover` | coral-600 / 700 | hlavní výzva na veřejném webu (tlačítko `variant="accent"`), max. jedna na obrazovku |
 | `primary-soft` / `-soft-foreground` | petrol-50 / 800 | jemné zvýraznění |
 | `destructive` | error-700 | nevratné akce |
 
@@ -243,7 +244,7 @@ Všechny v `src/components/ui/`, postavené na Radix primitivech (shadcn/ui konv
 - Reduced motion respektován globálně.
 
 ## 9. Otevřené body
-- [DOPLNIT] Potvrdit primární barvu (doporučení A · Petrolej).
+- [DOPLNIT] Potvrdit paletu Tyrkys + korál a s Partners ověřit, že podobnost stylu nevadí (souhlas se zněním webu).
 - [DOPLNIT] Logo a název aplikace (`{{NAZEV}}`) – ovlivní hlavičku a favicon.
 - [DOPLNIT] Tmavý režim ano/ne.
 - [DOPLNIT] Ilustrace/ikonografie pro prázdné stavy (zatím ikony lucide v kruhu).

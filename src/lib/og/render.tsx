@@ -31,7 +31,7 @@ export async function renderOgImage({
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "72px 80px",
-        background: "#f5f7f7",
+        background: "#ffffff",
         fontFamily: "Manrope",
         color: "#161c20",
         position: "relative",
@@ -45,7 +45,7 @@ export async function renderOgImage({
           width: 520,
           height: 520,
           borderRadius: 9999,
-          border: "64px solid #d3eeeb",
+          border: "64px solid #ccf0f2",
           display: "flex",
         }}
       />
@@ -55,14 +55,14 @@ export async function renderOgImage({
             width: 56,
             height: 56,
             borderRadius: 16,
-            background: "#0b5c5c",
+            background: "#0b7a86",
             display: "flex",
           }}
         />
         <div style={{ fontSize: 32, fontWeight: 800, letterSpacing: -0.5 }}>{site.name}</div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 960 }}>
-        <div style={{ fontSize: 28, fontWeight: 500, color: "#0b5c5c" }}>{eyebrow}</div>
+        <div style={{ fontSize: 28, fontWeight: 500, color: "#0b7a86" }}>{eyebrow}</div>
         <div
           style={{
             fontSize: title.length > 48 ? 60 : 72,

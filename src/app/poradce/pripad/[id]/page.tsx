@@ -104,7 +104,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-display text-foreground sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-display text-foreground sm:text-3xl">
             {d.company.name}
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

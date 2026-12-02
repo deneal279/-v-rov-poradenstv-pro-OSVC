@@ -83,7 +83,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ nova?: string
   if (!latest)
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           Připravte balíček pro banku
         </h1>
         <p className="text-muted-foreground">
@@ -101,7 +101,7 @@ async function Content({ searchParams }: { searchParams: Promise<{ nova?: string
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           {handedOver ? "Balíček je u poradce" : "Váš balíček je připraven"}
         </h1>
         <p className="text-muted-foreground">

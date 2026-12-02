@@ -25,7 +25,7 @@ export default function EnrollPage(props: { searchParams: Promise<{ next?: strin
     <div className="flex flex-col gap-6">
       <Stepper steps={["Účet", "Dvoufázové ověření"]} current={2} nextHint="Dál: vaše případy" />
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-display text-foreground">
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           Nastavte dvoufázové ověření
         </h1>
         <p className="text-[1.0625rem] leading-7 text-neutral-700">

@@ -7,16 +7,16 @@ import { formatCzk, formatDate, formatDecimal, formatPercent } from "@/lib/forma
 import type { PackageData, PageMap, SectionKey } from "./types";
 
 const C = {
-  primary: "#0b5c5c",
-  primaryDark: "#0a3c3d",
-  primarySoft: "#eef8f7",
-  primaryLine: "#d3eeeb",
-  accent: "#1e8784",
-  text: "#161c20",
-  muted: "#69767b",
-  body: "#3c464b",
-  line: "#dce2e3",
-  zebra: "#f5f7f7",
+  primary: "#0b7a86",
+  primaryDark: "#0b545c",
+  primarySoft: "#ebf9fa",
+  primaryLine: "#ccf0f2",
+  accent: "#c9432d",
+  text: "#171b1e",
+  muted: "#69737a",
+  body: "#3a4247",
+  line: "#e1e5e6",
+  zebra: "#f6f7f7",
   warnBg: "#fdf5e6",
   warn: "#8a4b06",
 };

@@ -43,7 +43,7 @@ async function Content() {
 export default function AdminCasesPage() {
   return (
     <div className="container-page flex flex-col gap-6 py-8 sm:py-12">
-      <h1 className="text-3xl font-bold tracking-display text-foreground">Případy</h1>
+      <h1 className="text-3xl font-extrabold tracking-display text-foreground">Případy</h1>
       <Suspense
         fallback={
           <LoadingRegion>

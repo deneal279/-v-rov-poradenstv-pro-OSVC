@@ -18,7 +18,7 @@ export default function ArticlesPage() {
     <div className="container-page flex max-w-4xl flex-col gap-8 py-8 sm:py-12">
       <Breadcrumbs items={[{ name: "Průvodci", path: routes.articles }]} />
       <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold tracking-display text-foreground sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-display text-foreground sm:text-4xl">
           Průvodci podnikatelským úvěrem
         </h1>
         <p className="text-lg leading-8 text-neutral-700">
