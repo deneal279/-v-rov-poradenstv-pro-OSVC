@@ -22,6 +22,7 @@ async function checkPage(page: Page, path: string, opts: { exclude?: string[] } 
 const PUBLIC = [
   "/",
   "/kalkulacka-uveru",
+  "/banky",
   "/clanky",
   "/podklady-k-uveru-pro-sro",
   "/uver-pro-osvc",

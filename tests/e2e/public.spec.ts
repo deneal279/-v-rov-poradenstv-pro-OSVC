@@ -174,4 +174,76 @@ test.describe("kalkulačka", () => {
     await expect(page.getByText("Pomáháme jen s podnikatelskými úvěry")).toBeVisible();
     await expect(page.getByRole("link", { name: "Připravit podklady zdarma" })).toHaveCount(0);
   });
+
+  test("simulátor Co kdyby přepočítá splátku a nabídne poskytovatele", async ({ page }) => {
+    await fill(page);
+    await page.getByRole("button", { name: "Zobrazit výsledek" }).click();
+    const sim = page.getByRole("region", { name: /Co kdyby/ });
+    await expect(sim).toBeVisible();
+    const payment = sim.getByTestId("simulator-splatka");
+    const before = await payment.innerText();
+    await sim.getByRole("slider", { name: "Výše úvěru" }).fill("3000000");
+    await expect(payment).not.toHaveText(before);
+    await expect(sim.getByRole("slider", { name: "Výše úvěru" })).toHaveAttribute(
+      "aria-valuetext",
+      /3\s000\s000\sKč/,
+    );
+    // Delší splatnost = nižší splátka.
+    const atFive = await payment.innerText();
+    await sim.getByRole("slider", { name: "Doba splácení" }).fill("120");
+    const toNumber = (t: string) => Number(t.replace(/\D/g, ""));
+    await expect
+      .poll(async () => toNumber(await payment.innerText()))
+      .toBeLessThan(toNumber(atFive));
+    await expect(sim.getByTestId("simulator-verdikt")).toBeVisible();
+
+    const who = page.getByRole("region", { name: "Kdo by vás mohl financovat" });
+    await expect(
+      who.getByTestId("kdo-financuje-seznam").getByRole("listitem").first(),
+    ).toBeVisible();
+    await expect(who.getByRole("link", { name: /Celý přehled bank/ })).toHaveAttribute(
+      "href",
+      "/banky",
+    );
+    await expectNoAxeViolations(page);
+  });
+});
+
+test.describe("přehled bank", () => {
+  test("filtruje podle účelu a formy podnikání, ukazuje sazby a zkušenosti", async ({ page }) => {
+    await page.goto("/banky");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Banky a financování pro firmy" }),
+    ).toBeVisible();
+    const list = page.getByRole("list", { name: "Poskytovatelé" });
+    await expect(list.getByRole("article").first()).toBeVisible();
+    const total = await list.getByRole("article").count();
+    expect(total).toBeGreaterThan(1);
+    await expect(page.getByText(/\d+,\d–\d+,\d % p\. a\./).first()).toBeVisible();
+    await expect(page.getByText("Zkušenosti našich poradců").first()).toBeVisible();
+    // Interní poznámky a kritéria se nesmí dostat na veřejnou stránku.
+    await expect(page.getByText(/min_score|internal/i)).toHaveCount(0);
+
+    await page.getByRole("radio", { name: "Firemní vozidla" }).check({ force: true });
+    await page.getByRole("radio", { name: "OSVČ" }).check({ force: true });
+    await page.getByRole("radio", { name: "Déle než 3 roky" }).check({ force: true });
+    await expect(page.getByRole("status")).toContainText(/z \d+ poskytovatelů může odpovídat/);
+    await expect(page.getByText("Sedí na vaše zadání").first()).toBeVisible();
+    await page.getByRole("combobox", { name: "Seřadit" }).selectOption("sazba");
+    await page.getByRole("button", { name: "Zrušit filtr" }).click();
+    await expect(page.getByRole("status")).toContainText("poskytovatelů v přehledu");
+    await expectNoAxeViolations(page);
+  });
+
+  test("API vrací jen veřejné sloupce", async ({ request }) => {
+    const res = await request.get("/api/banky");
+    expect(res.ok()).toBe(true);
+    const { providers } = (await res.json()) as { providers: Record<string, unknown>[] };
+    expect(providers.length).toBeGreaterThan(0);
+    for (const p of providers) {
+      expect(Object.keys(p)).not.toEqual(expect.arrayContaining(["notes"]));
+      expect(p).not.toHaveProperty("minScore");
+      expect(p).not.toHaveProperty("notes");
+    }
+  });
 });

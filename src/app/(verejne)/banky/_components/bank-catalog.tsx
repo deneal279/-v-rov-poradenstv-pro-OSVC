@@ -28,6 +28,10 @@ import { MoneyInput } from "@/components/ui/money-input";
 
 const PURPOSES = LOAN_PURPOSES.filter((p) => p !== "osobni" && p !== "jine");
 
+type HistoryBand = "kratce" | "1-3" | "dlouho";
+/** Délka podnikání v pásmech → konzervativní počet měsíců pro párování. */
+const HISTORY_MONTHS: Record<HistoryBand, number> = { kratce: 6, "1-3": 12, dlouho: 36 };
+
 const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
   { value: "shoda", label: "Nejlepší shoda" },
   { value: "sazba", label: "Nejnižší sazba" },
@@ -66,9 +70,10 @@ export function BankCatalog({ providers }: { providers: PublicProvider[] }) {
   const [purpose, setPurpose] = React.useState<LoanPurpose | "">("");
   const [amount, setAmount] = React.useState<number | null>(null);
   const [osvc, setOsvc] = React.useState<"ano" | "ne" | "">("");
+  const [history, setHistory] = React.useState<HistoryBand | "">("");
   const [sort, setSort] = React.useState<CatalogSort>("shoda");
 
-  const filtered = purpose !== "" || amount !== null || osvc !== "";
+  const filtered = purpose !== "" || amount !== null || osvc !== "" || history !== "";
   const matches = React.useMemo(
     () =>
       sortMatches(
@@ -76,12 +81,12 @@ export function BankCatalog({ providers }: { providers: PublicProvider[] }) {
           purpose: purpose || null,
           amount,
           termMonths: null,
-          historyMonths: null,
+          historyMonths: history === "" ? null : HISTORY_MONTHS[history],
           isOsvc: osvc === "" ? null : osvc === "ano",
         }),
         sort,
       ),
-    [providers, purpose, amount, osvc, sort],
+    [providers, purpose, amount, osvc, history, sort],
   );
   const suitable = matches.filter((m) => m.fit !== "spis_ne").length;
 
@@ -104,6 +109,7 @@ export function BankCatalog({ providers }: { providers: PublicProvider[] }) {
     setPurpose("");
     setAmount(null);
     setOsvc("");
+    setHistory("");
   };
 
   return (
@@ -159,6 +165,18 @@ export function BankCatalog({ providers }: { providers: PublicProvider[] }) {
             onChange={setOsvc}
           />
         </div>
+        <ChoiceChips<HistoryBand>
+          name="banky-historie"
+          legend="Jak dlouho podnikáte"
+          options={[
+            { value: "", label: "Nezáleží" },
+            { value: "kratce", label: "Méně než rok" },
+            { value: "1-3", label: "1–3 roky" },
+            { value: "dlouho", label: "Déle než 3 roky" },
+          ]}
+          value={history}
+          onChange={setHistory}
+        />
       </section>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
