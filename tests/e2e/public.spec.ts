@@ -235,6 +235,21 @@ test.describe("přehled bank", () => {
     await expectNoAxeViolations(page);
   });
 
+  test("na mobilu se k přehledu dostanu přes menu v hlavičce", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/");
+    await page.locator('header summary[aria-label="Menu"]').click();
+    await page
+      .getByRole("navigation", { name: "Menu" })
+      .getByRole("link", { name: "Banky" })
+      .click();
+    await expect(page).toHaveURL(/\/banky$/);
+    await expect(page.locator("header details")).not.toHaveAttribute("open", "");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
+  });
+
   test("API vrací jen veřejné sloupce", async ({ request }) => {
     const res = await request.get("/api/banky");
     expect(res.ok()).toBe(true);

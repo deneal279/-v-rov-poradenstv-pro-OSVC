@@ -8,8 +8,8 @@ export function Logo({
   compactOnMobile = false,
 }: {
   className?: string;
-  /** V aplikaci na mobilu jen značka (šetří místo v hlavičce), název až od sm. */
-  compactOnMobile?: boolean;
+  /** Jen značka bez názvu: `true` do sm (aplikace), `"xs"` pod 360 px (veřejný web). */
+  compactOnMobile?: boolean | "xs";
 }) {
   return (
     <Link
@@ -31,7 +31,14 @@ export function Logo({
         />
         <circle cx="23" cy="12" r="2.2" className="fill-petrol-200" />
       </svg>
-      <span className={cn("text-[1.0625rem]", compactOnMobile && "sr-only sm:not-sr-only")}>
+      <span
+        className={cn(
+          "text-[1.0625rem]",
+          compactOnMobile === true && "sr-only sm:not-sr-only",
+          // Na velmi úzkých telefonech (< 360 px) jen značka, aby se vešlo menu a výzva.
+          compactOnMobile === "xs" && "max-[359px]:sr-only",
+        )}
+      >
         {site.name}
       </span>
     </Link>
