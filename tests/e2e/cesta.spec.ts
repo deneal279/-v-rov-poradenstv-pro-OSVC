@@ -19,8 +19,7 @@ test("celá cesta firmy a poradce", async ({ page, browser }) => {
     await page.getByLabel("Roční obrat").fill("9600000");
     await page.getByLabel("Zisk nebo základ daně", { exact: true }).fill("1200000");
     await page.getByLabel("Současné měsíční splátky").fill("38400");
-    await page.getByRole("combobox", { name: "Na co peníze potřebujete?" }).click();
-    await page.getByRole("option", { name: "Stroje a technologie" }).click();
+    await page.getByRole("radio", { name: "Stroje a technologie" }).check({ force: true });
     await page.getByRole("button", { name: "Zobrazit výsledek" }).click();
     await page
       .getByRole("region", { name: "Váš orientační výsledek" })
