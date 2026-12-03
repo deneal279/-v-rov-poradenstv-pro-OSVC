@@ -219,6 +219,8 @@ Všechny v `src/components/ui/`, postavené na Radix primitivech (shadcn/ui konv
 | PurposeTiles | `../app/purpose-tiles.tsx` | Radio dlaždice účelu s ikonou (`has-checked:`), `fieldset` + `legend`; řízená (kalkulačka) i neřízená (průvodce) varianta, volitelně „Osobní potřeba“. |
 | ChoiceChips | `choice-chips.tsx` | Volba z 2–5 krátkých možností jako čipy (radio skupina, šipky), např. režim OSVČ, zajištění. |
 | CountUp | `count-up.tsx` | Naběhnutí čísla (ease-out 900 ms); SSR a čtečka vidí konečnou hodnotu. |
+| Karta poskytovatele | `(verejne)/banky/_components/bank-catalog.tsx` | Avatar s iniciálami, typ, štítek shody, sazba vpravo nahoře (velké číslo + „aktualizováno“), šedý blok faktů (4 sloupce / 2 na mobilu), citace „Zkušenosti našich poradců“ s levým pruhem, plusy (fajfka) a mínusy (pomlčka). |
+| Simulátor | `kalkulacka-uveru/_components/calculator-deep.tsx` | Nativní `input type=range` (výška 44 px, `aria-valuetext`), velké číslo splátky v měkké petrolejové ploše, měřák krytí se značkami „minimum“ a „pohodlí“, barva + slovní verdikt (nikdy jen barva). |
 | ProgressRing | `progress-ring.tsx` | Skóre 0–100, slovní úroveň (< 40 / 40–69 / ≥ 70), barva jen doplňuje text; `role="img"` s popisem. |
 | ProgressBar | `progress-bar.tsx` | `role="progressbar"` s hodnotou. |
 | StatCard | `stat-card.tsx` | Popisek, hodnota, nápověda, zdroj, InfoTooltip, stav (linka vlevo), načítání. |

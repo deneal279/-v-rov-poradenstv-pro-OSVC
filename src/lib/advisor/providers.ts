@@ -17,6 +17,15 @@ export type Provider = {
   allows_osvc: boolean;
   required_docs: string[];
   notes: string | null;
+  /** Veřejný přehled /banky – vše nepovinné, zveřejní se jen s public_visible. */
+  public_visible?: boolean;
+  rate_from?: number | null;
+  rate_to?: number | null;
+  rates_updated_on?: string | null;
+  processing_days?: number | null;
+  public_summary?: string | null;
+  pros?: string[];
+  cons?: string[];
 };
 
 export type CaseProfile = {

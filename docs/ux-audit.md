@@ -64,3 +64,5 @@ Automatický audit všech 24 obrazovek na šířkách 360–1440 px (přetékán
 | 21 | Poradce (mobil) | Šest řádků filtrů | ✅ |
 | 22 | Kalkulačka | Účel jako rozbalovací seznam (na rozdíl od průvodce) | ✅ dlaždice |
 | 23 | Kalkulačka | Chyběly údaje, které banka řeší (odpisy, historie, paušál, vlastní zdroje, zajištění, trend) | ✅ nepovinné zpřesnění |
+| 24 | Kalkulačka | Odhad bez možnosti „co kdyby“ – uživatel neví, jakou splátku unese | ✅ simulátor |
+| 25 | Web | Chyběl přehled, kdo firmám půjčuje a za kolik | ✅ `/banky` |

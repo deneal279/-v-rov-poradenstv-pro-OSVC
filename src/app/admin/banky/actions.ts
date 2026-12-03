@@ -18,6 +18,17 @@ const optNum = (min = 0, max = 1e10) =>
     )
     .transform((s) => (s === "" ? null : Number(s)));
 
+/** Jeden bod na řádek, nejvýš 6 bodů po 120 znacích. */
+const lines = z
+  .string()
+  .transform((s) =>
+    s
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.string().max(120, "Bod může mít nejvýš 120 znaků.")).max(6, "Nejvýš 6 bodů."));
+
 const schema = z
   .object({
     id: z.union([z.literal("").transform(() => null), z.string().uuid()]),
@@ -38,10 +49,29 @@ const schema = z
       .trim()
       .max(4000)
       .transform((s) => s || null),
+    public_visible: z.boolean(),
+    rate_from: optNum(0, 50),
+    rate_to: optNum(0, 50),
+    rates_updated_on: z.union([
+      z.literal("").transform(() => null),
+      z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Zadejte datum."),
+    ]),
+    processing_days: optNum(1, 365),
+    public_summary: z
+      .string()
+      .trim()
+      .max(600, "Nejvýš 600 znaků.")
+      .transform((s) => s || null),
+    pros: lines,
+    cons: lines,
   })
   .refine((v) => v.min_amount === null || v.max_amount === null || v.min_amount <= v.max_amount, {
     path: ["max_amount"],
     message: "Maximum musí být větší než minimum.",
+  })
+  .refine((v) => v.rate_from === null || v.rate_to === null || v.rate_from <= v.rate_to, {
+    path: ["rate_to"],
+    message: "Horní sazba musí být vyšší než dolní.",
   });
 
 export async function saveProviderAction(_: ProviderState, f: FormData): Promise<ProviderState> {
@@ -61,6 +91,14 @@ export async function saveProviderAction(_: ProviderState, f: FormData): Promise
     allows_osvc: f.get("allows_osvc") === "on",
     required_docs: f.getAll("required_docs").map(String),
     notes: String(f.get("notes") ?? ""),
+    public_visible: f.get("public_visible") === "on",
+    rate_from: String(f.get("rate_from") ?? ""),
+    rate_to: String(f.get("rate_to") ?? ""),
+    rates_updated_on: String(f.get("rates_updated_on") ?? ""),
+    processing_days: String(f.get("processing_days") ?? ""),
+    public_summary: String(f.get("public_summary") ?? ""),
+    pros: String(f.get("pros") ?? ""),
+    cons: String(f.get("cons") ?? ""),
   });
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -71,10 +109,13 @@ export async function saveProviderAction(_: ProviderState, f: FormData): Promise
     await saveProvider(session, {
       ...parsed.data,
       min_score: parsed.data.min_score === null ? null : Math.round(parsed.data.min_score),
+      processing_days:
+        parsed.data.processing_days === null ? null : Math.round(parsed.data.processing_days),
     });
   } catch {
     return { error: "Uložení se nepovedlo (název musí být jedinečný)." };
   }
   revalidatePath("/admin/banky");
+  revalidatePath("/banky");
   return { ok: `Uloženo: ${parsed.data.name}.` };
 }

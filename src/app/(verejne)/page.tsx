@@ -266,6 +266,104 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ---------- PŘEHLED BANK ---------- */}
+      <section
+        aria-labelledby="banky-title"
+        className="border-y border-border bg-surface py-16 sm:py-24"
+      >
+        <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+          <div className="flex flex-col gap-4">
+            <p className="text-sm font-bold tracking-wide text-primary uppercase">Novinka</p>
+            <h2
+              id="banky-title"
+              className="text-3xl font-extrabold tracking-display text-foreground sm:text-4xl"
+            >
+              Kdo půjčuje firmám a za kolik
+            </h2>
+            <p className="text-lg leading-8 text-neutral-700">
+              Přehled bank, leasingu a faktoringu na jednom místě: orientační sazby, od jaké částky
+              půjčují, jestli financují OSVČ, jak rychle vyřizují a co o nich víme z praxe.
+            </p>
+            <ul className="flex flex-col gap-2 text-[1.0625rem] text-neutral-800">
+              {[
+                "Filtr podle účelu, částky a délky podnikání",
+                "Zkušenosti našich poradců – plusy i na co si dát pozor",
+                "Pořadí určuje shoda s vaším zadáním a výše sazby",
+              ].map((item) => (
+                <li key={item} className="flex gap-2.5">
+                  <Check aria-hidden className="mt-1 size-5 shrink-0 text-success-700" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant="secondary" size="lg" className="mt-2 w-full sm:w-fit">
+              <Link href={routes.banks}>
+                Prohlédnout přehled bank <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <div aria-hidden className="relative">
+            <div className="absolute -inset-4 -z-0 rounded-3xl bg-gradient-to-br from-petrol-100 via-transparent to-coral-100 blur-2xl" />
+            <div className="relative flex flex-col gap-3 rounded-2xl border border-border bg-background p-4 shadow-lg sm:p-5">
+              <span className="w-fit rounded-full bg-warning-50 px-2.5 py-0.5 text-xs font-semibold text-warning-700">
+                Ilustrace
+              </span>
+              {[
+                {
+                  i: "BA",
+                  n: "Banka A",
+                  r: "5,9–7,8 %",
+                  t: "Sedí na zadání",
+                  c: "bg-petrol-100 text-petrol-800",
+                  ok: true,
+                },
+                {
+                  i: "BB",
+                  n: "Banka B",
+                  r: "6,4–8,9 %",
+                  t: "Sedí na zadání",
+                  c: "bg-coral-100 text-coral-800",
+                  ok: true,
+                },
+                {
+                  i: "LC",
+                  n: "Leasing C",
+                  r: "7,9–11,5 %",
+                  t: "Možná",
+                  c: "bg-info-50 text-info-700",
+                  ok: false,
+                },
+              ].map((row) => (
+                <div
+                  key={row.n}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3 sm:p-4"
+                >
+                  <span
+                    className={`grid size-10 shrink-0 place-items-center rounded-lg text-sm font-extrabold ${row.c}`}
+                  >
+                    {row.i}
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="font-bold text-foreground">{row.n}</span>
+                    <span
+                      className={`w-fit rounded-sm px-1.5 text-xs font-semibold ${row.ok ? "bg-success-50 text-success-700" : "bg-info-50 text-info-700"}`}
+                    >
+                      {row.t}
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-end">
+                    <span className="text-lg font-extrabold text-foreground tabular-nums">
+                      {row.r}
+                    </span>
+                    <span className="text-xs text-muted-foreground">p. a.</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ---------- PROČ ZDARMA ---------- */}
       <section
         id="proc-zdarma"

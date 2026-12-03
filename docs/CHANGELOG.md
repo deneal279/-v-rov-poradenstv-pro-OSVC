@@ -4,6 +4,17 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – přehled bank a kalkulačka do hloubky (2026-12-03)
+- Veřejná stránka `/banky` „Banky a financování pro firmy“: karty poskytovatelů s orientačním rozpětím sazeb (s datem ověření), výší, splatností, požadovanou délkou podnikání, OSVČ, obvyklou dobou vyřízení, produkty, „Zkušenosti našich poradců“ a body „Co oceňujeme / Na co si dát pozor“. Filtr podle účelu, částky, formy podnikání a délky podnikání; řazení podle shody, sazby nebo rychlosti. Prázdný stav, skeleton, upozornění „Ukázka – smyšlená data“ v demu. Odkaz v hlavičce, patičce a sitemap.
+- Migrace `20261203100000_verejny_prehled_bank.sql`: veřejné sloupce v `bank_providers` (zveřejnit, sazba od–do, datum ověření, dny vyřízení, veřejné shrnutí, plusy, mínusy) a funkce `public_bank_catalog()` – vrací jen zveřejněné aktivní řádky a jen veřejné sloupce (bez interních poznámek a min. skóre). Spouští ji jen server; anon/authenticated nemají právo ji volat. RLS test.
+- `GET /api/banky` – veřejný přehled (cache 5 min) pro párování v prohlížeči.
+- Kalkulačka: simulátor „Co kdyby“ – posuvníky výše a doby splácení, měsíční splátka v rozpětí sazeb, úroky celkem, kolik měsíčně zbude, měřák krytí splátek (DSCR) s verdiktem „Pohodlné / Na hraně / Příliš vysoká splátka“ a nejvyšší částka, kterou zisk unese (tlačítko „Nastavit tuto částku“). Deterministicky v `lib/scoring/simulator.ts`, sazby v `config.ts` → `simulatorRates`, `comfortDscr` [DOPLNIT s garantem]; verze výpočtu 2026-12-03.2.
+- Kalkulačka: „Kdo by vás mohl financovat“ – až 3 poskytovatelé z přehledu podle účelu, částky ze simulátoru, splatnosti, délky podnikání a OSVČ. Páruje se v prohlížeči, zadaná čísla nikam neodcházejí.
+- Administrace poskytovatelů: sekce „Veřejný přehled /banky“ (zveřejnit, sazby, datum ověření, vyřízení, veřejné shrnutí, plusy a mínusy – jeden bod na řádek).
+- Úvod: nová sekce „Kdo půjčuje firmám a za kolik“ s ilustrací přehledu.
+- Testy: unit (simulátor, formát sazeb, řazení), RLS (veřejná funkce), E2E (/banky, simulátor, API bez interních sloupců), axe na /banky.
+- `docs/obchodni-model.md` – možnosti výdělku a právní otázky k ověření.
+
 ### Přidáno – zpřesnění kalkulačky (2026-12-03)
 - Nepovinná sbalená sekce „Zpřesnit výpočet“ (5 povinných údajů zůstává, výsledek dál za minutu): rok zahájení podnikání, odpisy, režim OSVČ (skutečné výdaje / paušální výdaje / paušální daň), vlastní zdroje na investici (jen u strojů a nemovitostí), zajištění nemovitostí, obrat za předchozí rok.
 - Výpočet (deterministický, bez AI): odpisy se přičtou k zisku pro výpočet splátek; paušální daň počítá opatrněji; vlastní zdroje omezí investiční úvěr na (1 − minimální podíl) investice; zajištění nemovitostí zvedne strop podle obratu; krátká historie a výrazný pokles obratu ubírají body (podnikání < 12 měsíců = skóre nejvýš 39 a leasing na prvním místě).

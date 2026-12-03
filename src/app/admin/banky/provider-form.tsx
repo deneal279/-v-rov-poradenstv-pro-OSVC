@@ -57,6 +57,7 @@ export function ProviderForm({ provider }: { provider: Provider | null }) {
   const [state, action, pending] = useActionState<ProviderState, FormData>(saveProviderAction, {});
   const e = state.fieldErrors ?? {};
   const n = (v: number | null) => (v === null ? "" : String(v));
+  const dec = (v: number | null) => (v === null ? "" : String(v).replace(".", ","));
   return (
     <form
       // Ruční odeslání: React by po akci formulář vyprázdnil a při chybě by se ztratily vyplněné hodnoty.
@@ -155,9 +156,77 @@ export function ProviderForm({ provider }: { provider: Provider | null }) {
         options={DOC_TYPES.filter((t) => t !== "ostatni").map((t) => [t, docTypeLabels[t]])}
         selected={provider?.required_docs ?? []}
       />
-      <Field label="Poznámky pro poradce" optional>
+      <Field label="Poznámky pro poradce" optional hint="Interní – veřejnost je nikdy neuvidí.">
         <Textarea name="notes" defaultValue={provider?.notes ?? ""} rows={3} maxLength={4000} />
       </Field>
+      <fieldset className="flex flex-col gap-4 rounded-lg border border-border p-4">
+        <legend className="px-1 text-sm font-bold text-foreground">Veřejný přehled /banky</legend>
+        <label className="flex items-center gap-2 text-sm text-foreground">
+          <input
+            type="checkbox"
+            name="public_visible"
+            defaultChecked={provider?.public_visible ?? false}
+            className="size-4"
+          />
+          Zveřejnit v přehledu bank (jen aktivní poskytovatelé)
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Field label="Sazba od (% p. a.)" optional error={e.rate_from}>
+            <Input
+              name="rate_from"
+              inputMode="decimal"
+              defaultValue={dec(provider?.rate_from ?? null)}
+            />
+          </Field>
+          <Field label="Sazba do (% p. a.)" optional error={e.rate_to}>
+            <Input
+              name="rate_to"
+              inputMode="decimal"
+              defaultValue={dec(provider?.rate_to ?? null)}
+            />
+          </Field>
+          <Field label="Sazby ověřeny dne" optional error={e.rates_updated_on}>
+            <Input
+              name="rates_updated_on"
+              type="date"
+              defaultValue={provider?.rates_updated_on ?? ""}
+            />
+          </Field>
+          <Field label="Vyřízení obvykle (dny)" optional error={e.processing_days}>
+            <Input
+              name="processing_days"
+              inputMode="numeric"
+              defaultValue={n(provider?.processing_days ?? null)}
+            />
+          </Field>
+        </div>
+        <Field
+          label="Zkušenosti poradců (veřejné shrnutí)"
+          optional
+          error={e.public_summary}
+          hint="Věcně a ověřitelně, bez slibů. Nejvýš 600 znaků."
+        >
+          <Textarea
+            name="public_summary"
+            defaultValue={provider?.public_summary ?? ""}
+            rows={3}
+            maxLength={600}
+          />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Co oceňujeme" optional error={e.pros} hint="Jeden bod na řádek, nejvýš 6.">
+            <Textarea name="pros" defaultValue={(provider?.pros ?? []).join("\n")} rows={4} />
+          </Field>
+          <Field
+            label="Na co si dát pozor"
+            optional
+            error={e.cons}
+            hint="Jeden bod na řádek, nejvýš 6."
+          >
+            <Textarea name="cons" defaultValue={(provider?.cons ?? []).join("\n")} rows={4} />
+          </Field>
+        </div>
+      </fieldset>
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state.ok ? <Alert tone="success">{state.ok}</Alert> : null}
       <Button type="submit" disabled={pending} className="w-fit">
