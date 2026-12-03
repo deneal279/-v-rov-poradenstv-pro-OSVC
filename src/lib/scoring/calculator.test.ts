@@ -166,7 +166,11 @@ describe("calculatorInputSchema", () => {
 describe("calculateReadiness – nepovinná zpřesnění", () => {
   const today = new Date(2026, 11, 3);
   const refined = (refine: CalculatorInput["refine"], input: Partial<CalculatorInput> = {}) => {
-    const result = calculateReadiness({ ...base, ...input, refine }, defaultCalculatorConfig, today);
+    const result = calculateReadiness(
+      { ...base, ...input, refine },
+      defaultCalculatorConfig,
+      today,
+    );
     if (result.kind !== "estimate") throw new Error("očekáván odhad");
     return result;
   };
