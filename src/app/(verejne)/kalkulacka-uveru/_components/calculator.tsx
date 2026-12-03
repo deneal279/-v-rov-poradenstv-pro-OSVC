@@ -303,10 +303,11 @@ export function Calculator() {
         </div>
       </form>
 
-      {result ? (
+      {result && input ? (
         <CalculatorResultView
           ref={setResultRef}
           result={result}
+          input={input}
           onSignupClick={handleSignupClick}
         />
       ) : null}

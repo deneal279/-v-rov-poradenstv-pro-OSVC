@@ -55,6 +55,9 @@ export type CalculatorResult =
         currentDscr: number | null;
         freeMonthlyCapacity: number;
         termMonths: number;
+        /** Roční zisk, ze kterého banka počítá splátky (po zpřesnění). */
+        annualCashProfit: number;
+        existingMonthlyPayments: number;
       };
     };
 
@@ -471,6 +474,8 @@ export function calculateReadiness(
       currentDscr,
       freeMonthlyCapacity: Math.round(freeMonthlyCapacity),
       termMonths,
+      annualCashProfit: Math.round(cashProfit),
+      existingMonthlyPayments: input.monthlyPayments,
     },
   };
 }

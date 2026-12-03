@@ -8,11 +8,13 @@ import { formatCzk, formatDecimal, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { defaultCalculatorConfig } from "@/lib/scoring/config";
 import type { CalculatorResult } from "@/lib/scoring/calculator";
+import type { CalculatorInput } from "@/lib/scoring/schema";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MoneyValue } from "@/components/ui/money-value";
 import { ProgressRing } from "@/components/ui/progress-ring";
+import { DeepDive } from "./calculator-deep";
 
 const levelText = {
   high: "Na úvěr jste dobře připraveni. S kompletními podklady máte dobrou výchozí pozici.",
@@ -31,8 +33,8 @@ const limitedByText = {
 
 export const CalculatorResultView = React.forwardRef<
   HTMLHeadingElement,
-  { result: CalculatorResult; onSignupClick: () => void }
->(function CalculatorResultView({ result, onSignupClick }, ref) {
+  { result: CalculatorResult; input: CalculatorInput; onSignupClick: () => void }
+>(function CalculatorResultView({ result, input, onSignupClick }, ref) {
   if (result.kind === "consumer") {
     return (
       <section aria-labelledby="vysledek-title" className="flex flex-col gap-4" aria-live="polite">
@@ -132,6 +134,20 @@ export const CalculatorResultView = React.forwardRef<
           ))}
         </ol>
       </div>
+
+      {result.metrics.annualCashProfit > 0 ? (
+        <DeepDive
+          // Nový výpočet = nové výchozí hodnoty posuvníků.
+          key={`${result.range?.max ?? 0}-${result.metrics.termMonths}-${result.metrics.annualCashProfit}-${result.metrics.existingMonthlyPayments}`}
+          input={input}
+          estimate={{
+            rangeMax: result.range?.max ?? null,
+            termMonths: result.metrics.termMonths,
+            annualCashProfit: result.metrics.annualCashProfit,
+            existingMonthlyPayments: result.metrics.existingMonthlyPayments,
+          }}
+        />
+      ) : null}
 
       <Alert tone="info" title="Orientační odhad, ne nabídka úvěru">
         Výsledek vychází jen z údajů, které jste zadali, a ze zjednodušených předpokladů. Není to

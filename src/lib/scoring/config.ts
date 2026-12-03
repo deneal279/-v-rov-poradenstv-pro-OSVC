@@ -77,6 +77,13 @@ export type CalculatorConfig = {
   goodTurnover: number;
   /** Hranice úrovní skóre. */
   levels: { high: number; medium: number };
+  /**
+   * Simulátor „Co kdyby“: rozpětí sazeb, ve kterém ukazujeme splátku (p. a.). NENÍ nabídka.
+   * [DOPLNIT s garantem – aktualizovat podle trhu]
+   */
+  simulatorRates: { low: number; high: number };
+  /** Krytí splátek (DSCR), od kterého splácení v simulátoru označíme za pohodlné. [DOPLNIT s garantem] */
+  comfortDscr: number;
   /** Nepovinná zpřesnění výpočtu. Všechny hodnoty jsou pracovní – [DOPLNIT s garantem]. */
   refinement: {
     /** Pod touto délkou podnikání (měsíce) banka bez zajištění obvykle nepůjčí. [DOPLNIT s garantem] */
@@ -105,9 +112,11 @@ export type CalculatorConfig = {
 };
 
 export const defaultCalculatorConfig: CalculatorConfig = {
-  version: "2026-12-03.1",
+  version: "2026-12-03.2",
   minDscr: 1.25,
   assumedAnnualRate: 0.075,
+  simulatorRates: { low: 0.06, high: 0.1 },
+  comfortDscr: 1.6,
   termMonths: {
     provoz: 36,
     stroje: 60,
