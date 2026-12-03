@@ -2,7 +2,10 @@ import "server-only";
 import type { Sql } from "../db/types";
 import { DEMO_IDS } from "./accounts";
 
-/** SMYŠLENÁ matice poskytovatelů – žádné skutečné banky. [DOPLNIT s garantem] */
+/**
+ * SMYŠLENÁ matice poskytovatelů – žádné skutečné banky, smyšlené sazby i zkušenosti.
+ * [DOPLNIT s garantem] skutečné poskytovatele, zdroj sazeb a souhlas se zveřejněním.
+ */
 const PROVIDERS = [
   {
     name: "Ukázková banka A",
@@ -17,6 +20,16 @@ const PROVIDERS = [
     osvc: true,
     docs: ["danove_priznani", "vysledovka", "rozvaha", "vypis_z_uctu"],
     notes: "Ukázka: preferuje firmy s historií 2+ roky.",
+    rate: [6.4, 8.9],
+    days: 15,
+    summary:
+      "Ukázka: velká univerzální banka. Nejnižší sazby pro stabilní firmy s historií, schvalování je důkladné a chce kompletní účetnictví.",
+    pros: [
+      "Nízké sazby pro zavedené firmy",
+      "Široká nabídka včetně kontokorentu",
+      "Dlouhá splatnost u nemovitostí",
+    ],
+    cons: ["Chce aspoň 2 roky historie", "Delší schvalování"],
   },
   {
     name: "Ukázková banka B",
@@ -31,34 +44,12 @@ const PROVIDERS = [
     osvc: true,
     docs: ["danove_priznani", "vypis_z_uctu"],
     notes: "Ukázka: spolupracuje se zárukami NRB.",
-  },
-  {
-    name: "Ukázkový leasing",
-    kind: "leasing",
-    products: ["leasing"],
-    purposes: ["stroje", "vozidla"],
-    min: 50_000,
-    max: 10_000_000,
-    term: 72,
-    hist: 6,
-    score: 35,
-    osvc: true,
-    docs: ["nabidka_faktura", "vypis_z_uctu"],
-    notes: "Ukázka: financuje i začínající firmy.",
-  },
-  {
-    name: "Ukázkový faktoring",
-    kind: "faktoring",
-    products: ["faktoring"],
-    purposes: ["provoz"],
-    min: 500_000,
-    max: 20_000_000,
-    term: 12,
-    hist: 12,
-    score: 50,
-    osvc: false,
-    docs: ["vysledovka", "rozvaha"],
-    notes: "Ukázka: jen firmy s fakturací firmám.",
+    rate: [7.2, 10.5],
+    days: 7,
+    summary:
+      "Ukázka: banka zaměřená na malé firmy a živnostníky. Rychlé vyřízení menších úvěrů, umí úvěry se státní zárukou.",
+    pros: ["Rychlé vyřízení", "Přívětivá k OSVČ", "Úvěry se zárukou NRB"],
+    cons: ["Strop 5 mil. Kč", "Vyšší sazby než velké banky"],
   },
   {
     name: "Ukázková banka C",
@@ -73,6 +64,52 @@ const PROVIDERS = [
     osvc: false,
     docs: ["danove_priznani", "vysledovka", "rozvaha", "prehled_uveru"],
     notes: "Ukázka: větší investice, přísnější.",
+    rate: [5.9, 7.8],
+    days: 25,
+    summary:
+      "Ukázka: banka pro větší investice do nemovitostí a technologií. Výborné sazby, ale přísné podmínky a jen pro obchodní společnosti.",
+    pros: ["Nejnižší sazby u velkých investic", "Splatnost až 20 let"],
+    cons: ["Jen s.r.o. a a.s.", "Aspoň 3 roky historie", "Od 2 mil. Kč"],
+  },
+  {
+    name: "Ukázkový leasing",
+    kind: "leasing",
+    products: ["leasing"],
+    purposes: ["stroje", "vozidla"],
+    min: 50_000,
+    max: 10_000_000,
+    term: 72,
+    hist: 6,
+    score: 35,
+    osvc: true,
+    docs: ["nabidka_faktura", "vypis_z_uctu"],
+    notes: "Ukázka: financuje i začínající firmy.",
+    rate: [7.9, 12.9],
+    days: 3,
+    summary:
+      "Ukázka: leasing strojů a vozidel. Předmět sám slouží jako zajištění, proto stačí kratší historie a méně dokladů.",
+    pros: ["I pro začínající firmy", "Vyřízení do pár dnů", "Minimum dokladů"],
+    cons: ["Jen stroje a vozidla", "Dražší než bankovní úvěr"],
+  },
+  {
+    name: "Ukázkový faktoring",
+    kind: "faktoring",
+    products: ["faktoring"],
+    purposes: ["provoz"],
+    min: 500_000,
+    max: 20_000_000,
+    term: 12,
+    hist: 12,
+    score: 50,
+    osvc: false,
+    docs: ["vysledovka", "rozvaha"],
+    notes: "Ukázka: jen firmy s fakturací firmám.",
+    rate: [8.5, 14],
+    days: 5,
+    summary:
+      "Ukázka: proplatí vystavené faktury dřív, než je odběratel zaplatí. Hodí se firmám s dlouhými splatnostmi faktur.",
+    pros: ["Peníze hned po vystavení faktury", "Roste s obratem"],
+    cons: ["Jen fakturace firmám", "Poplatky z každé faktury"],
   },
 ];
 
@@ -197,8 +234,9 @@ export async function seedAdvisorBoard(sql: Sql) {
   const providerIds: string[] = [];
   for (const p of PROVIDERS) {
     const [row] = await sql.query<{ id: string }>(
-      `insert into public.bank_providers (name, kind, products, purposes, min_amount, max_amount, max_term_months, min_history_months, min_score, allows_osvc, required_docs, notes)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) returning id`,
+      `insert into public.bank_providers (name, kind, products, purposes, min_amount, max_amount, max_term_months, min_history_months, min_score, allows_osvc, required_docs, notes,
+         public_visible, rate_from, rate_to, rates_updated_on, processing_days, public_summary, pros, cons)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, true, $13, $14, current_date - 3, $15, $16, $17, $18) returning id`,
       [
         p.name,
         p.kind,
@@ -212,6 +250,12 @@ export async function seedAdvisorBoard(sql: Sql) {
         p.osvc,
         p.docs,
         p.notes,
+        p.rate[0],
+        p.rate[1],
+        p.days,
+        p.summary,
+        p.pros,
+        p.cons,
       ],
     );
     providerIds.push(row.id);

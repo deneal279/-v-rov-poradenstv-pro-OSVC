@@ -13,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${site.url}${routes.banks}`,
+      lastModified: "2026-12-03",
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: `${site.url}${routes.articles}`,
       lastModified: updated,
       changeFrequency: "weekly",

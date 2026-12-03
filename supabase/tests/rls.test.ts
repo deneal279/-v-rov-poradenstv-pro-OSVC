@@ -1045,6 +1045,27 @@ describe("aplikace poradce", () => {
     ).toBe(1);
   });
 
+  it("veřejný katalog: jen zveřejněné řádky bez interních sloupců; anon ani firma tabulku nečtou", async () => {
+    await db.query(
+      "insert into public.bank_providers (name, kind, public_visible, rate_from, rate_to, notes, min_score) values ('Veřejná banka', 'banka', true, 6.5, 9, 'interní tajné', 70)",
+    );
+    // Funkci volá jen server (vlastník); anon ji spustit nesmí.
+    expect((await as(db, "anon", "select * from public.public_bank_catalog()")).error).toBeTruthy();
+    const rows = (
+      await db.query<Record<string, unknown>>("select * from public.public_bank_catalog()")
+    ).rows;
+    const names = rows.map((r) => r.name);
+    expect(names).toContain("Veřejná banka");
+    expect(names).not.toContain("Ukázková banka");
+    for (const r of rows) {
+      expect(r).not.toHaveProperty("notes");
+      expect(r).not.toHaveProperty("min_score");
+    }
+    const direct = await as(db, "anon", "select * from public.bank_providers");
+    expect(direct.error || direct.rows.length === 0).toBeTruthy();
+    expect(await count(firmA, "select * from public.bank_providers")).toBe(0);
+  });
+
   it("rozhodnutí o spotřebitelském účelu zapíše jen přiřazený poradce a nejde změnit", async () => {
     expect(
       (

@@ -6,6 +6,7 @@ import { Logo } from "./logo";
 const nav = [
   { href: "/#jak-to-funguje", label: "Jak to funguje" },
   { href: routes.calculator, label: "Kalkulačka" },
+  { href: routes.banks, label: "Banky" },
   { href: routes.articles, label: "Průvodci" },
   { href: routes.about, label: "Kdo jsme" },
 ];

@@ -33,6 +33,7 @@ export const site = {
 export const routes = {
   home: "/",
   calculator: "/kalkulacka-uveru",
+  banks: "/banky",
   articles: "/clanky",
   signup: "/registrace",
   about: "/kdo-jsme",

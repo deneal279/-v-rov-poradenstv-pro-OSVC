@@ -9,6 +9,7 @@ const columns = [
     title: "Služba",
     links: [
       { href: routes.calculator, label: "Kalkulačka úvěru" },
+      { href: routes.banks, label: "Banky a sazby" },
       { href: "/#jak-to-funguje", label: "Jak to funguje" },
       { href: "/#proc-zdarma", label: "Proč je to zdarma" },
       { href: "/#caste-dotazy", label: "Časté dotazy" },
