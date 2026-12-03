@@ -162,3 +162,113 @@ describe("calculatorInputSchema", () => {
     expect(result.error?.issues[0].path).toEqual(["profit"]);
   });
 });
+
+describe("calculateReadiness – nepovinná zpřesnění", () => {
+  const today = new Date(2026, 11, 3);
+  const refined = (refine: CalculatorInput["refine"], input: Partial<CalculatorInput> = {}) => {
+    const result = calculateReadiness({ ...base, ...input, refine }, defaultCalculatorConfig, today);
+    if (result.kind !== "estimate") throw new Error("očekáván odhad");
+    return result;
+  };
+
+  it("bez zpřesnění je výsledek stejný jako dřív a nemá srovnání", () => {
+    const plain = estimate();
+    const empty = refined({ foundedYear: null, depreciation: null, osvcMode: "", collateral: "" });
+    expect(empty.range).toEqual(plain.range);
+    expect(empty.score).toBe(plain.score);
+    expect(empty.baseline).toBeNull();
+    expect(empty.refinementEffects).toEqual([]);
+  });
+
+  it("odpisy zvýší prostor pro splátku (u firmy omezené ziskem)", () => {
+    const input = { profit: 600_000, monthlyPayments: 20_000 };
+    const plain = refined(undefined, input);
+    const withDep = refined({ depreciation: 400_000 }, input);
+    expect(plain.limitedBy).toBe("cashflow");
+    expect(withDep.range!.max).toBeGreaterThan(plain.range!.max);
+    expect(withDep.baseline?.rangeMax).toBe(plain.range!.max);
+    expect(withDep.refinementEffects.map((e) => e.id)).toContain("depreciation");
+  });
+
+  it("paušální daň: počítá opatrně s nižším ziskem", () => {
+    const input = { profit: 600_000, monthlyPayments: 0 };
+    const plain = refined(undefined, input);
+    const flat = refined({ osvcMode: "pausalni_dan" }, input);
+    expect(flat.range!.max).toBeLessThan(plain.range!.max);
+    expect(flat.refinementEffects[0]).toMatchObject({ id: "osvc", tone: "minus" });
+  });
+
+  it("paušální výdaje: zisk beze změny, jen vysvětlení", () => {
+    const plain = refined(undefined);
+    const lump = refined({ osvcMode: "pausal_vydaje" });
+    expect(lump.range).toEqual(plain.range);
+    expect(lump.refinementEffects[0]).toMatchObject({ id: "osvc", tone: "neutral" });
+  });
+
+  it("vlastní zdroje omezí investiční úvěr na 85 % investice", () => {
+    const result = refined({ ownFunds: 150_000 });
+    // 150 000 je 15 % investice 1 000 000 → úvěr nejvýš 850 000
+    expect(result.range!.max).toBe(850_000);
+    expect(result.limitedBy).toBe("ownFunds");
+    expect(result.recommendations.map((r) => r.id)).toContain("own-funds");
+  });
+
+  it("vlastní zdroje 0 u investice: úvěr nereálný", () => {
+    const result = refined({ ownFunds: 0 });
+    expect(result.feasible).toBe(false);
+    expect(result.limitedBy).toBe("ownFunds");
+  });
+
+  it("vlastní zdroje se u provozního úvěru neuplatní", () => {
+    const plain = refined(undefined, { purpose: "provoz" });
+    const result = refined({ ownFunds: 0 }, { purpose: "provoz" });
+    expect(result.range).toEqual(plain.range);
+  });
+
+  it("zajištění nemovitostí zvedne strop podle obratu", () => {
+    const input = { turnover: 2_000_000, profit: 600_000, monthlyPayments: 0 };
+    const plain = refined(undefined, input);
+    const secured = refined({ collateral: "nemovitost" }, input);
+    expect(plain.limitedBy).toBe("turnover");
+    expect(secured.range!.max).toBeGreaterThan(plain.range!.max);
+  });
+
+  it("podnikání kratší než rok: skóre nejvýš 39, doporučení a leasing", () => {
+    const result = refined({ foundedYear: 2026 });
+    expect(result.score).toBeLessThanOrEqual(39);
+    expect(result.recommendations[0].id).toBe("short-history");
+    expect(result.products[0]).toBe("Leasing");
+  });
+
+  it("krátká historie (1–2 roky) ubere body, dlouhá je plus", () => {
+    const plain = refined(undefined);
+    expect(refined({ foundedYear: 2025 }).score).toBe(plain.score - 10);
+    const long = refined({ foundedYear: 2015 });
+    expect(long.score).toBe(plain.score);
+    expect(long.refinementEffects[0]).toMatchObject({ id: "history", tone: "plus" });
+  });
+
+  it("výrazný pokles obratu ubere body a přidá doporučení", () => {
+    const plain = refined(undefined);
+    const falling = refined({ previousTurnover: 16_000_000 });
+    expect(falling.score).toBe(plain.score - 10);
+    expect(falling.recommendations.map((r) => r.id)).toContain("turnover-decline");
+    expect(refined({ previousTurnover: 10_000_000 }).refinementEffects[0]).toMatchObject({
+      id: "trend",
+      tone: "plus",
+    });
+  });
+
+  it("schéma: rok v budoucnosti a záporné částky odmítne, prázdná pole projdou", () => {
+    const ok = calculatorInputSchema.safeParse({
+      ...base,
+      refine: { foundedYear: null, depreciation: null, osvcMode: "", collateral: "" },
+    });
+    expect(ok.success).toBe(true);
+    const bad = calculatorInputSchema.safeParse({
+      ...base,
+      refine: { foundedYear: 3000, depreciation: -5 },
+    });
+    expect(bad.success).toBe(false);
+  });
+});

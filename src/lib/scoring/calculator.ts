@@ -1,5 +1,5 @@
 import { defaultCalculatorConfig, type CalculatorConfig, type LoanPurpose } from "./config";
-import type { CalculatorInput } from "./schema";
+import type { CalculatorInput, Refinement } from "./schema";
 
 export type ScoreLevel = "high" | "medium" | "low";
 
@@ -19,6 +19,15 @@ export type Recommendation = {
   href?: string;
 };
 
+export type LimitedBy = "cashflow" | "turnover" | "ownFunds" | "maximum" | "none";
+
+/** Co konkrétní zpřesnění udělalo s výsledkem – pro vysvětlení laikovi. */
+export type RefinementEffect = {
+  id: "history" | "depreciation" | "osvc" | "ownFunds" | "collateral" | "trend";
+  tone: "plus" | "minus" | "neutral";
+  text: string;
+};
+
 export type CalculatorResult =
   | {
       kind: "consumer";
@@ -32,7 +41,10 @@ export type CalculatorResult =
       feasible: boolean;
       range: { min: number; max: number } | null;
       /** Co výši omezuje nejvíc. */
-      limitedBy: "cashflow" | "turnover" | "maximum" | "none";
+      limitedBy: LimitedBy;
+      /** Výsledek bez zpřesnění (jen když nějaké bylo zadáno) – pro porovnání „co se změnilo“. */
+      baseline: { score: number; rangeMax: number | null } | null;
+      refinementEffects: RefinementEffect[];
       score: number;
       level: ScoreLevel;
       factors: ScoreFactor[];
@@ -105,9 +117,25 @@ const purposeDocs: Record<Exclude<LoanPurpose, "osobni">, { title: string; text:
  * Orientační výpočet úvěrové připravenosti. Čistá funkce – žádná AI, žádná síť.
  * Výsledek NENÍ nabídka ani příslib úvěru.
  */
+/** Bylo zadáno aspoň jedno zpřesnění? */
+export function hasRefinement(refine: Refinement | undefined): refine is Refinement {
+  if (!refine) return false;
+  return Object.values(refine).some(
+    (value) => value !== null && value !== undefined && value !== "",
+  );
+}
+
+const INVESTMENT_PURPOSES: Array<Exclude<LoanPurpose, "osobni">> = [
+  "stroje",
+  "vozidla",
+  "nemovitost",
+];
+
 export function calculateReadiness(
   input: CalculatorInput,
   config: CalculatorConfig = defaultCalculatorConfig,
+  /** Dnešek – jen kvůli délce podnikání (parametr kvůli testům, výpočet zůstává čistý). */
+  today: Date = new Date(),
 ): CalculatorResult {
   if (input.purpose === "osobni") {
     return {
@@ -123,24 +151,76 @@ export function calculateReadiness(
   const profit = Math.max(0, input.profit);
   const existingAnnual = input.monthlyPayments * 12;
   const termMonths = config.termMonths[purpose];
+  const rf = config.refinement;
+  const refine = hasRefinement(input.refine) ? input.refine : null;
+  const effects: RefinementEffect[] = [];
 
-  // 1) Kapacita splácet: zisk / minimální DSCR − stávající splátky.
-  const maxAnnualDebtService = profit / config.minDscr;
+  // 0) Zpřesnění: z čeho banka skutečně počítá splátky (zisk podle režimu OSVČ + odpisy).
+  const osvcFactor = refine?.osvcMode ? rf.osvcProfitFactor[refine.osvcMode] : 1;
+  const depreciation = refine?.depreciation ?? 0;
+  const cashProfit = profit * osvcFactor + depreciation * rf.depreciationAddBack;
+  if (refine?.osvcMode && osvcFactor < 1)
+    effects.push({
+      id: "osvc",
+      tone: "minus",
+      text: `U paušální daně banka zisk neověří z účetnictví, proto počítáme opatrně jen s ${Math.round(osvcFactor * 100)} % zadaného zisku.`,
+    });
+  else if (refine?.osvcMode === "pausal_vydaje")
+    effects.push({
+      id: "osvc",
+      tone: "neutral",
+      text: "U paušálních výdajů banka obvykle vychází ze základu daně v přiznání – počítáme se zadaným ziskem.",
+    });
+  if (depreciation > 0 && rf.depreciationAddBack > 0)
+    effects.push({
+      id: "depreciation",
+      tone: "plus",
+      text: "Odpisy nejsou skutečný výdaj peněz, banka je k zisku přičítá. Prostor pro splátku je proto vyšší.",
+    });
+
+  // 1) Kapacita splácet: peníze na splátky / minimální DSCR − stávající splátky.
+  const maxAnnualDebtService = cashProfit / config.minDscr;
   const freeAnnual = Math.max(0, maxAnnualDebtService - existingAnnual);
   const freeMonthlyCapacity = freeAnnual / 12;
   const byCashflow = annuityPrincipal(freeMonthlyCapacity, config.assumedAnnualRate, termMonths);
 
-  // 2) Strop podle obratu a maximum kalkulačky.
-  const byTurnover = turnover * config.turnoverCap[purpose];
-  const estimate = Math.min(byCashflow, byTurnover, config.maxLoanAmount);
+  // 2) Strop podle obratu (vyšší se zajištěním nemovitostí), vlastních zdrojů a maximum kalkulačky.
+  const collateralBoost = refine?.collateral === "nemovitost" ? rf.collateralTurnoverBoost : 1;
+  const byTurnover = turnover * config.turnoverCap[purpose] * collateralBoost;
+  if (refine?.collateral === "nemovitost")
+    effects.push({
+      id: "collateral",
+      tone: "plus",
+      text: "Zajištění nemovitostí snižuje riziko banky – strop podle obratu je vyšší.",
+    });
+  const ownFundsRequired =
+    refine?.ownFunds !== null &&
+    refine?.ownFunds !== undefined &&
+    rf.ownFundsPurposes.includes(purpose);
+  // Úvěr pokryje nejvýš (1 − podíl) investice; investice je nejvýš vlastní zdroje ÷ podíl.
+  const byOwnFunds = ownFundsRequired
+    ? ((refine!.ownFunds ?? 0) * (1 - rf.minOwnShare)) / rf.minOwnShare
+    : Infinity;
+  if (ownFundsRequired)
+    effects.push({
+      id: "ownFunds",
+      tone: (refine!.ownFunds ?? 0) > 0 ? "neutral" : "minus",
+      text:
+        (refine!.ownFunds ?? 0) > 0
+          ? `Banka obvykle chce aspoň ${Math.round(rf.minOwnShare * 100)} % investice z vlastních peněz – podle toho je strop úvěru.`
+          : `Bez vlastních zdrojů investiční úvěr banka obvykle nedá – chce aspoň ${Math.round(rf.minOwnShare * 100)} % investice z vlastních peněz.`,
+    });
 
-  let limitedBy: "cashflow" | "turnover" | "maximum" | "none" = "none";
+  const estimate = Math.min(byCashflow, byTurnover, byOwnFunds, config.maxLoanAmount);
+
+  let limitedBy: LimitedBy = "none";
   if (estimate > 0) {
     if (estimate === byCashflow) limitedBy = "cashflow";
+    else if (estimate === byOwnFunds) limitedBy = "ownFunds";
     else if (estimate === byTurnover) limitedBy = "turnover";
     else limitedBy = "maximum";
   } else {
-    limitedBy = "cashflow";
+    limitedBy = byOwnFunds === 0 ? "ownFunds" : "cashflow";
   }
 
   const floorTo = (value: number) => Math.floor(value / config.roundingStep) * config.roundingStep;
@@ -152,7 +232,7 @@ export function calculateReadiness(
   // 3) Skóre.
   const w = config.weights;
   const profitMargin = turnover > 0 ? profit / turnover : 0;
-  const currentDscr = existingAnnual > 0 ? profit / existingAnnual : null;
+  const currentDscr = existingAnnual > 0 ? cashProfit / existingAnnual : null;
   const hasValidIco = input.ico.trim().length === 8;
 
   const factors: ScoreFactor[] = [
@@ -196,8 +276,58 @@ export function calculateReadiness(
   ].map((factor) => ({ ...factor, points: Math.round(factor.points * 10) / 10 })) as ScoreFactor[];
 
   let score = Math.round(factors.reduce((sum, factor) => sum + factor.points, 0));
+
+  // Zpřesnění, která mění skóre: délka podnikání a vývoj obratu.
+  const historyMonths =
+    refine?.foundedYear !== null && refine?.foundedYear !== undefined
+      ? Math.max(0, (today.getFullYear() - refine.foundedYear) * 12 + today.getMonth())
+      : null;
+  const tooShortHistory = historyMonths !== null && historyMonths < rf.minHistoryMonths;
+  const shortHistory =
+    historyMonths !== null && !tooShortHistory && historyMonths < rf.shortHistoryMonths;
+  if (tooShortHistory)
+    effects.push({
+      id: "history",
+      tone: "minus",
+      text: "Podnikáte kratší dobu, než banky obvykle chtějí. Úvěr bez zajištění je teď málo pravděpodobný – zvažte leasing nebo záruku.",
+    });
+  else if (shortHistory) {
+    score -= rf.shortHistoryPenalty;
+    effects.push({
+      id: "history",
+      tone: "minus",
+      text: "Historie podnikání je zatím krátká, banka bude opatrnější.",
+    });
+  } else if (historyMonths !== null)
+    effects.push({
+      id: "history",
+      tone: "plus",
+      text: "Dostatečně dlouhá historie podnikání – to banky chtějí vidět.",
+    });
+
+  const previousTurnover = refine?.previousTurnover ?? null;
+  const turnoverChange =
+    previousTurnover && previousTurnover > 0 ? turnover / previousTurnover - 1 : null;
+  if (turnoverChange !== null && turnoverChange <= -rf.turnoverDeclineAlert) {
+    score -= rf.declinePenalty;
+    effects.push({
+      id: "trend",
+      tone: "minus",
+      text: `Obrat meziročně klesl o ${Math.round(-turnoverChange * 100)} %. Banka se bude ptát proč – připravte vysvětlení.`,
+    });
+  } else if (turnoverChange !== null && turnoverChange >= rf.turnoverGrowthNote)
+    effects.push({
+      id: "trend",
+      tone: "plus",
+      text: `Obrat meziročně vzrostl o ${Math.round(turnoverChange * 100)} % – růst banky vidí rády.`,
+    });
+  else if (turnoverChange !== null)
+    effects.push({ id: "trend", tone: "neutral", text: "Obrat je meziročně zhruba stabilní." });
+
+  score = Math.max(0, score);
   if (profit <= 0) score = Math.min(score, 25);
   if (!feasible) score = Math.min(score, 39);
+  if (tooShortHistory) score = Math.min(score, 39);
   const level = levelForScore(score, config);
 
   // 4) Doporučení – seřazená podle dopadu, vracíme 3.
@@ -254,6 +384,31 @@ export function calculateReadiness(
       href: "/zaruka-nrb-jak-na-to",
     });
   }
+  if (tooShortHistory) {
+    candidates.push({
+      id: "short-history",
+      priority: 98,
+      title: "Krátká historie podnikání",
+      text: "Banky obvykle chtějí aspoň jedno uzavřené účetní období. Mezitím pomůže leasing, záruka nebo zajištění – poradce poradí, co jde.",
+      href: "/zaruka-nrb-jak-na-to",
+    });
+  }
+  if (ownFundsRequired && limitedBy === "ownFunds") {
+    candidates.push({
+      id: "own-funds",
+      priority: 85,
+      title: "Výši teď omezují vlastní zdroje",
+      text: `Banka obvykle chce aspoň ${Math.round(rf.minOwnShare * 100)} % investice z vlastních peněz. Pomoct může záruka, dotace nebo zajištění jiným majetkem.`,
+    });
+  }
+  if (turnoverChange !== null && turnoverChange <= -rf.turnoverDeclineAlert) {
+    candidates.push({
+      id: "turnover-decline",
+      priority: 70,
+      title: "Vysvětlete pokles obratu",
+      text: "Připravte krátké vysvětlení (ztráta zakázky, sezóna, změna sortimentu) a letošní průběžná čísla, která ukážou, že se to otáčí.",
+    });
+  }
   if (!hasValidIco) {
     candidates.push({
       id: "ico",
@@ -286,6 +441,12 @@ export function calculateReadiness(
   const recommendations = candidates.sort((a, b) => b.priority - a.priority).slice(0, 3);
 
   const products = [...productsByPurpose[purpose]];
+  // Začínající firmě dá spíš leasing (předmět sám je zajištění) – dáme ho na první místo.
+  if (tooShortHistory && INVESTMENT_PURPOSES.includes(purpose)) {
+    const at = products.indexOf("Leasing");
+    if (at >= 0) products.splice(at, 1);
+    products.unshift("Leasing");
+  }
   if (feasible && (purpose === "stroje" || purpose === "nemovitost") && level !== "high") {
     products.push("Úvěr se zárukou");
   }
@@ -296,6 +457,10 @@ export function calculateReadiness(
     feasible,
     range,
     limitedBy,
+    baseline: refine
+      ? baselineOf(calculateReadiness({ ...input, refine: undefined }, config, today))
+      : null,
+    refinementEffects: effects,
     score,
     level,
     factors,
@@ -308,4 +473,9 @@ export function calculateReadiness(
       termMonths,
     },
   };
+}
+
+function baselineOf(result: CalculatorResult) {
+  if (result.kind !== "estimate") return null;
+  return { score: result.score, rangeMax: result.range?.max ?? null };
 }

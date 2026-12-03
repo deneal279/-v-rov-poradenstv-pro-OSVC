@@ -62,4 +62,5 @@ Automatický audit všech 24 obrazovek na šířkách 360–1440 px (přetékán
 | 19 | Dokumenty | Šedé neaktivní tlačítko, tři výzvy k nahrání najednou | ✅ |
 | 20 | Můj případ | Hotové kroky nevypadaly hotově, poradce bez rychlého kontaktu | ✅ (#14) |
 | 21 | Poradce (mobil) | Šest řádků filtrů | ✅ |
-| 22 | Kalkulačka | Účel jako rozbalovací seznam (na rozdíl od průvodce) | 🔜 sjednotit na dlaždice |
+| 22 | Kalkulačka | Účel jako rozbalovací seznam (na rozdíl od průvodce) | ✅ dlaždice |
+| 23 | Kalkulačka | Chyběly údaje, které banka řeší (odpisy, historie, paušál, vlastní zdroje, zajištění, trend) | ✅ nepovinné zpřesnění |

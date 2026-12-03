@@ -4,20 +4,24 @@ import * as React from "react";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { track } from "@/lib/analytics";
 import { calculateReadiness } from "@/lib/scoring/calculator";
-import { LOAN_PURPOSES, purposeLabels, type LoanPurpose } from "@/lib/scoring/config";
+import {
+  defaultCalculatorConfig,
+  osvcModeLabels,
+  OSVC_MODES,
+  type Collateral,
+  type LoanPurpose,
+  type OsvcMode,
+} from "@/lib/scoring/config";
 import type { CalculatorInput } from "@/lib/scoring/schema";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { IcoInput } from "@/components/ui/ico-input";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { MoneyInput } from "@/components/ui/money-input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { ChoiceChips } from "@/components/ui/choice-chips";
+import { PurposeTiles } from "@/components/app/purpose-tiles";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import dynamic from "next/dynamic";
 
 // Výsledek se načte až po odeslání – menší hydratace kalkulačky (TBT/INP).
@@ -32,6 +36,14 @@ type FormValues = {
   profit: number | null;
   monthlyPayments: number | null;
   purpose: LoanPurpose | "";
+  refine: {
+    foundedYear: number | null;
+    depreciation: number | null;
+    osvcMode: OsvcMode | "";
+    ownFunds: number | null;
+    collateral: Collateral | "";
+    previousTurnover: number | null;
+  };
 };
 
 const defaultValues: FormValues = {
@@ -40,7 +52,18 @@ const defaultValues: FormValues = {
   profit: null,
   monthlyPayments: null,
   purpose: "",
+  refine: {
+    foundedYear: null,
+    depreciation: null,
+    osvcMode: "",
+    ownFunds: null,
+    collateral: "",
+    previousTurnover: null,
+  },
 };
+
+const OWN_FUNDS_PURPOSES: ReadonlyArray<string> =
+  defaultCalculatorConfig.refinement.ownFundsPurposes;
 
 export const CALCULATOR_STORAGE_KEY = "kalkulacka-vstupy";
 
@@ -234,26 +257,17 @@ export function Calculator() {
           control={control}
           name="purpose"
           render={({ field }) => (
-            <Field label="Na co peníze potřebujete?" error={errors.purpose?.message}>
-              <Select
-                value={field.value || undefined}
-                onValueChange={(value) => {
-                  field.onChange(value);
-                  field.onBlur();
-                }}
-              >
-                <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
-                  <SelectValue placeholder="Vyberte účel úvěru" />
-                </SelectTrigger>
-                <SelectContent>
-                  {LOAN_PURPOSES.map((purpose) => (
-                    <SelectItem key={purpose} value={purpose}>
-                      {purposeLabels[purpose]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
+            <PurposeTiles
+              ref={field.ref}
+              name="kalkulacka-ucel"
+              includePersonal
+              value={field.value}
+              onChange={(value) => {
+                field.onChange(value);
+                field.onBlur();
+              }}
+              error={errors.purpose?.message}
+            />
           )}
         />
 
@@ -277,6 +291,8 @@ export function Calculator() {
           )}
         />
 
+        <RefineSection control={control} errors={errors} purpose={values.purpose ?? ""} />
+
         <div className="flex flex-col gap-3 pt-2">
           <Button type="submit" size="lg" block>
             {submitted ? "Přepočítat" : "Zobrazit výsledek"}
@@ -295,5 +311,184 @@ export function Calculator() {
         />
       ) : null}
     </div>
+  );
+}
+
+const currentYear = new Date().getFullYear();
+
+/**
+ * Nepovinná zpřesnění: nic z toho není potřeba, ale každé pole přiblíží výsledek tomu, jak počítá
+ * banka. Sekce je sbalená, aby základní výpočet zůstal na minutu.
+ */
+function RefineSection({
+  control,
+  errors,
+  purpose,
+}: {
+  control: ReturnType<typeof useForm<FormValues, unknown, CalculatorInput>>["control"];
+  errors: ReturnType<typeof useForm<FormValues, unknown, CalculatorInput>>["formState"]["errors"];
+  purpose: string;
+}) {
+  const refineValues = useWatch({ control, name: "refine" });
+  const filled = Object.values(refineValues ?? {}).filter(
+    (v) => v !== null && v !== undefined && v !== "",
+  ).length;
+  const e = errors.refine ?? {};
+  return (
+    <details className="group rounded-lg border border-border bg-surface-muted/60 open:bg-surface [&_summary::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-3.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-petrol-50 text-primary">
+          <SlidersHorizontal aria-hidden className="size-4.5" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-semibold text-foreground">
+            Zpřesnit výpočet <span className="font-normal text-muted-foreground">(nepovinné)</span>
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {filled
+              ? `Vyplněno ${filled} z 6 – výsledek je přesnější`
+              : "Odpisy, délka podnikání, vlastní zdroje… počítáme pak víc jako banka"}
+          </span>
+        </span>
+        <ChevronDown
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="flex flex-col gap-6 border-t border-border px-4 pt-5 pb-5 sm:px-5">
+        <Controller
+          control={control}
+          name="refine.foundedYear"
+          render={({ field }) => (
+            <Field
+              label="Rok, kdy jste začali podnikat"
+              optional
+              hint="Banky obvykle chtějí aspoň jeden uzavřený rok podnikání."
+              error={e.foundedYear?.message}
+            >
+              <Input
+                ref={field.ref}
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={4}
+                placeholder={`např. ${currentYear - 6}`}
+                value={field.value ?? ""}
+                onChange={(event) => {
+                  const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
+                  field.onChange(digits ? Number(digits) : null);
+                }}
+                onBlur={field.onBlur}
+                className="max-w-40 nums"
+              />
+            </Field>
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="refine.depreciation"
+          render={({ field }) => (
+            <Field
+              label="Odpisy za stejný rok"
+              optional
+              hint="Najdete ve výkazu zisku a ztráty nebo v přiznání. Banka je k zisku přičítá."
+              error={e.depreciation?.message}
+              labelAddon={
+                <InfoTooltip term="Odpisy">
+                  Odpisy rozpouštějí cenu strojů, aut nebo budov do nákladů na několik let. Snižují
+                  zisk, ale nejsou to peníze, které v daném roce z firmy odešly – proto s nimi banka
+                  počítá jako s penězi na splátky.
+                </InfoTooltip>
+              }
+            >
+              <MoneyInput
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
+            </Field>
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="refine.osvcMode"
+          render={({ field }) => (
+            <ChoiceChips<OsvcMode>
+              name="kalkulacka-osvc"
+              legend="Jste OSVČ? Jak danit?"
+              hint="Banka podle toho čte zisk z přiznání."
+              options={[
+                { value: "", label: "Nejsem OSVČ" },
+                ...OSVC_MODES.map((mode) => ({ value: mode, label: osvcModeLabels[mode] })),
+              ]}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+
+        {OWN_FUNDS_PURPOSES.includes(purpose) ? (
+          <Controller
+            control={control}
+            name="refine.ownFunds"
+            render={({ field }) => (
+              <Field
+                label="Kolik do investice dáte z vlastního"
+                optional
+                hint="Peníze na účtu nebo vklad společníků. U investic je banka obvykle chce vidět."
+                error={e.ownFunds?.message}
+              >
+                <MoneyInput
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              </Field>
+            )}
+          />
+        ) : null}
+
+        <Controller
+          control={control}
+          name="refine.collateral"
+          render={({ field }) => (
+            <ChoiceChips<Collateral>
+              name="kalkulacka-zajisteni"
+              legend="Můžete úvěr zajistit nemovitostí?"
+              hint="Například provozovnou nebo pozemkem. Zajištění zvyšuje částku, kterou banka půjčí."
+              options={[
+                { value: "nemovitost", label: "Ano" },
+                { value: "zadne", label: "Ne" },
+              ]}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="refine.previousTurnover"
+          render={({ field }) => (
+            <Field
+              label="Obrat za předchozí rok"
+              optional
+              hint="Rok před tím, který jste zadali nahoře. Banka sleduje, jestli firma roste."
+              error={e.previousTurnover?.message}
+            >
+              <MoneyInput
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
+              />
+            </Field>
+          )}
+        />
+      </div>
+    </details>
   );
 }

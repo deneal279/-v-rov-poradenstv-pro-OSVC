@@ -216,7 +216,8 @@ Všechny v `src/components/ui/`, postavené na Radix primitivech (shadcn/ui konv
 | FileDropzone, UploadItem | `file-dropzone.tsx` | Hlavní ovládání tlačítkem (na mobilu i fotoaparát), drag & drop jen bonus; kontrola typu a velikosti s lidskou hláškou. `UploadItem`: nahrávání (průběh) → čtení → hotovo / chyba (zkusit znovu). |
 | Stepper | `stepper.tsx` | „Krok X z Y · Název“ + „Dál: …“ (princip 3), segmentová lišta; od `md` seznam kroků; `aria-current="step"`. |
 | WizardRoadmap | `../app/wizard-roadmap.tsx` | Roadmapa průvodce firmy (nahrazuje Stepper v průvodci): tečky + čára, mobil vodorovně, od `lg` svisle a sticky s popisem kroků. Animované „projetí“ čáry z předchozího kroku (420 ms na úsek, `sessionStorage`), hotové kroky jsou odkazy zpět, aktuální pulzuje; bez animace při `prefers-reduced-motion`. |
-| PurposeTiles | `firma/pruvodce/ucel/purpose-form.tsx` | Radio dlaždice s ikonou (`has-checked:`), `fieldset` + `legend`; rychlé volby částky jako `aria-pressed` čipy. |
+| PurposeTiles | `../app/purpose-tiles.tsx` | Radio dlaždice účelu s ikonou (`has-checked:`), `fieldset` + `legend`; řízená (kalkulačka) i neřízená (průvodce) varianta, volitelně „Osobní potřeba“. |
+| ChoiceChips | `choice-chips.tsx` | Volba z 2–5 krátkých možností jako čipy (radio skupina, šipky), např. režim OSVČ, zajištění. |
 | CountUp | `count-up.tsx` | Naběhnutí čísla (ease-out 900 ms); SSR a čtečka vidí konečnou hodnotu. |
 | ProgressRing | `progress-ring.tsx` | Skóre 0–100, slovní úroveň (< 40 / 40–69 / ≥ 70), barva jen doplňuje text; `role="img"` s popisem. |
 | ProgressBar | `progress-bar.tsx` | `role="progressbar"` s hodnotou. |

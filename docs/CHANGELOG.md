@@ -4,6 +4,13 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – zpřesnění kalkulačky (2026-12-03)
+- Nepovinná sbalená sekce „Zpřesnit výpočet“ (5 povinných údajů zůstává, výsledek dál za minutu): rok zahájení podnikání, odpisy, režim OSVČ (skutečné výdaje / paušální výdaje / paušální daň), vlastní zdroje na investici (jen u strojů a nemovitostí), zajištění nemovitostí, obrat za předchozí rok.
+- Výpočet (deterministický, bez AI): odpisy se přičtou k zisku pro výpočet splátek; paušální daň počítá opatrněji; vlastní zdroje omezí investiční úvěr na (1 − minimální podíl) investice; zajištění nemovitostí zvedne strop podle obratu; krátká historie a výrazný pokles obratu ubírají body (podnikání < 12 měsíců = skóre nejvýš 39 a leasing na prvním místě).
+- Výsledek ukazuje „Co zpřesnění změnilo“: skóre a horní hranici oproti výpočtu jen z povinných údajů a srozumitelné vysvětlení každého vlivu.
+- Výběr účelu v kalkulačce jako dlaždice (sdílená komponenta s průvodcem), nová komponenta `ChoiceChips`.
+- Všechny nové hranice jsou v `config.ts` → `refinement` s označením [DOPLNIT s garantem]; verze výpočtu 2026-12-03.1.
+
 ### Změněno – celková revize UI/UX (2026-12-03)
 - Kroužek skóre: písmo se přizpůsobí velikosti, u malých kroužků je slovní úroveň pod kroužkem (dříve přetékala přes čáru, např. v náhledu na úvodu).
 - Úvod: náhled výsledku se vejde i na úzké telefony (320 px), plovoucí notifikace „Výpis z účtu přečten“, druhé tlačítko v hero s obrysem.

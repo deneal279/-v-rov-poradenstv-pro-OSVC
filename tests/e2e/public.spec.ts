@@ -99,8 +99,7 @@ test.describe("kalkulačka", () => {
     await page.getByLabel("Roční obrat").fill("12000000");
     await page.getByLabel("Zisk nebo základ daně", { exact: true }).fill("1500000");
     await page.getByLabel("Současné měsíční splátky").fill("20000");
-    await page.getByRole("combobox", { name: "Na co peníze potřebujete?" }).click();
-    await page.getByRole("option", { name: "Stroje a technologie" }).click();
+    await page.getByRole("radio", { name: "Stroje a technologie" }).check({ force: true });
   }
 
   test("výsledek hned, bez registrace, s upozorněním a CTA; měří události", async ({ page }) => {
@@ -141,12 +140,36 @@ test.describe("kalkulačka", () => {
     await expect(page.getByLabel("Roční obrat")).toHaveAttribute("aria-invalid", "true");
   });
 
+  test("zpřesnění: odpisy a vlastní zdroje změní výsledek a vysvětlí proč", async ({ page }) => {
+    await page.getByLabel("Roční obrat").fill("12000000");
+    await page.getByLabel("Zisk nebo základ daně", { exact: true }).fill("600000");
+    await page.getByLabel("Současné měsíční splátky").fill("20000");
+    await page.getByRole("radio", { name: "Stroje a technologie" }).check({ force: true });
+    await page.getByText("Zpřesnit výpočet").click();
+    await page.getByLabel(/^Odpisy za stejný rok/).fill("400000");
+    await page.getByLabel(/^Rok, kdy jste začali podnikat/).fill("2015");
+    await page.getByRole("button", { name: "Zobrazit výsledek" }).click();
+
+    const result = page.getByRole("region", { name: "Váš orientační výsledek" });
+    const summary = result.getByRole("region", { name: "Co zpřesnění změnilo" });
+    await expect(summary).toBeVisible();
+    await expect(summary.getByText(/Odpisy nejsou skutečný výdaj/)).toBeVisible();
+    await expect(summary.getByText(/^\+[\d\s]+Kč$/)).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    // Vlastní zdroje se ptáme jen u investice; malá částka výši omezí.
+    await page.getByLabel(/^Kolik do investice dáte z vlastního/).fill("150000");
+    await expect(
+      result.getByText("Výši teď omezují hlavně vlastní zdroje na investici."),
+    ).toBeVisible();
+    await expect(result.getByTestId("rozpeti-kalkulacka")).toContainText("850 000 Kč");
+  });
+
   test("osobní účel → mimo službu", async ({ page }) => {
     await page.getByLabel("Roční obrat").fill("1000000");
     await page.getByLabel("Zisk nebo základ daně", { exact: true }).fill("300000");
     await page.getByLabel("Současné měsíční splátky").fill("0");
-    await page.getByRole("combobox", { name: "Na co peníze potřebujete?" }).click();
-    await page.getByRole("option", { name: /Osobní potřeba/ }).click();
+    await page.getByRole("radio", { name: /Osobní potřeba/ }).check({ force: true });
     await page.getByRole("button", { name: "Zobrazit výsledek" }).click();
     await expect(page.getByText("Pomáháme jen s podnikatelskými úvěry")).toBeVisible();
     await expect(page.getByRole("link", { name: "Připravit podklady zdarma" })).toHaveCount(0);

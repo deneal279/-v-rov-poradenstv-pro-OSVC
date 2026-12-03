@@ -18,6 +18,18 @@ export const LOAN_PURPOSES = [
 
 export type LoanPurpose = (typeof LOAN_PURPOSES)[number];
 
+/** Režim zdanění OSVČ – ovlivňuje, jak banka čte „zisk“ z přiznání. */
+export const OSVC_MODES = ["skutecne", "pausal_vydaje", "pausalni_dan"] as const;
+export type OsvcMode = (typeof OSVC_MODES)[number];
+export const osvcModeLabels: Record<OsvcMode, string> = {
+  skutecne: "Skutečné výdaje",
+  pausal_vydaje: "Paušální výdaje (procentem)",
+  pausalni_dan: "Paušální daň",
+};
+
+export const COLLATERAL_OPTIONS = ["nemovitost", "zadne"] as const;
+export type Collateral = (typeof COLLATERAL_OPTIONS)[number];
+
 export const purposeLabels: Record<LoanPurpose, string> = {
   provoz: "Provoz firmy (zásoby, mzdy, zakázky)",
   stroje: "Stroje a technologie",
@@ -65,10 +77,35 @@ export type CalculatorConfig = {
   goodTurnover: number;
   /** Hranice úrovní skóre. */
   levels: { high: number; medium: number };
+  /** Nepovinná zpřesnění výpočtu. Všechny hodnoty jsou pracovní – [DOPLNIT s garantem]. */
+  refinement: {
+    /** Pod touto délkou podnikání (měsíce) banka bez zajištění obvykle nepůjčí. [DOPLNIT s garantem] */
+    minHistoryMonths: number;
+    /** Do této délky podnikání je historie „krátká“ – banka je opatrnější. [DOPLNIT s garantem] */
+    shortHistoryMonths: number;
+    /** Kolik bodů skóre ubere krátká historie. */
+    shortHistoryPenalty: number;
+    /** Jakou část odpisů banka přičte k zisku při výpočtu splátek (0–1). [DOPLNIT s garantem] */
+    depreciationAddBack: number;
+    /** Jakou část zadaného zisku banka uzná podle režimu OSVČ (0–1). [DOPLNIT s garantem] */
+    osvcProfitFactor: Record<OsvcMode, number>;
+    /** Minimální podíl vlastních zdrojů na investici. [DOPLNIT s garantem] */
+    minOwnShare: number;
+    /** Účely, u kterých banka vlastní zdroje obvykle vyžaduje. [DOPLNIT s garantem] */
+    ownFundsPurposes: Array<Exclude<LoanPurpose, "osobni">>;
+    /** Násobitel stropu podle obratu při zajištění nemovitostí. [DOPLNIT s garantem] */
+    collateralTurnoverBoost: number;
+    /** Meziroční pokles obratu, od kterého banka zpozorní (0,15 = −15 %). [DOPLNIT s garantem] */
+    turnoverDeclineAlert: number;
+    /** Kolik bodů skóre ubere výrazný pokles obratu. */
+    declinePenalty: number;
+    /** Meziroční růst, který zmíníme jako silnou stránku. */
+    turnoverGrowthNote: number;
+  };
 };
 
 export const defaultCalculatorConfig: CalculatorConfig = {
-  version: "2026-11-30.1",
+  version: "2026-12-03.1",
   minDscr: 1.25,
   assumedAnnualRate: 0.075,
   termMonths: {
@@ -104,4 +141,17 @@ export const defaultCalculatorConfig: CalculatorConfig = {
   excellentDscr: 2.5,
   goodTurnover: 3_000_000,
   levels: { high: 70, medium: 40 },
+  refinement: {
+    minHistoryMonths: 12,
+    shortHistoryMonths: 24,
+    shortHistoryPenalty: 10,
+    depreciationAddBack: 1,
+    osvcProfitFactor: { skutecne: 1, pausal_vydaje: 1, pausalni_dan: 0.8 },
+    minOwnShare: 0.15,
+    ownFundsPurposes: ["stroje", "nemovitost"],
+    collateralTurnoverBoost: 1.5,
+    turnoverDeclineAlert: 0.15,
+    declinePenalty: 10,
+    turnoverGrowthNote: 0.1,
+  },
 };
