@@ -21,9 +21,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { Stepper } from "@/components/ui/stepper";
 import { Toaster } from "@/components/ui/toast";
-import { WIZARD_STEPS } from "../../_steps";
 import { Checklist } from "./_components/checklist";
 import { DocumentList } from "./_components/document-list";
 import { UploadProvider } from "./_components/upload-context";
@@ -187,7 +185,6 @@ async function Content() {
 export default function DocumentsPage() {
   return (
     <div className="container-page flex max-w-2xl flex-col gap-8 py-8 sm:py-12">
-      <Stepper steps={WIZARD_STEPS} current={3} />
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           Podklady pro banku

@@ -4,6 +4,17 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Změněno – UX audit (2026-12-03)
+- Roadmapa průvodce místo proužkového stepperu: tečky a čára, na desktopu svisle v levém sloupci s popisem kroků, animované „projetí“ čáry na další krok (respektuje omezení pohybu), hotové kroky klikatelné zpět.
+- Účel úvěru jako dlaždice s ikonami místo rozbalovacího seznamu; rychlé volby částky.
+- Skóre na výsledku naběhne od nuly souběžně s kruhem.
+- Kompaktní demo pruh na mobilu.
+- Celý audit a návrhy: `docs/ux-audit.md`.
+
+### Opraveno – UX audit
+- Stránka případu: krok „Výsledek hotový“ se zobrazoval jako nesplněný; po předání poradci se nabízelo „Připravit balíček“.
+- Demo data: zdvojený záznam historie a upozornění u předaných případů.
+
 ### Změněno – nový vizuální styl (2026-12-02)
 - Paleta Tyrkys + korál inspirovaná stylem Partners Banky (bez převzetí loga, ilustrací a textů): jasně tyrkysové tlačítka a velký tyrkysový blok na úvodu, korálová hlavní výzva v hlavičce, čistší neutrální šedé, větší zaoblení, extra tučné nadpisy. Stejné barvy v PDF balíčku a OG obrázcích.
 - Test kontrastu nově hlídá světlý i tmavý režim zvlášť (dříve hodnoty tmavého režimu přepisovaly světlé) a korálové barvy.

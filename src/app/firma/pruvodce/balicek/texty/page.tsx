@@ -6,8 +6,6 @@ import { ArrowLeft } from "lucide-react";
 import { requireSession } from "@/server/auth/session";
 import { ensureTexts, packageContext } from "@/server/services/package";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { Stepper } from "@/components/ui/stepper";
-import { WIZARD_STEPS } from "../../../_steps";
 import { TextsForm } from "./texts-form";
 
 export const metadata: Metadata = { title: "Texty do balíčku" };
@@ -33,7 +31,6 @@ async function Content() {
 export default function TextsPage() {
   return (
     <div className="container-page flex max-w-2xl flex-col gap-6 py-8 sm:py-12">
-      <Stepper steps={WIZARD_STEPS} current={5} nextHint="Dál: předání poradci" />
       <Link
         href="/firma/pruvodce/balicek"
         className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary underline underline-offset-2"

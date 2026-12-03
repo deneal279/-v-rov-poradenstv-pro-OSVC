@@ -37,7 +37,7 @@ async function firmAtDocuments(page: Page, purpose = "stroje") {
   await page.getByRole("button", { name: "Údaje sedí, pokračovat" }).click();
   await page.waitForURL(/\/firma\/pruvodce\/ucel$/);
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Na co peníze potřebujete?").selectOption(purpose);
+  await page.locator(`input[name="purpose"][value="${purpose}"]`).check({ force: true });
   await page
     .getByLabel("Popište to jednou dvěma větami")
     .fill("Nová pec, zvýší kapacitu pekárny o třetinu.");

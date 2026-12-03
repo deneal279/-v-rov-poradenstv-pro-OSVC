@@ -11,9 +11,12 @@ export function DemoBanner() {
     );
   if (!isDemo) return null;
   return (
-    <div className="bg-warning-50 px-4 py-2 text-center text-sm text-warning-700">
-      <strong>Demo režim:</strong> všechna data jsou smyšlená a po restartu serveru se smažou.
-      Nenahrávejte skutečné doklady.{" "}
+    <div className="bg-warning-50 px-4 py-1.5 text-center text-xs text-warning-700 sm:py-2 sm:text-sm">
+      <strong>Demo:</strong>{" "}
+      <span className="sm:hidden">smyšlená data, nenahrávejte skutečné doklady.</span>
+      <span className="hidden sm:inline">
+        všechna data jsou smyšlená a po restartu serveru se smažou. Nenahrávejte skutečné doklady.
+      </span>{" "}
       <Link href="/prihlaseni" className="font-semibold underline underline-offset-2">
         Demo účty
       </Link>

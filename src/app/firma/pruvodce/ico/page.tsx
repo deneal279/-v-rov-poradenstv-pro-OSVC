@@ -5,8 +5,6 @@ import { isDemo } from "@/server/config";
 import { requireSession } from "@/server/auth/session";
 import { firmState } from "@/server/services/firm";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { Stepper } from "@/components/ui/stepper";
-import { WIZARD_STEPS } from "../../_steps";
 import { IcoStep } from "./ico-step";
 
 export const metadata: Metadata = { title: "Krok 1: Firma" };
@@ -21,7 +19,6 @@ async function Content() {
 export default function IcoPage() {
   return (
     <div className="container-page flex max-w-xl flex-col gap-8 py-8 sm:py-12">
-      <Stepper steps={WIZARD_STEPS} current={1} />
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-extrabold tracking-display text-foreground">
           Která firma potřebuje úvěr?

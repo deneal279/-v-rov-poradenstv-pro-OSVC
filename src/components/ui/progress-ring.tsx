@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { CountUp } from "./count-up";
 
 export type ScoreLevel = "low" | "medium" | "high";
 
@@ -92,7 +93,7 @@ export function ProgressRing({
         className="absolute inset-0 flex flex-col items-center justify-center text-center"
       >
         <span className="text-4xl leading-none font-extrabold tracking-display text-foreground nums">
-          {clamped}
+          <CountUp value={clamped} />
           <span className="text-base font-semibold text-muted-foreground">/100</span>
         </span>
         <span className={cn("mt-1.5 max-w-[70%] text-xs leading-4 font-semibold", meta.text)}>

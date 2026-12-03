@@ -90,7 +90,8 @@ async function Content({ searchParams }: { searchParams: Promise<{ predano?: str
           </h2>
           <ol className="relative flex flex-col">
             {steps.map((step, i) => {
-              const done = reached.has(step) && i <= currentIndex;
+              // Vše před aktuálním stavem je hotové (i když případ některý krok v historii přeskočil).
+              const done = i < currentIndex;
               const current = step === status;
               const meta = caseStatusMeta[step];
               const at = reached.get(step);
@@ -200,13 +201,17 @@ async function Content({ searchParams }: { searchParams: Promise<{ predano?: str
                 <Download aria-hidden className="size-4" />
                 Verze {packages[0].version} z {formatDate(packages[0].created_at)}
               </a>
-            ) : (
+            ) : status === "vysledek" || status === "sber_podkladu" ? (
               <Link
                 href="/firma/pruvodce/balicek"
                 className="text-sm font-semibold text-primary underline underline-offset-2"
               >
                 Připravit balíček
               </Link>
+            ) : (
+              <p className="text-sm text-neutral-700">
+                Podklady už má poradce, balíček pro banku sestaví s vámi.
+              </p>
             )}
           </Card>
 

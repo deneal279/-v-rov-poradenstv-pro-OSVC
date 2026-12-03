@@ -248,7 +248,7 @@ export async function seedAdvisorBoard(sql: Sql) {
       [
         company.id,
         org.id,
-        c.status,
+        PATH[c.status][0],
         c.purpose,
         c.flag
           ? "Chci si koupit auto pro rodinu a občas ho použít na zakázky."
@@ -261,8 +261,10 @@ export async function seedAdvisorBoard(sql: Sql) {
         c.daysInStatus + 3,
       ],
     );
+    // Případ vzniká v prvním stavu cesty (ten zapíše do historie trigger), další kroky doplníme ručně.
     const steps = PATH[c.status];
     for (const [i, to] of steps.entries()) {
+      if (i === 0) continue;
       const daysAgo = c.daysInStatus + (steps.length - 1 - i) * 3;
       await sql.query(
         `insert into public.case_status_history (case_id, from_status, to_status, changed_by, reason, created_at)
@@ -283,6 +285,7 @@ export async function seedAdvisorBoard(sql: Sql) {
         ],
       );
     }
+    await sql.query("update public.cases set status = $2 where id = $1", [kase.id, c.status]);
     for (const [title, inDays] of c.tasks ?? [])
       await sql.query(
         "insert into public.case_tasks (case_id, title, due_on, assignee_id, created_by) values ($1, $2, current_date + $3::int, $4, $4)",

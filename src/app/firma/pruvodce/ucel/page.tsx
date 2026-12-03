@@ -5,8 +5,6 @@ import { LOAN_PURPOSES, type LoanPurpose } from "@/lib/scoring/config";
 import { requireSession } from "@/server/auth/session";
 import { firmState } from "@/server/services/firm";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { Stepper } from "@/components/ui/stepper";
-import { WIZARD_STEPS } from "../../_steps";
 import { PurposeForm } from "./purpose-form";
 
 export const metadata: Metadata = { title: "Krok 2: Účel" };
@@ -39,7 +37,6 @@ async function Content() {
 export default function PurposePage() {
   return (
     <div className="container-page flex max-w-xl flex-col gap-8 py-8 sm:py-12">
-      <Stepper steps={WIZARD_STEPS} current={2} />
       <h1 className="text-3xl font-extrabold tracking-display text-foreground">
         Na co a kolik potřebujete?
       </h1>

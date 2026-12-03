@@ -8,9 +8,7 @@ import { requireSession } from "@/server/auth/session";
 import { documentForReview } from "@/server/services/documents";
 import { Alert } from "@/components/ui/alert";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { Stepper } from "@/components/ui/stepper";
 import { Toaster } from "@/components/ui/toast";
-import { WIZARD_STEPS } from "../../../_steps";
 import { ReviewWorkspace } from "../_components/review-workspace";
 
 export const metadata: Metadata = { title: "Kontrola hodnot" };
@@ -77,7 +75,6 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
 export default function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="container-page flex max-w-6xl flex-col gap-6 py-8 sm:py-12">
-      <Stepper steps={WIZARD_STEPS} current={3} nextHint="Dál: zpět na seznam dokumentů" />
       <Link
         href="/firma/pruvodce/dokumenty"
         className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary underline underline-offset-2"

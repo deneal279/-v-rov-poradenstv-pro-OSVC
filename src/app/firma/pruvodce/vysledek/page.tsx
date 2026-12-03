@@ -30,8 +30,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { Stepper } from "@/components/ui/stepper";
-import { WIZARD_STEPS } from "../../_steps";
 
 export const metadata: Metadata = { title: "Krok 4: Výsledek" };
 
@@ -541,7 +539,6 @@ async function Content() {
 export default function ResultPage() {
   return (
     <div className="container-page flex max-w-4xl flex-col gap-8 py-8 sm:py-12">
-      <Stepper steps={WIZARD_STEPS} current={4} nextHint="Dál: balíček pro banku" />
       <Suspense
         fallback={
           <LoadingRegion label="Počítáme připravenost…">

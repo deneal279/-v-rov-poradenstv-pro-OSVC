@@ -88,7 +88,7 @@ test("bez potvrzených čísel výsledek nepočítá a pošle na dokumenty", asy
   await page.getByRole("button", { name: "Údaje sedí, pokračovat" }).click();
   await page.waitForURL(/\/firma\/pruvodce\/ucel$/);
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Na co peníze potřebujete?").selectOption("provoz");
+  await page.locator(`input[name="purpose"][value="provoz"]`).check({ force: true });
   await page.getByLabel("Popište to jednou dvěma větami").fill("Zásoby na sezónu.");
   await page.getByLabel("Kolik potřebujete?").fill("500000");
   await page.getByRole("button", { name: "Pokračovat k podkladům" }).click();

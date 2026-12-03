@@ -82,7 +82,7 @@ export async function seedDemo(db: Database) {
     );
     await sql.query(
       `insert into public.cases (company_id, organization_id, status, purpose_category, requested_amount, assigned_advisor_id, advisory_org_id, handed_over_at)
-       values ($1, $2, 'predano', 'stroje', 3000000, $3, $4, now() - interval '2 days')`,
+       values ($1, $2, 'vysledek', 'stroje', 3000000, $3, $4, now() - interval '2 days')`,
       [companyPetr.id, orgPetr, DEMO_IDS.lucie, DEMO_IDS.advisoryOrg],
     );
     await sql.query(
@@ -106,6 +106,11 @@ export async function seedDemo(db: Database) {
       "insert into public.case_status_history (case_id, from_status, to_status, changed_by, created_at) select id, 'vysledek', 'predano', $1, now() - interval '2 days' from public.cases where organization_id = $2",
       [DEMO_IDS.petr, orgPetr],
     );
+    // Případ vzniká ve stavu „výsledek“ (první záznam historie zapíše trigger) a předání je druhý krok –
+    // jinak by historie i upozornění firmy byly zdvojené.
+    await sql.query("update public.cases set status = 'predano' where organization_id = $1", [
+      orgPetr,
+    ]);
     await seedAdvisorBoard(sql);
     for (const user of [DEMO_IDS.petr, DEMO_IDS.tomas, DEMO_IDS.jana, DEMO_IDS.martina])
       await consent(user, "zpracovani_udaju", true, "10 days");

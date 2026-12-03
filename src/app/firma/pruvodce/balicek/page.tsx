@@ -20,8 +20,6 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { Stepper } from "@/components/ui/stepper";
-import { WIZARD_STEPS } from "../../_steps";
 import { HandoverForm } from "./handover-form";
 
 export const metadata: Metadata = { title: "Krok 5: Balíček pro banku" };
@@ -221,7 +219,6 @@ export default function PackagePage({
 }) {
   return (
     <div className="container-page flex max-w-4xl flex-col gap-8 py-8 sm:py-12">
-      <Stepper steps={WIZARD_STEPS} current={5} nextHint="Dál: předání poradci" />
       <Suspense
         fallback={
           <LoadingRegion label="Načítáme balíček…">

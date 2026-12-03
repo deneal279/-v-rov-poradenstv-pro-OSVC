@@ -64,7 +64,7 @@ test("s.r.o.: profil se zdroji, oprava údaje, kontroly, účel → dokumenty", 
   await page.waitForURL(/\/firma\/pruvodce\/ucel$/);
   await page.waitForLoadState("networkidle");
   await axe(page);
-  await page.getByLabel("Na co peníze potřebujete?").selectOption("stroje");
+  await page.locator(`input[name="purpose"][value="stroje"]`).check({ force: true });
   await page
     .getByLabel("Popište to jednou dvěma větami")
     .fill("Nová pec, zvýší kapacitu pekárny o třetinu.");
@@ -92,7 +92,7 @@ test("OSVČ v insolvenci: srozumitelné varování, tok přes daňové přiznán
   await page.getByRole("button", { name: "Údaje sedí, pokračovat" }).click();
   await page.waitForURL(/\/firma\/pruvodce\/ucel$/);
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Na co peníze potřebujete?").selectOption("jine");
+  await page.locator(`input[name="purpose"][value="jine"]`).check({ force: true });
   await page
     .getByLabel("Popište to jednou dvěma větami")
     .fill("Potřebuji peníze na dovolenou s rodinou.");
