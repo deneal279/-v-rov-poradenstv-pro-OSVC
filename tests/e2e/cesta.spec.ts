@@ -51,10 +51,7 @@ test("celá cesta firmy a poradce", async ({ page, browser }) => {
     await page.getByRole("button", { name: "Údaje sedí, pokračovat" }).click();
     await page.waitForURL(/\/firma\/pruvodce\/ucel$/);
     await page.waitForLoadState("networkidle");
-    await page
-      .getByLabel("Na co peníze potřebujete?")
-      .filter({ visible: true })
-      .selectOption("stroje");
+    await page.locator('input[name="purpose"][value="stroje"]').check({ force: true });
     await page
       .getByLabel("Popište to jednou dvěma větami")
       .fill("Nová etážová pec, zvýší kapacitu o třetinu.");
