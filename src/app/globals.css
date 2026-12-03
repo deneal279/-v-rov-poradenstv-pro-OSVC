@@ -189,6 +189,16 @@
       transform: scale(1) translateY(0);
     }
   }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   @keyframes slide-up {
     from {
       transform: translateY(100%);
@@ -297,6 +307,13 @@
 }
 
 @layer base {
+  /* Posuvné kontejnery jsou kotvou pro absolutní prvky (např. .sr-only popisky v tabulkách),
+     jinak by „utekly“ mimo a roztáhly stránku do šířky. Utility (sticky…) mají přednost. */
+  .overflow-x-auto,
+  .overflow-auto {
+    position: relative;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;

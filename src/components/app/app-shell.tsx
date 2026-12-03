@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { LogOut } from "lucide-react";
 import { getSession } from "@/server/auth/session";
 import { signOutAction } from "@/app/(prihlaseni)/actions";
 import { Logo } from "@/components/site/logo";
+import { NavLink } from "./nav-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,18 +33,20 @@ async function UserArea() {
   const session = await getSession();
   if (!session) return null;
   const nav = navByRole[session.role] ?? [];
+  // Dlouhá navigace (admin) se do hlavičky vejde až na širokém displeji.
+  const wide = nav.length > 3;
   return (
     <div className="flex min-w-0 items-center gap-1 sm:gap-3">
-      <nav aria-label="Aplikace" className="hidden sm:block">
+      <nav aria-label="Aplikace" className={wide ? "hidden xl:block" : "block"}>
         <ul className="flex gap-1">
           {nav.map((item) => (
             <li key={item.href}>
-              <Link
+              <NavLink
                 href={item.href}
-                className="rounded-md px-3 py-2 text-[0.9375rem] font-medium text-neutral-700 hover:bg-neutral-100 hover:text-foreground"
+                className="block rounded-md px-2.5 py-2.5 text-sm font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-100 hover:text-foreground sm:px-3 sm:text-[0.9375rem]"
               >
                 {item.label}
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>
@@ -66,18 +68,19 @@ async function MobileNav() {
   const session = await getSession();
   if (!session) return null;
   const nav = navByRole[session.role] ?? [];
-  if (nav.length < 2) return null;
+  // Krátká navigace je přímo v hlavičce; samostatný řádek jen pro dlouhou (admin).
+  if (nav.length <= 3) return null;
   return (
-    <nav aria-label="Aplikace (mobil)" className="border-t border-border sm:hidden">
+    <nav aria-label="Aplikace (mobil)" className="border-t border-border xl:hidden">
       <ul className="container-page flex gap-1 overflow-x-auto py-1.5">
         {nav.map((item) => (
           <li key={item.href}>
-            <Link
+            <NavLink
               href={item.href}
               className="block rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-neutral-700 hover:bg-neutral-100"
             >
               {item.label}
-            </Link>
+            </NavLink>
           </li>
         ))}
       </ul>
@@ -89,8 +92,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border bg-surface">
-        <div className="container-page flex h-16 items-center justify-between gap-4">
-          <Logo />
+        <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
+          <Logo compactOnMobile />
           <Suspense fallback={<Skeleton className="h-8 w-40" />}>
             <UserArea />
           </Suspense>

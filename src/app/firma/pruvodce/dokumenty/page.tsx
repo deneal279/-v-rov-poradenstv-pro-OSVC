@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Download, ExternalLink, FileSearch, ShieldCheck } from "lucide-react";
+import { ChevronDown, Download, ExternalLink, ShieldCheck } from "lucide-react";
 import { DEMO_SAMPLES } from "@/lib/documents/demo-samples";
 import { MAX_UPLOAD_BYTES } from "@/lib/documents/types";
+import { missingLabel } from "@/lib/documents/missing-label";
 import { formatCzk } from "@/lib/format";
 import { purposeLabels, type LoanPurpose } from "@/lib/scoring/config";
 import { isDemo } from "@/server/config";
@@ -18,7 +19,6 @@ import { Alert } from "@/components/ui/alert";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/toast";
@@ -45,6 +45,7 @@ async function Content() {
   const toReview = documents.filter(
     (d) => d.status === "ke_kontrole" || d.status === "nelze_precist",
   ).length;
+  const firstToReview = documents.find((d) => d.status === "ke_kontrole")?.id;
   const processing = documents.some((d) => d.status === "nahrano" || d.status === "zpracovava_se");
   const canCompute =
     toReview === 0 &&
@@ -66,7 +67,7 @@ async function Content() {
             <span className="nums">, {formatCzk(Number(state.activeCase.requested_amount))}</span>
           ) : null}
         </p>
-        <Card className="flex flex-col gap-3 p-5 sm:p-6">
+        <Card id="co-banka-potrebuje" className="flex scroll-mt-24 flex-col gap-3 p-5 sm:p-6">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-lg font-bold tracking-heading text-foreground">
               Co banka potřebuje
@@ -112,29 +113,38 @@ async function Content() {
           smazat.
         </p>
 
-        <section aria-labelledby="nahrane" className="flex flex-col gap-3">
-          <h2 id="nahrane" className="text-lg font-bold tracking-heading text-foreground">
+        <section
+          id="nahrane"
+          aria-labelledby="nahrane-title"
+          className="flex scroll-mt-24 flex-col gap-3"
+        >
+          <h2 id="nahrane-title" className="text-lg font-bold tracking-heading text-foreground">
             Nahrané dokumenty
           </h2>
           {documents.length === 0 ? (
-            <EmptyState
-              icon={FileSearch}
-              title="Zatím tu nic není"
-              description="Nahrajte první dokument. Čísla z něj přečteme za vás a vy je jen zkontrolujete."
-            />
+            // Výzva k nahrání je o kus výš – tady jen tichá informace, žádný druhý prázdný stav.
+            <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+              Zatím tu nic není. Nahrané dokumenty se objeví tady i se stavem čtení.
+            </p>
           ) : (
             <DocumentList documents={documents} editable={state.editable} />
           )}
         </section>
 
         {isDemo ? (
-          <Card className="flex flex-col gap-3 p-5">
-            <h2 className="font-bold text-foreground">Ukázka: vzorové dokumenty</h2>
-            <p className="text-sm text-muted-foreground">
+          <details className="group rounded-lg border border-border bg-surface p-5 [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md font-bold text-foreground">
+              <h2>Ukázka: vzorové dokumenty k vyzkoušení</h2>
+              <ChevronDown
+                aria-hidden
+                className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <p className="mt-3 text-sm text-muted-foreground">
               Smyšlené dokumenty pro vyzkoušení. Stáhněte si je a nahrajte zpět. Dva z nich obsahují
               škodlivou instrukci pro AI, jeden je podvržený soubor.
             </p>
-            <ul className="grid gap-1 sm:grid-cols-2">
+            <ul className="mt-3 grid gap-1 sm:grid-cols-2">
               {DEMO_SAMPLES.map((s) => (
                 <li key={s.name}>
                   <a
@@ -148,7 +158,7 @@ async function Content() {
                 </li>
               ))}
             </ul>
-          </Card>
+          </details>
         ) : null}
 
         <div className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t border-border bg-background/95 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
@@ -160,10 +170,27 @@ async function Content() {
             >
               Spočítat připravenost
             </Link>
-          ) : (
+          ) : processing && toReview === 0 ? (
             <Button size="lg" disabled aria-describedby="dalsi-krok">
-              Spočítat připravenost
+              Čteme dokumenty…
             </Button>
+          ) : toReview > 0 ? (
+            <Link
+              href={firstToReview ? `/firma/pruvodce/dokumenty/${firstToReview}` : "#nahrane"}
+              className={buttonVariants({ size: "lg" })}
+              aria-describedby="dalsi-krok"
+            >
+              {firstToReview ? "Zkontrolovat přečtená čísla" : "Vyřešit nečitelné dokumenty"}
+            </Link>
+          ) : (
+            // Místo šedého neaktivního tlačítka říkáme, co přesně chybí, a vedeme k tomu.
+            <a
+              href="#co-banka-potrebuje"
+              className={buttonVariants({ size: "lg", variant: "secondary" })}
+              aria-describedby="dalsi-krok"
+            >
+              {missingLabel(required.length - requiredDone)}
+            </a>
           )}
           <p id="dalsi-krok" className="text-sm text-muted-foreground">
             {toReview > 0

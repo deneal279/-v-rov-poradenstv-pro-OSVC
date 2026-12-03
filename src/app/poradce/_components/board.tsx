@@ -206,7 +206,7 @@ export function Board({
             onChange={(e) =>
               setFilter((f) => ({ ...f, column: e.target.value as BoardFilter["column"] }))
             }
-            className="h-10 rounded-md border border-border-strong bg-surface px-2 text-sm text-foreground"
+            className="h-10 min-w-0 flex-1 rounded-md border border-border-strong bg-surface px-2 text-sm text-foreground sm:flex-none"
           >
             <option value="vse">Všechny otevřené</option>
             {KANBAN_COLUMNS.map((c) => (
@@ -223,7 +223,7 @@ export function Board({
             id="ucel"
             value={filter.purpose ?? ""}
             onChange={(e) => setFilter((f) => ({ ...f, purpose: e.target.value || undefined }))}
-            className="h-10 rounded-md border border-border-strong bg-surface px-2 text-sm text-foreground"
+            className="h-10 min-w-0 flex-1 rounded-md border border-border-strong bg-surface px-2 text-sm text-foreground sm:flex-none"
           >
             <option value="">Každý účel</option>
             {Object.entries(purposeLabels)
@@ -268,15 +268,18 @@ export function Board({
               Tabulka
             </Button>
           </div>
-          <ShortcutsHelp
-            shortcuts={[
-              ["/", "Hledat"],
-              ["v", "Přepnout kanban / tabulka"],
-              ["o", "Jen případy po lhůtě"],
-              ["d", "Tmavý / světlý režim"],
-              ["?", "Tato nápověda"],
-            ]}
-          />
+          {/* Klávesové zkratky dávají smysl jen s klávesnicí – na dotykovém mobilu je neukazujeme. */}
+          <span className="hidden md:contents">
+            <ShortcutsHelp
+              shortcuts={[
+                ["/", "Hledat"],
+                ["v", "Přepnout kanban / tabulka"],
+                ["o", "Jen případy po lhůtě"],
+                ["d", "Tmavý / světlý režim"],
+                ["?", "Tato nápověda"],
+              ]}
+            />
+          </span>
           <ThemeToggle />
         </div>
       </div>

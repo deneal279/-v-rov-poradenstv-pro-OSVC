@@ -48,3 +48,18 @@ Stav: ✅ opraveno v této iteraci · 🔜 návrh k realizaci · 💡 nápad na 
 - **Zdravotní karta firmy**: tři ukazatele (marže, zadlužení, rezerva v měsících) se srovnáním s oborem [DOPLNIT zdroj benchmarků].
 - **Sdílení s účetní**: pozvánka pro účetní, která nahraje doklady za firmu (role s omezeným přístupem, RLS).
 - **Odhad dotací/záruk** (NRB) jako doplněk k úvěru – jen informačně, poradce rozhodne.
+
+## 5. Druhé kolo – celková revize (2026-12-03)
+
+Automatický audit všech 24 obrazovek na šířkách 360–1440 px (přetékání, ořez, vodorovné posouvání) + ruční revize.
+
+| # | Obrazovka | Problém | Stav |
+|---|---|---|---|
+| 15 | Úvod | Náhled výsledku širší než telefon 320–360 px, text „Dobře připraveno“ přetékal přes kroužek | ✅ |
+| 16 | Poradce, admin | Stránka se dala posouvat do strany (popisky pro čtečky mimo tabulku) | ✅ |
+| 17 | Admin (tablet) | Navigace se nevešla do hlavičky | ✅ |
+| 18 | Aplikace (mobil) | Hlavička na dva řádky, bez zvýraznění aktuální sekce | ✅ |
+| 19 | Dokumenty | Šedé neaktivní tlačítko, tři výzvy k nahrání najednou | ✅ |
+| 20 | Můj případ | Hotové kroky nevypadaly hotově, poradce bez rychlého kontaktu | ✅ (#14) |
+| 21 | Poradce (mobil) | Šest řádků filtrů | ✅ |
+| 22 | Kalkulačka | Účel jako rozbalovací seznam (na rozdíl od průvodce) | 🔜 sjednotit na dlaždice |

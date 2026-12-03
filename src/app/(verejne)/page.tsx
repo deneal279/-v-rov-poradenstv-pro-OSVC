@@ -98,7 +98,7 @@ export default function HomePage() {
       />
 
       {/* ---------- HERO ---------- */}
-      <section aria-labelledby="hero-title" className="bg-surface py-4 sm:py-6">
+      <section aria-labelledby="hero-title" className="overflow-x-clip bg-surface py-4 sm:py-6">
         <div className="container-page grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:gap-5">
           <div className="flex flex-col gap-6 rounded-xl bg-petrol-600 px-6 py-10 text-primary-foreground sm:px-10 sm:py-14 lg:px-14 lg:py-16">
             <p className="text-sm font-semibold text-petrol-50">Pro malé firmy a OSVČ · zdarma</p>
@@ -126,7 +126,7 @@ export default function HomePage() {
                 asChild
                 size="lg"
                 variant="ghost"
-                className="h-13 text-primary-foreground hover:bg-white/10"
+                className="h-13 border border-white/35 px-6 text-primary-foreground hover:bg-white/10"
               >
                 <Link href="#jak-to-funguje">Jak to funguje</Link>
               </Button>
@@ -142,7 +142,7 @@ export default function HomePage() {
               )}
             </ul>
           </div>
-          <div className="grid place-items-center rounded-xl bg-petrol-50 p-5 sm:p-8">
+          <div className="grid min-w-0 place-items-center rounded-xl bg-petrol-50 px-4 pt-6 pb-10 sm:p-8 sm:pb-12">
             <ProductPreview />
           </div>
         </div>

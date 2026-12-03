@@ -60,7 +60,7 @@ function Range({ r }: { r: AnalysisResult }) {
     );
   const req = r.capacity.requested;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col items-center gap-1.5 sm:items-start">
       <p className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
         Orientační výše úvěru
         <InfoTooltip term="Orientační výše úvěru">
@@ -83,8 +83,10 @@ function Range({ r }: { r: AnalysisResult }) {
       {req ? (
         <p
           className={cn(
-            "flex items-start gap-1.5 text-sm font-medium",
-            req.position === "nad" ? "text-warning-700" : "text-success-700",
+            "mt-1.5 inline-flex items-start gap-1.5 rounded-2xl px-3 py-1.5 text-left text-sm font-semibold",
+            req.position === "nad"
+              ? "bg-warning-50 text-warning-700"
+              : "bg-success-50 text-success-700",
           )}
         >
           {req.position === "nad" ? (

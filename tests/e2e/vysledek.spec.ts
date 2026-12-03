@@ -93,7 +93,7 @@ test("bez potvrzených čísel výsledek nepočítá a pošle na dokumenty", asy
   await page.getByLabel("Kolik potřebujete?").fill("500000");
   await page.getByRole("button", { name: "Pokračovat k podkladům" }).click();
   await page.waitForURL(/\/firma\/pruvodce\/dokumenty$/);
-  await expect(page.getByRole("button", { name: "Spočítat připravenost" })).toBeDisabled();
+  await expect(page.getByRole("link", { name: "Spočítat připravenost" })).toHaveCount(0);
   await page.goto("/firma/pruvodce/vysledek");
   await expect(page.getByText("Zatím nemáme potvrzená čísla")).toBeVisible();
   await expect(page.getByRole("link", { name: "Přejít na dokumenty" })).toBeVisible();

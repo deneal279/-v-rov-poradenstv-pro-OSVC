@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, Download, Mail, Phone, UserRound } from "lucide-react";
+import { Bell, Check, Download, Mail, Phone, UserRound } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { requireSession } from "@/server/auth/session";
@@ -116,13 +117,17 @@ async function Content({ searchParams }: { searchParams: Promise<{ predano?: str
                     className={cn(
                       "z-10 grid size-7 shrink-0 place-items-center rounded-full border-2 bg-surface",
                       current
-                        ? "border-primary bg-primary text-primary-foreground"
+                        ? "border-primary bg-primary text-primary-foreground ring-4 ring-petrol-100"
                         : done
-                          ? "border-primary text-primary"
+                          ? "border-primary bg-primary text-primary-foreground"
                           : "border-neutral-300 text-neutral-400",
                     )}
                   >
-                    <meta.icon className="size-3.5" />
+                    {done && !current ? (
+                      <Check className="size-3.5" strokeWidth={3} />
+                    ) : (
+                      <meta.icon className="size-3.5" />
+                    )}
                   </span>
                   <div className="flex flex-col gap-0.5 pt-0.5">
                     <p
@@ -159,26 +164,37 @@ async function Content({ searchParams }: { searchParams: Promise<{ predano?: str
               Váš poradce
             </h2>
             {overview.advisor ? (
-              <div className="flex flex-col gap-2 text-sm" data-testid="poradce">
-                <p className="font-semibold text-foreground">
-                  {overview.advisor.full_name ?? "Poradce"}
-                </p>
-                <a
-                  href={`mailto:${overview.advisor.email}`}
-                  className="inline-flex items-center gap-1.5 text-primary underline underline-offset-2"
-                >
-                  <Mail aria-hidden className="size-4" />
-                  {overview.advisor.email}
-                </a>
-                {overview.advisor.phone ? (
-                  <a
-                    href={`tel:${overview.advisor.phone.replace(/\s/g, "")}`}
-                    className="inline-flex items-center gap-1.5 text-primary underline underline-offset-2"
+              <div className="flex flex-col gap-4 text-sm" data-testid="poradce">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden
+                    className="grid size-12 shrink-0 place-items-center rounded-full bg-linear-to-br from-petrol-500 to-petrol-700 text-base font-extrabold text-primary-foreground"
                   >
-                    <Phone aria-hidden className="size-4" />
-                    {overview.advisor.phone}
+                    {initials(overview.advisor.full_name ?? overview.advisor.email)}
+                  </span>
+                  <div className="flex min-w-0 flex-col">
+                    <p className="font-semibold text-foreground">
+                      {overview.advisor.full_name ?? "Poradce"}
+                    </p>
+                    <p className="truncate text-muted-foreground">{overview.advisor.email}</p>
+                  </div>
+                </div>
+                <div className={cn("grid gap-2", overview.advisor.phone && "grid-cols-2")}>
+                  <a
+                    href={`mailto:${overview.advisor.email}`}
+                    className={buttonVariants({ variant: "secondary", size: "md" })}
+                  >
+                    <Mail aria-hidden /> Napsat
                   </a>
-                ) : null}
+                  {overview.advisor.phone ? (
+                    <a
+                      href={`tel:${overview.advisor.phone.replace(/\s/g, "")}`}
+                      className={buttonVariants({ variant: "secondary", size: "md" })}
+                    >
+                      <Phone aria-hidden /> Zavolat
+                    </a>
+                  ) : null}
+                </div>
               </div>
             ) : status === "vysledek" || status === "sber_podkladu" ? (
               <p className="text-sm text-neutral-700">
@@ -243,6 +259,15 @@ async function Content({ searchParams }: { searchParams: Promise<{ predano?: str
       </div>
     </div>
   );
+}
+
+/** „Lucie Králová“ → „LK“ (avatar bez fotky). */
+function initials(name: string) {
+  const parts = name
+    .replace(/@.*/, "")
+    .split(/[\s.]+/)
+    .filter(Boolean);
+  return (parts[0]?.[0] ?? "?").concat(parts[1]?.[0] ?? "").toUpperCase();
 }
 
 export default function CasePage({

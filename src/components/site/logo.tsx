@@ -3,7 +3,14 @@ import { site } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 /** Pracovní značka – [DOPLNIT] finální logo. */
-export function Logo({ className }: { className?: string }) {
+export function Logo({
+  className,
+  compactOnMobile = false,
+}: {
+  className?: string;
+  /** V aplikaci na mobilu jen značka (šetří místo v hlavičce), název až od sm. */
+  compactOnMobile?: boolean;
+}) {
   return (
     <Link
       href="/"
@@ -24,7 +31,9 @@ export function Logo({ className }: { className?: string }) {
         />
         <circle cx="23" cy="12" r="2.2" className="fill-petrol-200" />
       </svg>
-      <span className="text-[1.0625rem]">{site.name}</span>
+      <span className={cn("text-[1.0625rem]", compactOnMobile && "sr-only sm:not-sr-only")}>
+        {site.name}
+      </span>
     </Link>
   );
 }

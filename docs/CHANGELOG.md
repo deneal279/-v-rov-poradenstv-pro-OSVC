@@ -4,6 +4,19 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Změněno – celková revize UI/UX (2026-12-03)
+- Kroužek skóre: písmo se přizpůsobí velikosti, u malých kroužků je slovní úroveň pod kroužkem (dříve přetékala přes čáru, např. v náhledu na úvodu).
+- Úvod: náhled výsledku se vejde i na úzké telefony (320 px), plovoucí notifikace „Výpis z účtu přečten“, druhé tlačítko v hero s obrysem.
+- Mobilní hlavička aplikace na jeden řádek (značka + navigace + odhlášení), zvýraznění aktuální sekce (`aria-current="page"`).
+- Dokumenty: hlavní tlačítko místo šedého neaktivního stavu říká, co chybí („Nahrajte ještě 3 povinné dokumenty“, „Zkontrolovat přečtená čísla“) a vede k tomu; bez druhého prázdného stavu; vzorové dokumenty sbalené.
+- Výsledek: informace o požadované částce jako barevný štítek, zarovnání na mobilu.
+- Můj případ: hotové kroky časové osy s fajfkou, karta poradce s iniciálami a tlačítky Napsat / Zavolat.
+- Poradce: na mobilu kompaktní filtry, klávesové zkratky jen od tabletu.
+
+### Opraveno – celková revize UI/UX
+- Vodorovné posouvání stránky u poradce (mobil) a v administraci (mobil i tablet): skryté popisky pro čtečky v tabulkách „utíkaly“ mimo posuvný kontejner.
+- Administrace na tabletu: navigace se nevešla do hlavičky (teď samostatný řádek do 1280 px).
+
 ### Změněno – UX audit (2026-12-03)
 - Roadmapa průvodce místo proužkového stepperu: tečky a čára, na desktopu svisle v levém sloupci s popisem kroků, animované „projetí“ čáry na další krok (respektuje omezení pohybu), hotové kroky klikatelné zpět.
 - Účel úvěru jako dlaždice s ikonami místo rozbalovacího seznamu; rychlé volby částky.

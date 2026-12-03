@@ -51,55 +51,78 @@ export function ProgressRing({
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - clamped / 100);
 
+  // U malého kroužku se slovní úroveň do středu nevejde – patří pod něj.
+  const compact = size < 150;
+  const numberSize = Math.round(size * (compact ? 0.3 : 0.24));
+
   return (
-    <figure
-      className={cn("relative inline-grid place-items-center", className)}
-      style={{ width: size, height: size }}
-    >
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="-rotate-90"
-        role="img"
-        aria-label={`${label}: ${clamped} ze 100. ${caption ?? meta.label}.`}
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={strokeWidth}
-          className="stroke-neutral-100"
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          className={cn(
-            meta.stroke,
-            "animate-[ring-fill_var(--duration-slower)_var(--ease-standard)_both] transition-[stroke-dashoffset] duration-(--duration-slower) ease-(--ease-standard)",
+    <figure className={cn("inline-flex flex-col items-center gap-2", className)}>
+      <div className="relative grid place-items-center" style={{ width: size, height: size }}>
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="-rotate-90"
+          role="img"
+          aria-label={`${label}: ${clamped} ze 100. ${caption ?? meta.label}.`}
+        >
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            strokeWidth={strokeWidth}
+            className="stroke-neutral-100"
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            className={cn(
+              meta.stroke,
+              "animate-[ring-fill_var(--duration-slower)_var(--ease-standard)_both] transition-[stroke-dashoffset] duration-(--duration-slower) ease-(--ease-standard)",
+            )}
+            style={{ "--ring-from": `${circumference}px` } as React.CSSProperties}
+          />
+        </svg>
+        <div
+          aria-hidden
+          className="absolute flex flex-col items-center justify-center text-center"
+          style={{ inset: strokeWidth + 6 }}
+        >
+          <span
+            className="leading-none font-extrabold tracking-display text-foreground nums"
+            style={{ fontSize: numberSize }}
+          >
+            <CountUp value={clamped} />
+            <span
+              className="font-semibold text-muted-foreground"
+              style={{ fontSize: Math.max(11, Math.round(numberSize * 0.38)) }}
+            >
+              /100
+            </span>
+          </span>
+          {compact ? null : (
+            <span className={cn("mt-1.5 text-xs leading-4 font-semibold text-balance", meta.text)}>
+              {caption ?? meta.label}
+            </span>
           )}
-          style={{ "--ring-from": `${circumference}px` } as React.CSSProperties}
-        />
-      </svg>
-      <figcaption
-        aria-hidden
-        className="absolute inset-0 flex flex-col items-center justify-center text-center"
-      >
-        <span className="text-4xl leading-none font-extrabold tracking-display text-foreground nums">
-          <CountUp value={clamped} />
-          <span className="text-base font-semibold text-muted-foreground">/100</span>
-        </span>
-        <span className={cn("mt-1.5 max-w-[70%] text-xs leading-4 font-semibold", meta.text)}>
+        </div>
+      </div>
+      {compact ? (
+        <figcaption
+          aria-hidden
+          className={cn("text-center text-xs leading-4 font-semibold text-balance", meta.text)}
+          style={{ maxWidth: size + 16 }}
+        >
           {caption ?? meta.label}
-        </span>
-      </figcaption>
+        </figcaption>
+      ) : null}
     </figure>
   );
 }
