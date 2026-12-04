@@ -10,6 +10,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 - `GET /api/ares/[ico]`: platné IČO (kontrolní součet), limit 20 vyhledání za hodinu na IP, stejná cache (24 h, výpadek 5 min), limity odchozích dotazů a monitoring jako průvodce. Vrací jen veřejný výřez (`lib/registry/public-company.ts`) – bez DIČ a osob.
 - IČO se odešle jen po kliknutí na tlačítko; text pod formulářem to uvádí. Výpadek ARES kalkulačku nezastaví.
 - Testy: unit (veřejný výřez, rok vzniku), audit autorizace (nová veřejná trasa), E2E (firma, OSVČ, výpadek, axe).
+- ARES ověřen proti živé službě: opraveno čtení funkce statutára (`clenstvi.funkce`), normalizace mezer v názvu, další kódy právních forem. Ukázková IČO, která patřila skutečným firmám, nahrazena neexistujícími. Volba `DEMO_LIVE_ARES=true` – demo načte skutečný ARES pro libovolné IČO mimo ukázkové firmy.
 
 ### Přidáno – přehled bank a kalkulačka do hloubky (2026-12-03)
 - Veřejná stránka `/banky` „Banky a financování pro firmy“: karty poskytovatelů s orientačním rozpětím sazeb (s datem ověření), výší, splatností, požadovanou délkou podnikání, OSVČ, obvyklou dobou vyřízení, produkty, „Zkušenosti našich poradců“ a body „Co oceňujeme / Na co si dát pozor“. Filtr podle účelu, částky, formy podnikání a délky podnikání; řazení podle shody, sazby nebo rychlosti. Prázdný stav, skeleton, upozornění „Ukázka – smyšlená data“ v demu. Odkaz v hlavičce, patičce a sitemap.

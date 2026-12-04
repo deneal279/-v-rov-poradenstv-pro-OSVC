@@ -15,6 +15,20 @@ Tlačítko „Načíst údaje z ARES“ → `GET /api/ares/[ico]` → `lookupPub
 7. OSVČ: místo sbírky listin otázka na daňový režim → seznam podkladů přes daňová přiznání (u paušální daně výpisy a přehled příjmů).
 8. Krok 2: účel + krátký popis + částka. Deterministická pravidla (`src/lib/scoring/consumer-purpose.ts`) označí možný spotřebitelský účel → `cases.consumer_purpose_flag`, stav `k_posouzeni`, firma nepokračuje automaticky.
 
+## ARES – ověřeno živě 4. 12. 2026
+Z vývojového prostředí (povolený host `ares.gov.cz`) jsme zavolali skutečný ARES a odpovědi prohnali naším klientem:
+- `GET /ekonomicke-subjekty/{ico}` – pole `ico`, `obchodniJmeno`, `pravniForma` (kód), `sidlo.nazevObce` / `textovaAdresa`, `datumVzniku`, `datumZaniku`, `dic`, `czNace`, `seznamRegistraci.stavZdrojeVr` (`AKTIVNI` / `NEEXISTUJICI` / `HISTORICKY`) odpovídají parseru. ✅
+- Neexistující IČO → **HTTP 404** s tělem `{"kod":"NENALEZENO",…}` → `not_found`. ✅
+- `GET /ekonomicke-subjekty-vr/{ico}` – `zaznamy[].statutarniOrgany[].clenoveOrganu[]`; **funkce člena je v `clenstvi.funkce.nazev`** (ne `funkce.nazev`) – opraveno, starý tvar dál podporujeme. ✅
+- Název může obsahovat vícenásobné mezery – normalizujeme. ✅
+- Některé subjekty nemají `datumVzniku` (např. organizační složky státu) – kalkulačka pak rok nedoplní.
+- Doplněny kódy právních forem 325, 331, 801.
+- Node `fetch` za proxy vývojového prostředí potřebuje `NODE_USE_ENV_PROXY=1`; na Vercelu ne.
+- Ukázková IČO v demu jsou nově taková, která v ARES **neexistují** (45274649 a 12345679 patřila skutečným firmám → 45271003, 12345687).
+- `DEMO_LIVE_ARES=true`: demo pro IČO mimo ukázkové firmy volá skutečný ARES (ISIR a DPH zůstávají smyšlené).
+
+Zbývá [OVĚŘIT]: podmínky užití a limity ARES; kód právní formy OSVČ (101) na živém subjektu fyzické osoby.
+
 ## Ověření rozhraní – stav k 30. 11. 2026
 Oficiální dokumentace (ares.gov.cz, mf.gov.cz, mfcr.cz, justice.cz) **nebyla z vývojového prostředí dostupná** (síťová politika). Formáty jsem ověřil:
 - vyhledáním (existence služeb, limity MFČR citované třetími stranami),

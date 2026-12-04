@@ -648,7 +648,7 @@ const caseRows: CaseRow[] = [
   {
     id: "4",
     company: "Elektro Svoboda",
-    ico: "12345679",
+    ico: "12345687",
     amount: 650_000,
     score: 31,
     status: "k_posouzeni",
@@ -657,7 +657,7 @@ const caseRows: CaseRow[] = [
   {
     id: "5",
     company: "Kovo Horák a.s.",
-    ico: "45274649",
+    ico: "45271003",
     amount: 5_500_000,
     score: 84,
     status: "podano",

@@ -12,6 +12,8 @@ const optionalUrl = z.string().url().optional().or(z.literal(""));
 const base = z.object({
   APP_ENV: z.enum(APP_ENVS).default("development"),
   DEMO_MODE: z.enum(["true", "false"]).optional(),
+  /** V demu volat pro neukázková IČO skutečný ARES (veřejný registr). */
+  DEMO_LIVE_ARES: z.enum(["true", "false"]).optional(),
   MAX_UPLOAD_MB: z.coerce.number().min(1).max(50).optional(),
   ANTHROPIC_API_KEY: z.string().min(20).optional().or(z.literal("")),
   SENTRY_DSN: optionalUrl,

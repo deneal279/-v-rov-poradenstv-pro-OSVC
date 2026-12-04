@@ -7,9 +7,25 @@ import {
   vatXml,
 } from "./demo-fixtures";
 
-/** DEMO: falešný fetch, který odpovídá jako skutečné služby (včetně zpoždění a simulovaných výpadků). */
-export const demoRegistryFetch: typeof fetch = async (input, init) => {
+/**
+ * DEMO: falešný fetch, který odpovídá jako skutečné služby (včetně zpoždění a simulovaných výpadků).
+ * S DEMO_LIVE_ARES=true jde dotaz na ARES pro IČO mimo ukázkové firmy na skutečný ARES
+ * (veřejný registr) – v demu tak jde vyzkoušet i vlastní IČO. ISIR a DPH zůstávají smyšlené.
+ */
+export function createDemoRegistryFetch(
+  liveAres: typeof fetch | null = process.env.DEMO_LIVE_ARES === "true" ? fetch : null,
+): typeof fetch {
+  return (input, init) => demoFetch(input, init, liveAres);
+}
+
+async function demoFetch(
+  input: Parameters<typeof fetch>[0],
+  init: Parameters<typeof fetch>[1],
+  liveAres: typeof fetch | null,
+): Promise<Response> {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+  const live = url.match(/ekonomicke-subjekty(?:-vr)?\/(\d{8})$/);
+  if (liveAres && live && !DEMO_COMPANIES[live[1]!]) return liveAres(input, init);
   await new Promise((resolve) => setTimeout(resolve, 250 + Math.random() * 350));
   const json = (data: unknown, status = 200) =>
     new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
@@ -40,4 +56,7 @@ export const demoRegistryFetch: typeof fetch = async (input, init) => {
     return xml(vatXml(digits, company));
   }
   return new Response("Not Found", { status: 404 });
-};
+}
+
+/** Čistě smyšlený fetch (bez živého ARES) – pro testy. */
+export const demoRegistryFetch: typeof fetch = createDemoRegistryFetch(null);

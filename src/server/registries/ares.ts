@@ -86,7 +86,8 @@ export function parseAresSubject(json: unknown): AresSubject {
   const group = legalFormGroup(code);
   return {
     ico: String(s.ico).padStart(8, "0"),
-    name: s.obchodniJmeno,
+    // ARES občas vrací v názvu vícenásobné mezery (ověřeno 4. 12. 2026).
+    name: s.obchodniJmeno.replace(/\s+/g, " ").trim(),
     legalFormCode: code,
     legalForm: legalFormLabel(code),
     group,
@@ -109,6 +110,8 @@ type RawPerson = {
   };
   pravnickaOsoba?: { obchodniJmeno?: string; nazev?: string };
   funkce?: { nazev?: string } | string;
+  /** Živé ARES (4. 12. 2026) vrací funkci v clenstvi.funkce.nazev. */
+  clenstvi?: { funkce?: { nazev?: string } | string };
   datumVymazu?: string | null;
 };
 
@@ -140,7 +143,8 @@ export function parseAresVr(json: unknown): AresVr {
                 .filter(Boolean)
                 .join(" ")
             : (po?.obchodniJmeno ?? po?.nazev ?? "Neuvedeno");
-          const role = typeof m.funkce === "string" ? m.funkce : (m.funkce?.nazev ?? null);
+          const f = m.funkce ?? m.clenstvi?.funkce;
+          const role = typeof f === "string" ? f : (f?.nazev ?? null);
           return { name, role, isCompany: !fo && Boolean(po) };
         }),
     }))

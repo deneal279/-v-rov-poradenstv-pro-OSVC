@@ -73,7 +73,7 @@ export function IcoStep({ demo }: { demo: boolean }) {
           label="IČO vaší firmy"
           hint={
             demo
-              ? "Demo: 25596641 (s.r.o.), 45274649 (a.s., nespolehlivý plátce DPH, výpadek ISIR), 11111127 (OSVČ v insolvenci), 00000019 (výpadek ARES)."
+              ? "Demo: 25596641 (s.r.o.), 45271003 (a.s., nespolehlivý plátce DPH, výpadek ISIR), 11111127 (OSVČ v insolvenci), 00000019 (výpadek ARES)."
               : "8 číslic. Najdete ho na faktuře nebo v živnostenském listu."
           }
           error={!profile && !looking ? lookup.error : undefined}

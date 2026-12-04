@@ -44,7 +44,7 @@ export const DEMO_COMPANIES: Record<string, DemoCompany> = {
     ],
     vat: "NE",
   },
-  "45274649": {
+  "45271003": {
     name: "Kovo Horák a.s.",
     pravniForma: "121",
     street: "Tovární",
@@ -52,7 +52,7 @@ export const DEMO_COMPANIES: Record<string, DemoCompany> = {
     city: "Pardubice",
     psc: 53002,
     founded: "1995-01-01",
-    dic: "CZ45274649",
+    dic: "CZ45271003",
     nace: ["25620", "28410"],
     vr: true,
     statutory: [
@@ -93,7 +93,7 @@ export const DEMO_COMPANIES: Record<string, DemoCompany> = {
     nace: ["43220"],
     vr: false,
   },
-  "12345679": {
+  "12345687": {
     name: "Strojírna Novák s.r.o.",
     pravniForma: "112",
     street: "Průmyslová",
@@ -101,7 +101,7 @@ export const DEMO_COMPANIES: Record<string, DemoCompany> = {
     city: "Brno",
     psc: 60200,
     founded: "2017-03-01",
-    dic: "CZ12345679",
+    dic: "CZ12345687",
     nace: ["25620"],
     vr: true,
     statutory: [

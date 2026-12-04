@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { demoRegistryFetch } from "./demo-fetch";
+import { createDemoRegistryFetch, demoRegistryFetch } from "./demo-fetch";
 import { lookupCompanyProfile } from "./profile";
 import { testDeps } from "./test-utils";
 
@@ -41,4 +41,22 @@ describe("profil firmy", () => {
     await lookupCompanyProfile(deps, "25596641");
     expect(calls.length).toBe(before);
   }, 10_000);
+});
+
+describe("demo s živým ARES", () => {
+  it("ukázková IČO zůstávají smyšlená, ostatní jdou na skutečný ARES", async () => {
+    const live: string[] = [];
+    const fakeLive = (async (input: RequestInfo | URL) => {
+      live.push(String(input));
+      return new Response(JSON.stringify({ ico: "27082440", obchodniJmeno: "Alza.cz a.s." }), {
+        status: 200,
+      });
+    }) as typeof fetch;
+    const f = createDemoRegistryFetch(fakeLive);
+    const demo = await (await f("https://x/ekonomicke-subjekty/25596641")).json();
+    expect(demo.obchodniJmeno).toBe("Pekárna U Mlýna s.r.o.");
+    const real = await (await f("https://x/ekonomicke-subjekty/27082440")).json();
+    expect(real.obchodniJmeno).toBe("Alza.cz a.s.");
+    expect(live).toEqual(["https://x/ekonomicke-subjekty/27082440"]);
+  });
 });

@@ -1,7 +1,7 @@
 import "server-only";
 import { isDemo } from "../config";
 import { getDb } from "../db";
-import { demoRegistryFetch } from "./demo-fetch";
+import { createDemoRegistryFetch } from "./demo-fetch";
 import { CACHE_TTL_MS, type CheckOutcome, type RegistryDeps, type RegistrySource } from "./types";
 
 /** Limity odchozích dotazů na služby (za hodinu). ADIS: oficiálně 2 000/h – držíme rezervu. */
@@ -14,7 +14,7 @@ const OUTBOUND_LIMITS: Record<string, number> = {
 
 export function registryDeps(): RegistryDeps {
   return {
-    fetch: isDemo ? demoRegistryFetch : fetch,
+    fetch: isDemo ? createDemoRegistryFetch() : fetch,
     now: () => new Date(),
     report: async (source, outcome, reason, ms) => {
       const { recordService } = await import("../telemetry/monitoring");

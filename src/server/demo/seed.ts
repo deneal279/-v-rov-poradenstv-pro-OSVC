@@ -70,7 +70,7 @@ export async function seedDemo(db: Database) {
 
     const [companyPetr] = await sql.query<{ id: string }>(
       `insert into public.companies (organization_id, ico, name, legal_form, address, founded_on, source, registry_checked_at, authority_confirmed_at, registry_flags)
-       values ($1, '12345679', 'Strojírna Novák s.r.o.', 'Společnost s ručením omezeným', '{"text":"Průmyslová 12, 602 00 Brno"}', '2017-03-01', 'demo', now(), now(), '{"insolvence":false,"nespolehlivy_platce_dph":false}')
+       values ($1, '12345687', 'Strojírna Novák s.r.o.', 'Společnost s ručením omezeným', '{"text":"Průmyslová 12, 602 00 Brno"}', '2017-03-01', 'demo', now(), now(), '{"insolvence":false,"nespolehlivy_platce_dph":false}')
        returning id`,
       [orgPetr],
     );

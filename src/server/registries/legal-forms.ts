@@ -13,6 +13,9 @@ export const LEGAL_FORMS: Record<string, string> = {
   "205": "Družstvo",
   "141": "Obecně prospěšná společnost",
   "706": "Spolek",
+  "325": "Organizační složka státu",
+  "331": "Příspěvková organizace",
+  "801": "Obec",
 };
 
 export type LegalFormGroup = "osvc" | "sro" | "as" | "jina_po";

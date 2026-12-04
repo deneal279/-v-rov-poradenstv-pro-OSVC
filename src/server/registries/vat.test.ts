@@ -18,9 +18,9 @@ describe("Registr DPH – spolehlivost plátce", () => {
     expect(
       parseVatResponse(
         response(
-          'dic="45274649" nespolehlivyPlatce="ANO" datumZverejneniNespolehlivosti="2025-06-12"',
+          'dic="45271003" nespolehlivyPlatce="ANO" datumZverejneniNespolehlivosti="2025-06-12"',
         ),
-        "CZ45274649",
+        "CZ45271003",
       ),
     ).toEqual({
       reliability: "nespolehlivy",

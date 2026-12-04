@@ -109,7 +109,7 @@ test("OSVČ v insolvenci: srozumitelné varování, tok přes daňové přiznán
 
 test("a.s.: nespolehlivý plátce DPH a výpadek ISIR – aplikace pokračuje", async ({ page }) => {
   await newFirm(page);
-  await lookup(page, "45274649");
+  await lookup(page, "45271003");
   await expect(page.getByText("Karel Horák")).toBeVisible();
   await expect(page.getByText("Firma je vedená jako nespolehlivý plátce DPH")).toBeVisible();
   await expect(page.getByText("Insolvenční rejstřík teď neodpovídá")).toBeVisible();

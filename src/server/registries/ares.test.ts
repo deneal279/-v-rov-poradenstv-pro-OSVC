@@ -109,7 +109,7 @@ describe("ARES – dotaz a výpadky", () => {
   });
   it("404 = nenalezeno", async () => {
     const { deps } = testDeps(async () => json({ kod: "NENALEZENO" }, 404));
-    expect((await fetchAresSubject(deps, "12345679")).status).toBe("not_found");
+    expect((await fetchAresSubject(deps, "12345687")).status).toBe("not_found");
   });
   it("timeout a 503 = nedostupné, aplikace pokračuje", async () => {
     const { deps: d1 } = testDeps(timeout);
@@ -124,5 +124,38 @@ describe("ARES – dotaz a výpadky", () => {
   it("VR: 404 = nenalezeno", async () => {
     const { deps } = testDeps(async () => json({}, 404));
     expect((await fetchAresVr(deps, "25596641")).status).toBe("not_found");
+  });
+});
+
+describe("ARES – tvary odpovědí ověřené proti živé službě (4. 12. 2026)", () => {
+  it("srovná vícenásobné mezery v názvu", () => {
+    const s = parseAresSubject({
+      ico: "12345687",
+      obchodniJmeno: "Ukázka   Mezery  a.s.",
+      pravniForma: "121",
+    });
+    expect(s.name).toBe("Ukázka Mezery a.s.");
+    expect(s.group).toBe("as");
+  });
+  it("funkci člena čte i z clenstvi.funkce", () => {
+    const vr = parseAresVr({
+      zaznamy: [
+        {
+          primarniZaznam: true,
+          statutarniOrgany: [
+            {
+              nazevOrganu: "Statutární orgán - představenstvo",
+              clenoveOrganu: [
+                {
+                  clenstvi: { funkce: { nazev: "předseda představenstva" } },
+                  fyzickaOsoba: { jmeno: "Jan", prijmeni: "Ukázka" },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(vr.statutoryBodies[0]?.members[0]?.role).toBe("předseda představenstva");
   });
 });

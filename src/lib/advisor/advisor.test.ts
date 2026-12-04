@@ -45,14 +45,14 @@ describe("přehled případů", () => {
         ...base,
         id: "2",
         company_name: "Strojírna Novák",
-        ico: "12345679",
+        ico: "12345687",
         status: "podano",
         status_since: daysAgo(20),
       },
       { ...base, id: "3", status: "uzavreno" },
     ];
     expect(filterCases(cases, { q: "pekarna" }, now).map((c) => c.id)).toEqual(["1"]);
-    expect(filterCases(cases, { q: "1234 5679" }, now).map((c) => c.id)).toEqual(["2"]);
+    expect(filterCases(cases, { q: "1234 5687" }, now).map((c) => c.id)).toEqual(["2"]);
     expect(filterCases(cases, { column: "podano" }, now).map((c) => c.id)).toEqual(["2"]);
     expect(filterCases(cases, { overdueOnly: true }, now).map((c) => c.id)).toEqual(["2"]);
     expect(filterCases(cases, {}, now).map((c) => c.id)).toEqual(["1", "2"]);
