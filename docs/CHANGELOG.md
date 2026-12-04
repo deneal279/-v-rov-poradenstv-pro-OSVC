@@ -4,6 +4,13 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/), data ve 
 
 ## [Nevydáno]
 
+### Přidáno – ARES v kalkulačce (2026-12-04)
+- IČO je v kalkulačce první (nepovinné) pole s tlačítkem „Načíst údaje z ARES“. Načte název, právní formu, obec a datum vzniku; rok vzniku doplní do „Rok, kdy jste začali podnikat“ (jen když ho uživatel nezadal). U OSVČ otevře zpřesnění, aby si uživatel vybral daňový režim, a volbu „Nejsem OSVČ“ přejmenuje na „Zatím nevybráno“. Forma podnikání z ARES se použije i v „Kdo by vás mohl financovat“.
+- Obrat a zisk ARES neobsahuje – karta to říká a uživatel je zadává dál sám.
+- `GET /api/ares/[ico]`: platné IČO (kontrolní součet), limit 20 vyhledání za hodinu na IP, stejná cache (24 h, výpadek 5 min), limity odchozích dotazů a monitoring jako průvodce. Vrací jen veřejný výřez (`lib/registry/public-company.ts`) – bez DIČ a osob.
+- IČO se odešle jen po kliknutí na tlačítko; text pod formulářem to uvádí. Výpadek ARES kalkulačku nezastaví.
+- Testy: unit (veřejný výřez, rok vzniku), audit autorizace (nová veřejná trasa), E2E (firma, OSVČ, výpadek, axe).
+
 ### Přidáno – přehled bank a kalkulačka do hloubky (2026-12-03)
 - Veřejná stránka `/banky` „Banky a financování pro firmy“: karty poskytovatelů s orientačním rozpětím sazeb (s datem ověření), výší, splatností, požadovanou délkou podnikání, OSVČ, obvyklou dobou vyřízení, produkty, „Zkušenosti našich poradců“ a body „Co oceňujeme / Na co si dát pozor“. Filtr podle účelu, částky, formy podnikání a délky podnikání; řazení podle shody, sazby nebo rychlosti. Prázdný stav, skeleton, upozornění „Ukázka – smyšlená data“ v demu. Odkaz v hlavičce, patičce a sitemap.
 - Migrace `20261203100000_verejny_prehled_bank.sql`: veřejné sloupce v `bank_providers` (zveřejnit, sazba od–do, datum ověření, dny vyřízení, veřejné shrnutí, plusy, mínusy) a funkce `public_bank_catalog()` – vrací jen zveřejněné aktivní řádky a jen veřejné sloupce (bez interních poznámek a min. skóre). Spouští ji jen server; anon/authenticated nemají právo ji volat. RLS test.

@@ -175,6 +175,35 @@ test.describe("kalkulačka", () => {
     await expect(page.getByRole("link", { name: "Připravit podklady zdarma" })).toHaveCount(0);
   });
 
+  test("ARES: načte firmu, doplní rok založení, u OSVČ otevře zpřesnění", async ({ page }) => {
+    const load = page.getByRole("button", { name: "Načíst údaje z ARES" });
+    await expect(load).toBeDisabled();
+    await page.getByLabel(/^IČO/).fill("25596641");
+    await load.click();
+    const card = page.getByTestId("ares-firma");
+    await expect(card).toContainText("Pekárna U Mlýna s.r.o.");
+    await expect(card).toContainText("Z registru: ARES");
+    await expect(page.getByLabel(/^Rok, kdy jste začali podnikat/)).toHaveValue("2011");
+
+    // Jiné IČO = starý výsledek zmizí; OSVČ otevře zpřesnění a nenabízí „Nejsem OSVČ“.
+    await page.getByLabel(/^IČO/).fill("11111127");
+    await expect(card).toHaveCount(0);
+    await page.getByRole("button", { name: "Načíst údaje z ARES" }).click();
+    await expect(page.getByTestId("ares-firma")).toContainText("Petr Svoboda");
+    await expect(page.getByRole("radio", { name: "Zatím nevybráno" })).toBeVisible();
+    await expect(page.getByLabel(/^Rok, kdy jste začali podnikat/)).toHaveValue("2011");
+    await expectNoAxeViolations(page);
+  });
+
+  test("ARES: výpadek registru kalkulačku nezastaví", async ({ page }) => {
+    await page.getByLabel(/^IČO/).fill("00000019");
+    await page.getByRole("button", { name: "Načíst údaje z ARES" }).click();
+    await expect(page.getByText("ARES teď neodpovídá")).toBeVisible();
+    await fill(page);
+    await page.getByRole("button", { name: "Zobrazit výsledek" }).click();
+    await expect(page.getByRole("region", { name: "Váš orientační výsledek" })).toBeVisible();
+  });
+
   test("simulátor Co kdyby přepočítá splátku a nabídne poskytovatele", async ({ page }) => {
     await fill(page);
     await page.getByRole("button", { name: "Zobrazit výsledek" }).click();

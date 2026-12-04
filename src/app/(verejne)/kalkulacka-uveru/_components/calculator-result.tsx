@@ -33,8 +33,13 @@ const limitedByText = {
 
 export const CalculatorResultView = React.forwardRef<
   HTMLHeadingElement,
-  { result: CalculatorResult; input: CalculatorInput; onSignupClick: () => void }
->(function CalculatorResultView({ result, input, onSignupClick }, ref) {
+  {
+    result: CalculatorResult;
+    input: CalculatorInput;
+    aresIsOsvc?: boolean | null;
+    onSignupClick: () => void;
+  }
+>(function CalculatorResultView({ result, input, aresIsOsvc = null, onSignupClick }, ref) {
   if (result.kind === "consumer") {
     return (
       <section aria-labelledby="vysledek-title" className="flex flex-col gap-4" aria-live="polite">
@@ -140,6 +145,7 @@ export const CalculatorResultView = React.forwardRef<
           // Nový výpočet = nové výchozí hodnoty posuvníků.
           key={`${result.range?.max ?? 0}-${result.metrics.termMonths}-${result.metrics.annualCashProfit}-${result.metrics.existingMonthlyPayments}`}
           input={input}
+          aresIsOsvc={aresIsOsvc}
           estimate={{
             rangeMax: result.range?.max ?? null,
             termMonths: result.metrics.termMonths,

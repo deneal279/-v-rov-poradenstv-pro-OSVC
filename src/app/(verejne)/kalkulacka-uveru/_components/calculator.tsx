@@ -21,6 +21,8 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { Input } from "@/components/ui/input";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { PurposeTiles } from "@/components/app/purpose-tiles";
+import { foundedYearOf, type PublicCompany } from "@/lib/registry/public-company";
+import { AresLookup } from "./ares-lookup";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import dynamic from "next/dynamic";
 
@@ -101,7 +103,21 @@ export function Calculator() {
     defaultValues,
     mode: "onTouched",
   });
-  const { control, handleSubmit, formState } = form;
+  const { control, handleSubmit, formState, setValue, getValues } = form;
+  const refineRef = React.useRef<HTMLDetailsElement>(null);
+  const [aresCompany, setAresCompany] = React.useState<PublicCompany | null>(null);
+
+  /** Údaje z ARES: doplní rok zahájení (jen když ho uživatel nezadal); OSVČ otevře zpřesnění. */
+  const applyAres = React.useCallback(
+    (company: PublicCompany) => {
+      setAresCompany(company);
+      const year = foundedYearOf(company);
+      if (year !== null && !getValues("refine.foundedYear"))
+        setValue("refine.foundedYear", year, { shouldDirty: true, shouldValidate: true });
+      if (company.isOsvc && refineRef.current) refineRef.current.open = true;
+    },
+    [getValues, setValue],
+  );
   const [submitted, setSubmitted] = React.useState(false);
   const startedRef = React.useRef(false);
   const resultRef = React.useRef<HTMLHeadingElement | null>(null);
@@ -182,6 +198,29 @@ export function Calculator() {
         aria-label="Kalkulačka úvěru"
         className="flex flex-col gap-6 rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-8"
       >
+        <Controller
+          control={control}
+          name="ico"
+          render={({ field }) => (
+            <div className="flex flex-col gap-3 border-b border-border pb-6">
+              <Field
+                label="IČO"
+                optional
+                hint="Nemusíte vyplňovat. Z ARES doplníme název, formu podnikání a rok založení."
+                error={errors.ico?.message}
+              >
+                <IcoInput
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              </Field>
+              <AresLookup ico={field.value} onLoaded={applyAres} />
+            </div>
+          )}
+        />
+
         <Controller
           control={control}
           name="turnover"
@@ -271,34 +310,21 @@ export function Calculator() {
           )}
         />
 
-        <Controller
+        <RefineSection
+          ref={refineRef}
           control={control}
-          name="ico"
-          render={({ field }) => (
-            <Field
-              label="IČO"
-              optional
-              hint="Nemusíte vyplňovat. Pomůže nám při přípravě podkladů."
-              error={errors.ico?.message}
-            >
-              <IcoInput
-                value={field.value}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                ref={field.ref}
-              />
-            </Field>
-          )}
+          errors={errors}
+          purpose={values.purpose ?? ""}
+          aresIsOsvc={Boolean(aresCompany?.isOsvc && aresCompany.ico === values.ico)}
         />
-
-        <RefineSection control={control} errors={errors} purpose={values.purpose ?? ""} />
 
         <div className="flex flex-col gap-3 pt-2">
           <Button type="submit" size="lg" block>
             {submitted ? "Přepočítat" : "Zobrazit výsledek"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            Počítá se přímo ve vašem prohlížeči. Zadaná čísla nikam neukládáme ani neodesíláme.
+            Počítá se přímo ve vašem prohlížeči. Zadaná čísla nikam neukládáme ani neodesíláme. IČO
+            pošleme jen do veřejného registru ARES, když kliknete na „Načíst údaje z ARES“.
           </p>
         </div>
       </form>
@@ -308,6 +334,7 @@ export function Calculator() {
           ref={setResultRef}
           result={result}
           input={input}
+          aresIsOsvc={aresCompany && aresCompany.ico === input.ico ? aresCompany.isOsvc : null}
           onSignupClick={handleSignupClick}
         />
       ) : null}
@@ -322,10 +349,15 @@ const currentYear = new Date().getFullYear();
  * banka. Sekce je sbalená, aby základní výpočet zůstal na minutu.
  */
 function RefineSection({
+  ref,
   control,
   errors,
   purpose,
+  aresIsOsvc = false,
 }: {
+  ref?: React.Ref<HTMLDetailsElement>;
+  /** ARES potvrdil OSVČ – volba „Nejsem OSVČ“ by si odporovala. */
+  aresIsOsvc?: boolean;
   control: ReturnType<typeof useForm<FormValues, unknown, CalculatorInput>>["control"];
   errors: ReturnType<typeof useForm<FormValues, unknown, CalculatorInput>>["formState"]["errors"];
   purpose: string;
@@ -336,7 +368,10 @@ function RefineSection({
   ).length;
   const e = errors.refine ?? {};
   return (
-    <details className="group rounded-lg border border-border bg-surface-muted/60 open:bg-surface [&_summary::-webkit-details-marker]:hidden">
+    <details
+      ref={ref}
+      className="group rounded-lg border border-border bg-surface-muted/60 open:bg-surface [&_summary::-webkit-details-marker]:hidden"
+    >
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-3.5">
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-petrol-50 text-primary">
           <SlidersHorizontal aria-hidden className="size-4.5" />
@@ -421,7 +456,7 @@ function RefineSection({
               legend="Jste OSVČ? Jak danit?"
               hint="Banka podle toho čte zisk z přiznání."
               options={[
-                { value: "", label: "Nejsem OSVČ" },
+                { value: "", label: aresIsOsvc ? "Zatím nevybráno" : "Nejsem OSVČ" },
                 ...OSVC_MODES.map((mode) => ({ value: mode, label: osvcModeLabels[mode] })),
               ]}
               value={field.value}

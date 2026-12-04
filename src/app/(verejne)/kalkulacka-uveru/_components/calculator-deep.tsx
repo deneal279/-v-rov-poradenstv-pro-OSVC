@@ -296,10 +296,13 @@ type CatalogState =
  */
 export function ProviderMatches({
   input,
+  aresIsOsvc = null,
   amount,
   termMonths,
 }: {
   input: CalculatorInput;
+  /** Forma podnikání z ARES (null = nevíme). */
+  aresIsOsvc?: boolean | null;
   amount: number;
   termMonths: number;
 }) {
@@ -331,7 +334,7 @@ export function ProviderMatches({
           amount,
           termMonths,
           historyMonths,
-          isOsvc: input.refine?.osvcMode ? true : null,
+          isOsvc: input.refine?.osvcMode ? true : aresIsOsvc,
         })
           .filter((m) => m.fit !== "spis_ne")
           .slice(0, 3)
@@ -414,7 +417,15 @@ export function ProviderMatches({
 }
 
 /** Obě hlubší sekce výsledku se sdíleným stavem posuvníků. */
-export function DeepDive({ input, estimate }: { input: CalculatorInput; estimate: Estimate }) {
+export function DeepDive({
+  input,
+  estimate,
+  aresIsOsvc = null,
+}: {
+  input: CalculatorInput;
+  estimate: Estimate;
+  aresIsOsvc?: boolean | null;
+}) {
   const [amount, setAmount] = React.useState(() =>
     Math.max(100_000, roundStep(estimate.rangeMax ?? 500_000)),
   );
@@ -428,7 +439,12 @@ export function DeepDive({ input, estimate }: { input: CalculatorInput; estimate
         onAmountChange={setAmount}
         onTermChange={setTermMonths}
       />
-      <ProviderMatches input={input} amount={amount} termMonths={termMonths} />
+      <ProviderMatches
+        input={input}
+        aresIsOsvc={aresIsOsvc}
+        amount={amount}
+        termMonths={termMonths}
+      />
     </>
   );
 }

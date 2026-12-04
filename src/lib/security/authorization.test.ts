@@ -34,6 +34,8 @@ const PUBLIC_ROUTES: Record<string, string> = {
     "anonymní krok trychtýře: pevná událost (Zod), limit na IP, kontrola původu",
   "api/chyby/route.ts": "chyby z prohlížeče do Sentry: Zod, limit na IP, bez dat formulářů",
   "api/zdravi/route.ts": "stav pro uptime monitoring, bez dat",
+  "api/ares/[ico]/route.ts":
+    "veřejné vyhledání v ARES pro kalkulačku: platné IČO, limit na IP, cache, jen veřejný výřez",
   "api/banky/route.ts":
     "veřejný přehled bank: jen čtení, jen veřejné sloupce přes public_bank_catalog(), limit na IP",
 };

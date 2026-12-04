@@ -2,6 +2,9 @@
 
 Kód: `src/server/registries/` (každá služba samostatný modul + test), orchestrace `profile.ts`, UI `src/app/firma/pruvodce/ico/`.
 
+## Kalkulačka (veřejná, bez přihlášení)
+Tlačítko „Načíst údaje z ARES“ → `GET /api/ares/[ico]` → `lookupPublicCompany()` (stejný klient a cache jako průvodce). Vrací jen název, právní formu, OSVČ ano/ne, datum vzniku, zánik a obec. Limit 20 vyhledání/h na IP. ISIR, DPH ani statutáři se veřejně nevolají.
+
 ## Jak to funguje
 1. IČO: maska (jen číslice, vložení „CZ 270 82 440“ se vyčistí) a kontrolní součet modulo 11 ještě před dotazem (`src/lib/ico.ts`).
 2. ARES (základní údaje) → pak **souběžně**: veřejný rejstřík přes ARES (statutáři), ISIR, registr DPH. Sbírka listin = jen odkaz.
